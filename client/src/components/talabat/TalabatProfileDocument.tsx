@@ -1644,7 +1644,7 @@ export function TalabatProfileDocument({
                         {editedRemarks.map((cat) => (
                           <div key={cat.key} className="grid grid-cols-12 min-h-[38px]">
                             <div
-                              className={`col-span-9 sm:col-span-10 p-2.5 leading-relaxed text-right border-r border-slate-800 flex items-center justify-end ${isArabicText(cat.value) ? "font-alkanz text-[13px] dir-rtl" : "text-xs"
+                              className={`col-span-9 sm:col-span-10 p-2.5 leading-relaxed border-r border-slate-800 flex items-center font-alkanz ${isArabicText(cat.value) ? "text-right justify-end text-[13px] dir-rtl" : "text-left justify-start text-xs"
                                 }`}
                               dir={isArabicText(cat.value) ? "rtl" : "ltr"}
                             >
