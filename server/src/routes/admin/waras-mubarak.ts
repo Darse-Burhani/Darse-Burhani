@@ -494,27 +494,9 @@ router.post("/send-whatsapp", async (req: Request, res: Response) => {
       `_Sent with doa from Qism al-Tahfeez Galiakot, Darse Burhani_`,
     ].join("\n");
 
-    const whatsAppUrl = cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
-      : null;
-
-    let baileysDelivered = false;
-    let baileysError: string | undefined;
-
-    if (cleanPhone) {
-      try {
-        const baileysStatus = getBaileysStatus();
-        if (baileysStatus.isConnected) {
-          const result = await sendBaileysMessage(cleanPhone, message);
-          baileysDelivered = result.success;
-          if (!result.success) baileysError = result.error;
-        } else {
-          baileysError = "Baileys cloud session is offline. Use direct WhatsApp link.";
-        }
-      } catch (err: any) {
-        baileysError = err?.message || "Baileys dispatch error";
-      }
-    }
+    const whatsAppUrl = null;
+    const baileysDelivered = false;
+    const baileysError = "WhatsApp messaging disabled — email only.";
 
     res.json({
       success: true,

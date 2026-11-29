@@ -6,7 +6,7 @@ import {
   isELearningWindow,
 } from "./biometric";
 import { sendLeaveEmailDetailed, isDeliverableEmail } from "./email";
-import { formatWhatsAppPhone, sendWhatsAppGatewayMessage } from "./whatsapp";
+import { formatSmsPhone, sendSmsDetailed } from "./sms";
 
 export interface AbsentDispatchResult {
   date: string;
@@ -76,28 +76,28 @@ function getAbsentEmailHtml(name: string, scheduleName?: string, scheduleTiming?
 /**
  * Generates the official Maktab Tanzeem WhatsApp text body
  */
-function getAbsentWhatsAppText(name: string, scheduleName?: string, scheduleTiming?: string): string {
+function getAbsentSmsText(name: string, scheduleName?: string, scheduleTiming?: string): string {
   const scheduleHeader = scheduleName
-    ? [`*Schedule:* ${scheduleName}${scheduleTiming ? ` (${scheduleTiming})` : ""}`]
+    ? [`Schedule: ${scheduleName}${scheduleTiming ? ` (${scheduleTiming})` : ""}`]
     : [];
   const scheduleText = scheduleName
-    ? `today's *${scheduleName}* attendance schedule${scheduleTiming ? ` (${scheduleTiming})` : ""}`
+    ? `today's ${scheduleName} attendance schedule${scheduleTiming ? ` (${scheduleTiming})` : ""}`
     : `today`;
 
   return [
-    `*Attendance Notification*`,
+    `Attendance Notification`,
     ...scheduleHeader,
     ``,
     `Salaam-e-Jameel,`,
-    `*${name}*`,
-    `You have been marked *ABSENT* for ${scheduleText}, as you have not completed your attendance scanning.`,
+    `${name}`,
+    `You have been marked ABSENT for ${scheduleText}, as you have not completed your attendance scanning.`,
     ``,
     `In case of any discrepancy or concern regarding your attendance status, kindly contact Maktab Tanzeem immediately for necessary clarification.`,
     ``,
     `Strict compliance with the attendance scanning procedure is expected henceforth.`,
     ``,
-    `*Maktab Tanzeem*`,
-    `*Darse Burhani - Galiakot*`,
+    `Maktab Tanzeem`,
+    `Darse Burhani - Galiakot`,
   ].join("\n");
 }
 
@@ -285,7 +285,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
               student.motherPhone,
               ...(student.parentLinks || []).flatMap((pl: any) => [pl.parent?.phone, pl.parent?.secondaryPhone]),
             ]) {
-              const formatted = rp ? formatWhatsAppPhone(rp) : null;
+              const formatted = rp ? formatSmsPhone(rp) : null;
               if (formatted && !targetPhones.includes(formatted)) targetPhones.push(formatted);
             }
             const cleanPhone = targetPhones[0] || null;
@@ -307,19 +307,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
               }
             }
 
-            let whatsAppSent = false;
-            if (targetPhones.length > 0) {
-              const waText = getAbsentWhatsAppText(studentName, w.name, timingStr);
-              for (const phone of targetPhones) {
-                try {
-                  const waRes = await sendWhatsAppGatewayMessage(phone, waText);
-                  if (waRes.success) whatsAppSent = true;
-                  else if (waRes.error) result.errors.push(`WhatsApp error for ${studentName} (${phone}): ${waRes.error}`);
-                } catch (waErr: any) {
-                  result.errors.push(`WhatsApp error for ${studentName} (${phone}): ${waErr?.message || waErr}`);
-                }
-              }
-            }
+            const whatsAppSent = false;
 
             await prisma.notification.create({
               data: {
@@ -418,7 +406,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
 
             const teacherName = `${teacher.user.firstName || ""} ${teacher.user.lastName || ""}`.trim() || `Ustaaz ${teacher.employeeId}`;
             const teacherEmail = teacher.tEmail || teacher.user.email;
-            const cleanPhone = teacher.mobile ? formatWhatsAppPhone(teacher.mobile) : null;
+            const cleanPhone = teacher.mobile ? formatSmsPhone(teacher.mobile) : null;
 
             let emailSent = false;
             if (teacherEmail && isDeliverableEmail(teacherEmail)) {
@@ -436,19 +424,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
               }
             }
 
-            let whatsAppSent = false;
-            if (cleanPhone) {
-              try {
-                const waText = getAbsentWhatsAppText(teacherName, w.name, timingStr);
-                const waRes = await sendWhatsAppGatewayMessage(cleanPhone, waText);
-                whatsAppSent = waRes.success;
-                if (!waRes.success && waRes.error) {
-                  result.errors.push(`WhatsApp error for ${teacherName} (${w.name}): ${waRes.error}`);
-                }
-              } catch (waErr: any) {
-                result.errors.push(`WhatsApp error for ${teacherName} (${w.name}): ${waErr?.message || waErr}`);
-              }
-            }
+            const whatsAppSent = false;
 
             await prisma.notification.create({
               data: {
@@ -573,7 +549,7 @@ export async function dispatchParentProfileUpdateReminders(): Promise<ParentProf
       parent.secondaryPhone,
       ...parent.studentLinks.flatMap((l) => [l.student?.fatherPhone, l.student?.motherPhone, l.student?.mobileNumber]),
     ]) {
-      const formatted = rp ? formatWhatsAppPhone(rp) : null;
+      const formatted = rp ? formatSmsPhone(rp) : null;
       if (formatted && !phones.includes(formatted)) phones.push(formatted);
     }
 
@@ -616,33 +592,7 @@ export async function dispatchParentProfileUpdateReminders(): Promise<ParentProf
       }
     }
 
-    let waOk = false;
-    if (phones.length > 0) {
-      const waText = [
-        `*Profile Update Reminder*`,
-        ``,
-        `Salaam-e-Jameel,`,
-        `*${parentName}*${childLine}`,
-        ``,
-        `Kindly log in to the *Darse Burhani Parent Portal* and complete/update your family and Talabat profile details at your earliest convenience.`,
-        ``,
-        `*Maktab Tanzeem*`,
-        `*Darse Burhani - Galiakot*`,
-      ].join("\n");
-      for (const phone of phones) {
-        try {
-          const waRes = await sendWhatsAppGatewayMessage(phone, waText);
-          if (waRes.success) {
-            waOk = true;
-          } else if (waRes.error) {
-            res.errors.push(`WhatsApp error for ${parentName} (${phone}): ${waRes.error}`);
-          }
-        } catch (err: any) {
-          res.errors.push(`WhatsApp error for ${parentName} (${phone}): ${err?.message || err}`);
-        }
-      }
-      if (waOk) res.whatsAppSent++;
-    }
+    const waOk = false;
 
     await prisma.notification.create({
       data: {

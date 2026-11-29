@@ -2,7 +2,8 @@ import { Router } from "express";
 import prisma from "../../lib/prisma";
 import { requireAuth, requireRole } from "../../middleware";
 import { sendLeaveEmailDetailed, isDeliverableEmail } from "../../lib/email";
-import { formatWhatsAppPhone, sendWhatsAppGatewayMessage } from "../../lib/whatsapp";
+import { formatWhatsAppPhone } from "../../lib/whatsapp";
+import { sendSmsDetailed } from "../../lib/sms";
 
 const router = Router();
 
@@ -387,55 +388,12 @@ router.post("/send-absent-student", requireRole("ADMIN"), async (req, res) => {
       }
     }
 
-    // 2. WhatsApp notification
-    if (channel === "WHATSAPP" || channel === "BOTH") {
-      const cleanPhone = targetPhone ? formatWhatsAppPhone(targetPhone) : null;
-      const whatsAppMessage = [
-        `*Attendance Notification*`,
-        ``,
-        `Salaam-e-Jameel,`,
-        `*${studentName}*`,
-        `You have been marked *ABSENT* for today, as you have not completed your attendance scanning.`,
-        ...(reason ? [``, `📋 *Note:* ${reason}`] : []),
-        ``,
-        `In case of any discrepancy or concern regarding your attendance status, kindly contact Maktab Tanzeem immediately for necessary clarification.`,
-        ``,
-        `Strict compliance with the attendance scanning procedure is expected henceforth.`,
-        ``,
-        `*Maktab Tanzeem*`,
-        `*Darse Burhani - Galiakot*`,
-      ].join("\n");
-
-      if (targetPhones.length > 0) {
-        whatsAppUrl = `https://wa.me/${targetPhones[0]}?text=${encodeURIComponent(whatsAppMessage)}`;
-        const waErrors: string[] = [];
-        for (const phone of targetPhones) {
-          try {
-            const bRes = await sendWhatsAppGatewayMessage(phone, whatsAppMessage);
-            if (bRes.success) {
-              whatsAppSent = true;
-            } else if (bRes.error) {
-              waErrors.push(bRes.error);
-            }
-          } catch (err: any) {
-            waErrors.push(err?.message || "WhatsApp dispatch failed");
-          }
-        }
-        if (!whatsAppSent && waErrors.length > 0) {
-          whatsAppError = waErrors[0];
-        }
-      } else {
-        whatsAppError = "No mobile number on file for student or parents.";
-      }
-    }
-
+    // 2. Email-only mode: WhatsApp/SMS dispatch disabled
     return res.json({
-      success: emailSent || whatsAppSent || Boolean(whatsAppUrl),
+      success: emailSent,
       message: emailSent
-        ? `Attendance notice sent to ${studentName} via Email${whatsAppSent ? " and WhatsApp" : ""}`
-        : whatsAppSent
-        ? `Attendance notice sent to ${studentName} via WhatsApp`
-        : "Direct dispatch initiated",
+        ? `Attendance notice sent to ${studentName} via Email`
+        : emailError || "Email dispatch failed",
       data: {
         studentId: student.id,
         name: studentName,
@@ -535,41 +493,9 @@ router.post("/send-absent-teacher", requireRole("ADMIN"), async (req, res) => {
       }
     }
 
-    // 2. WhatsApp notification
-    if (channel === "WHATSAPP" || channel === "BOTH") {
-      const cleanPhone = teacherPhone ? formatWhatsAppPhone(teacherPhone) : null;
-      const whatsAppMessage = [
-        `*Attendance Notification*`,
-        ``,
-        `Salaam-e-Jameel,`,
-        `*${teacherName}*`,
-        `You have been marked *ABSENT* for today, as you have not completed your attendance scanning.`,
-        ...(reason ? [``, `📋 *Note:* ${reason}`] : []),
-        ``,
-        `In case of any discrepancy or concern regarding your attendance status, kindly contact Maktab Tanzeem immediately for necessary clarification.`,
-        ``,
-        `Strict compliance with the attendance scanning procedure is expected henceforth.`,
-        ``,
-        `*Maktab Tanzeem*`,
-        `*Darse Burhani - Galiakot*`,
-      ].join("\n");
-
-      if (cleanPhone) {
-        whatsAppUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsAppMessage)}`;
-        try {
-          const bRes = await sendWhatsAppGatewayMessage(cleanPhone, whatsAppMessage);
-          whatsAppSent = bRes.success;
-          if (!bRes.success) whatsAppError = bRes.error || "WhatsApp cloud gateway is offline. Click direct WhatsApp link to send.";
-        } catch (err: any) {
-          whatsAppError = err?.message || "WhatsApp dispatch failed";
-        }
-      } else {
-        whatsAppError = "No mobile number on file for faculty member.";
-      }
-    }
-
+    // 2. Email-only mode: WhatsApp/SMS dispatch disabled
     return res.json({
-      success: emailSent || whatsAppSent || Boolean(whatsAppUrl),
+      success: emailSent,
       message: `Notice processed for ${teacherName}`,
       data: {
         teacherName,

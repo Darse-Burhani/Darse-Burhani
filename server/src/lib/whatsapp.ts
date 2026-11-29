@@ -387,10 +387,18 @@ export function generateWhatsAppLink(rawPhone?: string | null, message?: string)
  * Dispatch automated one-way WhatsApp message via configured gateway (if present).
  * If no gateway is configured in environment, safely logs and provides the 1-click link.
  */
-export async function dispatchWhatsAppNotification(options: {
+export async function dispatchWhatsAppNotification(_options: {
   phone: string;
   message: string;
 }): Promise<{ success: boolean; waLink: string | null; error?: string }> {
+  return { success: false, waLink: null, error: "WhatsApp messaging disabled — email only" };
+}
+
+export async function dispatchWhatsAppNotificationLegacy(_options: {
+  phone: string;
+  message: string;
+}): Promise<{ success: boolean; waLink: string | null; error?: string }> {
+  const options = _options;
   const cleanPhone = formatWhatsAppPhone(options.phone);
   if (!cleanPhone) {
     return { success: false, waLink: null, error: "Invalid phone number" };
@@ -479,6 +487,13 @@ export async function dispatchWhatsAppNotification(options: {
  * ONLY when a gateway actually delivered the message.
  */
 export async function sendWhatsAppGatewayMessage(
+  _phone: string,
+  _message: string
+): Promise<{ success: boolean; waLink: string | null; sentVia?: string; error?: string }> {
+  return { success: false, waLink: null, error: "WhatsApp messaging disabled — email only" };
+}
+
+export async function sendWhatsAppGatewayMessageLegacy(
   phone: string,
   message: string
 ): Promise<{ success: boolean; waLink: string | null; sentVia?: string; error?: string }> {
