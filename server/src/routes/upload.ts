@@ -5,6 +5,7 @@ import fs from "fs";
 import crypto from "crypto";
 import { requireAuth } from "../middleware";
 import { uploadsDir, clientPublicUploadsDir, clientDistUploadsDir } from "../lib/paths";
+import { savePersistentUpload } from "../lib/persistent-uploads";
 
 const router = Router();
 
@@ -153,7 +154,7 @@ const upload = multer({
 
 // POST /api/upload
 router.post("/", requireAuth, (req, res) => {
-  upload.single("file")(req, res, (err: unknown) => {
+  upload.single("file")(req, res, async (err: unknown) => {
     if (err) {
       const message =
         err instanceof multer.MulterError
@@ -196,6 +197,14 @@ router.post("/", requireAuth, (req, res) => {
     } catch (copyErr) {
       // Non-fatal, uploadsDir is primary source of truth
       console.warn("[upload] Non-fatal replication copy notice:", copyErr);
+    }
+
+    // Persist in Supabase Postgres so uploads survive container restarts/redeploys
+    try {
+      const fileBuffer = fs.readFileSync(filePath);
+      await savePersistentUpload(req.file.filename, req.file.mimetype || "image/jpeg", fileBuffer);
+    } catch (persistErr) {
+      console.error("[upload] Failed to persist upload to Supabase:", persistErr);
     }
 
     res.json({ success: true, url: `/uploads/${req.file.filename}` });

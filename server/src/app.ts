@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { buildSampleTilawatPdf } from "./lib/tilawat-sample-pdf";
 import { loginHandler, sessionHandler, logoutHandler, changePasswordHandler, verify2FaHandler, profileLookupHandler, getSessionUser } from "./auth";
 import { getProfilePermissions } from "./lib/profile-permissions";
+import { getPersistentUpload } from "./lib/persistent-uploads";
 import { cache } from "./lib/cache";
 import { normalizeCanonicalPageId, toAssignedPageIds, TEACHER_AVAILABLE_PAGES } from "./routes/admin/portal-assignments";
 
@@ -270,8 +271,8 @@ export function createApp() {
   app.use("/uploads", express.static(path.join(repoRoot, "public", "uploads"), uploadStaticOptions));
   app.use("/uploads", express.static(path.join(process.cwd(), "public", "uploads"), uploadStaticOptions));
 
-  // Fallback for /uploads/*: High-speed static lookup across local upload paths with case-insensitive support
-  app.get("/uploads/*", (req, res, next) => {
+  // Fallback for /uploads/*: High-speed static lookup across local upload paths + Supabase Postgres
+  app.get("/uploads/*", async (req, res, next) => {
     const rawSubpath = (req.params as any)[0];
     if (!rawSubpath) return next();
 
@@ -308,6 +309,19 @@ export function createApp() {
           }
         } catch {}
       }
+    }
+
+    // 2. Fallback to Supabase Postgres persistent upload storage
+    try {
+      const baseFilename = path.basename(rawSubpath);
+      const persisted = await getPersistentUpload(baseFilename);
+      if (persisted) {
+        res.setHeader("Content-Type", persisted.mimeType);
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        return res.send(persisted.data);
+      }
+    } catch (err) {
+      console.warn("[uploads] Persistent lookup error:", err);
     }
 
     // Return 404 immediately for missing image files — no circular remote calls, no loops
