@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense, lazy } from "react";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -78,13 +79,14 @@ function SectionSkeleton() {
 }
 
 export default function AdminDashboard() {
-  const [monitoring, setMonitoring] = useState<any>(null);
-  const [stats, setStats] = useState<any>(null);
-  const [activeWindow, setActiveWindow] = useState<any | null>(null);
-  const [urgentLeaves, setUrgentLeaves] = useState<UrgentLeaveItem[]>([]);
-  const [badals, setBadals] = useState<BadalItem[]>([]);
-  const [sheetStatus, setSheetStatus] = useState<SheetSyncStatusData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedAdmin = getCachedData<any>("admin_dashboard_v1");
+  const [monitoring, setMonitoring] = useState<any>(() => cachedAdmin?.monitoring ?? null);
+  const [stats, setStats] = useState<any>(() => cachedAdmin?.stats ?? null);
+  const [activeWindow, setActiveWindow] = useState<any | null>(() => cachedAdmin?.activeWindow ?? null);
+  const [urgentLeaves, setUrgentLeaves] = useState<UrgentLeaveItem[]>(() => cachedAdmin?.urgentLeaves ?? []);
+  const [badals, setBadals] = useState<BadalItem[]>(() => cachedAdmin?.badals ?? []);
+  const [sheetStatus, setSheetStatus] = useState<SheetSyncStatusData | null>(() => cachedAdmin?.sheetStatus ?? null);
+  const [loading, setLoading] = useState(!cachedAdmin?.monitoring);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dismissedAlerts, setDismissedAlerts] = useState<boolean>(false);
@@ -221,6 +223,15 @@ export default function AdminDashboard() {
       if (sheetStatusSettled.status === "fulfilled" && sheetStatusSettled.value) {
         setSheetStatus(sheetStatusSettled.value);
       }
+
+      setCachedData("admin_dashboard_v1", {
+        monitoring: monitoringSettled.status === "fulfilled" ? monitoringSettled.value?.data : monitoring,
+        stats: statsSettled.status === "fulfilled" ? statsSettled.value?.data : stats,
+        activeWindow: activeWindow,
+        urgentLeaves,
+        badals,
+        sheetStatus: sheetStatusSettled.status === "fulfilled" ? sheetStatusSettled.value : sheetStatus,
+      });
     } catch (err: any) {
       console.error("Admin dashboard fetch error:", err);
       setError(

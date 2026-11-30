@@ -4,32 +4,18 @@
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v8";
+const CACHE_NAME = "darse-burhani-pwa-v9";
 const OFFLINE_URL = "/offline.html";
 
-// Essential static shell assets to pre-cache on install
+// Essential lightweight static shell assets to pre-cache on install
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
   "/offline.html",
   "/site.webmanifest",
-  "/manifest.json",
-  "/favicon.ico",
   "/favicon.svg",
-  "/favicon-32x32.png",
-  "/favicon-16x16.png",
-  "/apple-touch-icon-180x180.png",
-  "/apple-touch-icon.png",
-  "/apple-touch-icon-precomposed.png",
   "/pwa-192x192.png",
-  "/pwa-512x512.png",
-  "/maskable-icon-512x512.png",
-  "/Al-Kanz.ttf",
   "/logo.png",
-  "/bg.avif",
-  "/background.jpeg",
-  "/login-bg.jpeg",
-  "/notification-chime.wav",
 ];
 
 // Install Event: pre-cache static shell reliably with Promise.allSettled and immediately take over

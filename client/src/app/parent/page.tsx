@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
@@ -88,10 +89,11 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
     return "overview";
   }, [defaultTab, location.pathname, location.search]);
 
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedParent = getCachedData<any>("parent_dashboard_v1");
+  const [data, setData] = useState<any>(() => cachedParent ?? null);
+  const [loading, setLoading] = useState(!cachedParent);
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
+  const [selectedChildId, setSelectedChildId] = useState<string | null>(() => cachedParent?.children?.[0]?.id ?? null);
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ParentTab>(initialResolvedTab);
   const [trackingLogs, setTrackingLogs] = useState<any[]>([]);
@@ -133,6 +135,7 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
         const json = await res.json();
         if (json.success && json.data) {
           setData(json.data);
+          setCachedData("parent_dashboard_v1", json.data);
           if (!selectedChildId && json.data.children?.length > 0) {
             setSelectedChildId(json.data.children[0].id);
           }
