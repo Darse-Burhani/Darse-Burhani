@@ -146,13 +146,6 @@ const navItems: PortalNavItem[] = [
     icon: BookOpen,
     category: "Academics",
   },
-  {
-    label: "Quran Ikhtebaar",
-    href: "/admin/quran-ikhtebaar",
-    icon: BookCheck,
-    badge: "Syllabus",
-    category: "Academics",
-  },
 
   // ── Talabat & Community ──
   {

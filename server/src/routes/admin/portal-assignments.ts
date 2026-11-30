@@ -48,7 +48,6 @@ export const TEACHER_AVAILABLE_PAGES = [
   { id: "talabat-skills", label: "Talabat Skills Records", category: "Academics", description: "Every talabat's skill %, test scores, assignment marks & hobbies", path: "/teacher/skills", icon: "Sparkles" },
   { id: "hobbies", label: "Hobbies & Skills", category: "Community", description: "View & manage talabat hobbies and skills", path: "/teacher/hobbies", icon: "Palette" },
   { id: "tilawat-dua", label: "Tilawat Dua", category: "Academics", description: "Daily Tilawat Dua management, PDF viewer & projector display", path: "/teacher/tilawat-dua", icon: "BookOpen" },
-  { id: "quran-ikhtebaar", label: "Quran Ikhtebaar", category: "Academics", description: "Al-Quran al-Majeed Ikhtebaar & Syllabus (Darajah 1–4)", path: "/teacher/quran-ikhtebaar", icon: "BookCheck" },
 ];
 
 const PAGE_IDS = new Set(TEACHER_AVAILABLE_PAGES.map((p) => p.id));
@@ -105,7 +104,6 @@ export function normalizeCanonicalPageId(raw: string): string[] {
   if (clean === "security" || clean === "audit") return ["security"];
   if (clean === "settings") return ["settings"];
   if (clean === "tilawat-dua" || clean === "tilawat_dua" || clean === "tilawat" || clean === "dua") return ["tilawat-dua"];
-  if (clean === "quran-ikhtebaar" || clean === "ikhtebaar" || clean === "quran_ikhtebaar" || clean === "hifz" || clean === "quran") return ["quran-ikhtebaar"];
   if (clean === "dashboard") return ["dashboard"];
   if (clean === "profile") return ["profile"];
   if (PAGE_IDS.has(clean)) return [clean];
@@ -226,7 +224,6 @@ router.get("/", requireAuth, async (req, res) => {
             classes: { select: { id: true }, take: 1 },
             masoolClasses: { select: { id: true }, take: 1 },
             timetableSlots: { select: { id: true }, take: 1 },
-            quranIkhtebaarAssignments: { select: { id: true }, take: 1 },
           },
         });
       }
@@ -242,7 +239,6 @@ router.get("/", requireAuth, async (req, res) => {
             classes: { select: { id: true }, take: 1 },
             masoolClasses: { select: { id: true }, take: 1 },
             timetableSlots: { select: { id: true }, take: 1 },
-            quranIkhtebaarAssignments: { select: { id: true }, take: 1 },
           },
         });
       }
@@ -275,12 +271,6 @@ router.get("/", requireAuth, async (req, res) => {
         (Array.isArray(currentTeacherProfile.subjects) && currentTeacherProfile.subjects.length > 0)
       );
 
-      // Quran Ikhtebaar is strictly shown ONLY to assigned Mumtahins (from roster or Admin assignment)
-      const hasQuranIkhtebaar = Boolean(
-        currentTeacherProfile.quranIkhtebaarAssignments &&
-        currentTeacherProfile.quranIkhtebaarAssignments.length > 0
-      );
-
       let assignedPageIds: string[] = [];
       if (isAll) {
         assignedPageIds = TEACHER_AVAILABLE_PAGES.map((p) => p.id);
@@ -307,13 +297,6 @@ router.get("/", requireAuth, async (req, res) => {
           }
           return true;
         });
-      }
-
-      // Quran Ikhtebaar: only for assigned Mumtahins or explicit Admin grant
-      if (hasQuranIkhtebaar) {
-        if (!assignedPageIds.includes("quran-ikhtebaar")) assignedPageIds.push("quran-ikhtebaar");
-      } else if (!isAll && !explicitPages.has("quran-ikhtebaar")) {
-        assignedPageIds = assignedPageIds.filter((p) => p !== "quran-ikhtebaar");
       }
 
       const explicitPageIds = Array.from(
@@ -377,7 +360,6 @@ router.get("/", requireAuth, async (req, res) => {
         classes: { select: { id: true }, take: 1 },
         masoolClasses: { select: { id: true }, take: 1 },
         timetableSlots: { select: { id: true }, take: 1 },
-        quranIkhtebaarAssignments: { select: { id: true }, take: 1 },
       },
       orderBy: { user: { firstName: "asc" } },
     });
@@ -413,10 +395,6 @@ router.get("/", requireAuth, async (req, res) => {
             (Array.isArray(t.subjects) && t.subjects.length > 0)
           );
 
-          const hasQuranIkhtebaar = Boolean(
-            t.quranIkhtebaarAssignments && t.quranIkhtebaarAssignments.length > 0
-          );
-
           let assignedPageIds: string[] = [];
           if (hasAll) {
             assignedPageIds = TEACHER_AVAILABLE_PAGES.map((p) => p.id);
@@ -441,12 +419,6 @@ router.get("/", requireAuth, async (req, res) => {
               }
               return true;
             });
-          }
-
-          if (hasQuranIkhtebaar) {
-            if (!assignedPageIds.includes("quran-ikhtebaar")) assignedPageIds.push("quran-ikhtebaar");
-          } else if (!hasAll && !explicitPages.has("quran-ikhtebaar")) {
-            assignedPageIds = assignedPageIds.filter((p) => p !== "quran-ikhtebaar");
           }
 
           return {

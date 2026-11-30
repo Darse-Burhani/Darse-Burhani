@@ -360,13 +360,6 @@ export const AVAILABLE_PAGES: PageDefinition[] = [
     description: "Daily Tilawat Dua PDF management, dynamic viewer & projector presentation",
     icon: BookOpen,
   },
-  {
-    id: "quran-ikhtebaar",
-    label: "Quran Ikhtebaar",
-    category: "Academics",
-    description: "Al-Quran al-Majeed Ikhtebaar, Mumtahin evaluation & syllabus (Darajah 1–4)",
-    icon: BookCheck,
-  },
 ];
 
 const CATEGORIES = ["Academics", "Attendance", "Operations", "Library", "Community", "Systems", "General"] as const;
