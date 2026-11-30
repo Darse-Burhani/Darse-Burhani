@@ -161,6 +161,34 @@ export default function LoginPage() {
   const [transitionTarget, setTransitionTarget] = useState<{ path: string; portalName: string } | null>(null);
 
   const [forgotIdentifier, setForgotIdentifier] = useState("");
+  const [forgotSending, setForgotSending] = useState(false);
+  const [forgotSentMsg, setForgotSentMsg] = useState<string | null>(null);
+
+  const handleSendResetLink = async () => {
+    const ident = forgotIdentifier.trim();
+    if (!ident) {
+      setForgotSentMsg("Please enter your registered email or ITS number first.");
+      return;
+    }
+    setForgotSending(true);
+    setForgotSentMsg(null);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: ident }),
+      });
+      const json = await res.json();
+      setForgotSentMsg(
+        json.message ||
+          "If an active account matches, a secure 15-minute password reset link has been sent to the registered email."
+      );
+    } catch {
+      setForgotSentMsg("Could not send reset link right now. Please try again.");
+    } finally {
+      setForgotSending(false);
+    }
+  };
   const [forgotProfile, setForgotProfile] = useState<ForgotProfile | null>(null);
   const [forgotChecking, setForgotChecking] = useState(false);
   const forgotLookupSeq = useRef(0);
@@ -1929,6 +1957,36 @@ export default function LoginPage() {
                 </p>
                 <p style={{ color: "#64748b", marginTop: 4 }}>For password resets, credential assistance, and queries, email our support desk directly.</p>
               </div>
+
+              {/* Instant Automated Secure Reset Link */}
+              <button
+                type="button"
+                onClick={handleSendResetLink}
+                disabled={forgotSending}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  padding: "11px 0",
+                  borderRadius: 10,
+                  border: "none",
+                  background: "#0f172a",
+                  color: "#fbbf24",
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  opacity: forgotSending ? 0.65 : 1,
+                }}
+              >
+                {forgotSending ? "Sending Secure Reset Link..." : "Send Secure 15-Min Reset Link to Registered Email"}
+              </button>
+
+              {forgotSentMsg && (
+                <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", color: "#065f46", fontSize: 12, fontWeight: 600 }}>
+                  {forgotSentMsg}
+                </div>
+              )}
 
               {/* Auto-filled support email CTA */}
               <a

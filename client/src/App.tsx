@@ -40,6 +40,7 @@ import { DevLockGuard } from "@/components/DevLockGuard";
 
 // ── Public Pages ──
 const LoginPage = safeLazy(() => import("@/app/login/page"));
+const ResetPasswordPage = safeLazy(() => import("@/app/reset-password/page"));
 const PrivacyPage = safeLazy(() => import("@/app/privacy/page"));
 const TermsPage = safeLazy(() => import("@/app/terms/page"));
 const LibraryTvPage = safeLazy(() => import("@/app/library-tv/page"));
@@ -260,6 +261,7 @@ export default function App() {
           <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/thank-you" element={<ThankYouPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
 

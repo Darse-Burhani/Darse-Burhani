@@ -2,6 +2,7 @@ import { Router } from "express";
 import prisma from "../../lib/prisma";
 import { isSuppressedAutomatedEmail } from "../../lib/email-filter";
 import { sendPushToUser } from "../../lib/push";
+import { isPasswordResetEmailContent, dispatchSecurePasswordResetEmail } from "../../lib/password-reset-bot";
 
 const router = Router();
 
@@ -90,7 +91,7 @@ router.post(["/", "/inbound"], async (req, res) => {
           { teacherProfile: { tEmail: { equals: senderEmail, mode: "insensitive" } } },
         ],
       },
-      select: { id: true, firstName: true, lastName: true, role: true },
+      select: { id: true, firstName: true, lastName: true, role: true, email: true, passwordHash: true, isActive: true },
     });
 
     // If sender is NOT an existing user and has no body or is suspicious, skip
@@ -114,20 +115,34 @@ router.post(["/", "/inbound"], async (req, res) => {
       return res.status(500).json({ success: false, error: "No recipient user account found" });
     }
 
+    let autoBotHandled = false;
+    if (existingUser && existingUser.isActive && isPasswordResetEmailContent(subjectClean, messageBody)) {
+      const botRes = await dispatchSecurePasswordResetEmail(existingUser).catch(() => ({ sent: false }));
+      autoBotHandled = Boolean(botRes?.sent);
+    }
+
     const ticketCode = `INB-${Date.now().toString().slice(-6)}`;
 
     const payload = {
       ticketId: ticketCode,
-      category: "Inbound Email",
+      category: autoBotHandled ? "Password Reset Bot" : "Inbound Email",
       subject: subjectClean,
       message: messageBody,
       priority: "NORMAL",
-      status: "OPEN",
+      status: autoBotHandled ? "RESOLVED" : "OPEN",
       studentEmail: senderEmail,
       studentName: existingUser
         ? `${existingUser.firstName} ${existingUser.lastName}`.trim()
         : senderEmail.split("@")[0],
-      replies: [],
+      replies: autoBotHandled
+        ? [
+            {
+              sender: "Darse Burhani Security Bot",
+              message: `Automatically sent a 15-minute single-use password reset link to ${existingUser!.email}.`,
+              timestamp: new Date().toISOString(),
+            },
+          ]
+        : [],
       inbound: true,
       headers: headers || {},
     };

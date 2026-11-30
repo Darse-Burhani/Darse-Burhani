@@ -743,6 +743,126 @@ export async function verify2FaHandler(req: Request, res: Response): Promise<voi
   }
 }
 
+import {
+  dispatchSecurePasswordResetEmail,
+  verifyPasswordResetToken,
+  isPasswordVersionMatch,
+} from "./lib/password-reset-bot";
+
+export async function forgotPasswordHandler(req: Request, res: Response): Promise<void> {
+  try {
+    const rawIdentifier = String(req.body?.identifier || req.body?.email || "").trim();
+    if (!rawIdentifier) {
+      res.status(400).json({ success: false, error: "Please enter your registered email or ITS number." });
+      return;
+    }
+
+    const userSelect = {
+      id: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      passwordHash: true,
+      role: true,
+      isActive: true,
+    } as const;
+
+    let user = await prisma.user.findFirst({
+      where: {
+        isActive: true,
+        OR: [
+          { email: { equals: rawIdentifier, mode: "insensitive" } },
+          { teacherProfile: { tEmail: { equals: rawIdentifier, mode: "insensitive" } } },
+        ],
+      },
+      select: userSelect,
+    });
+
+    if (!user && /^\d{4,12}$/.test(rawIdentifier)) {
+      const sp = await prisma.studentProfile.findFirst({
+        where: { OR: [{ studentId: rawIdentifier }, { its: rawIdentifier }] },
+        select: { user: { select: userSelect } },
+      });
+      const tp = !sp
+        ? await prisma.teacherProfile.findFirst({
+            where: { OR: [{ employeeId: rawIdentifier }, { its: rawIdentifier }] },
+            select: { user: { select: userSelect } },
+          })
+        : null;
+      const pp = !sp && !tp
+        ? await prisma.parentProfile.findFirst({
+            where: { its: rawIdentifier },
+            select: { user: { select: userSelect } },
+          })
+        : null;
+      const candidate = sp?.user ?? tp?.user ?? pp?.user;
+      if (candidate?.isActive) user = candidate;
+    }
+
+    if (user) {
+      await dispatchSecurePasswordResetEmail(user).catch((err) => {
+        console.warn("[auth/forgot-password] email dispatch warning:", err);
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "If an active account matches, a secure 15-minute password reset link has been sent to the registered email.",
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    res.status(500).json({ success: false, error: "Could not process password reset request." });
+  }
+}
+
+export async function resetPasswordHandler(req: Request, res: Response): Promise<void> {
+  try {
+    const token = String(req.body?.token || "").trim();
+    const newPassword = String(req.body?.newPassword || "");
+
+    if (!token || !newPassword) {
+      res.status(400).json({ success: false, error: "Reset token and new password are required." });
+      return;
+    }
+    if (newPassword.length < 6) {
+      res.status(400).json({ success: false, error: "New password must be at least 6 characters." });
+      return;
+    }
+
+    const verified = verifyPasswordResetToken(token);
+    if (!verified.valid) {
+      res.status(400).json({ success: false, error: verified.error });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: verified.uid },
+      select: { id: true, passwordHash: true, isActive: true, email: true },
+    });
+
+    if (!user || !user.isActive) {
+      res.status(400).json({ success: false, error: "Account not found or inactive." });
+      return;
+    }
+
+    if (!isPasswordVersionMatch(user.passwordHash, verified.pv)) {
+      res.status(400).json({ success: false, error: "This reset link has already been used. Please request a new one." });
+      return;
+    }
+
+    const newHash = await hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: newHash },
+    });
+
+    res.json({ success: true, message: "Password updated successfully. You can now sign in with your new password." });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    res.status(500).json({ success: false, error: "Failed to reset password." });
+  }
+}
+
 export async function sessionHandler(req: Request, res: Response): Promise<void> {
   try {
     const sessionUser = getSessionUser(req);

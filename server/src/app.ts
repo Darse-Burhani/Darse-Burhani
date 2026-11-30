@@ -5,7 +5,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "node:url";
 import { buildSampleTilawatPdf } from "./lib/tilawat-sample-pdf";
-import { loginHandler, sessionHandler, logoutHandler, changePasswordHandler, verify2FaHandler, profileLookupHandler, getSessionUser } from "./auth";
+import { loginHandler, sessionHandler, logoutHandler, changePasswordHandler, verify2FaHandler, profileLookupHandler, forgotPasswordHandler, resetPasswordHandler, getSessionUser } from "./auth";
 import { getProfilePermissions } from "./lib/profile-permissions";
 import { getPersistentUpload } from "./lib/persistent-uploads";
 import { cache } from "./lib/cache";
@@ -470,6 +470,8 @@ export function createApp() {
   app.post("/api/auth/verify-2fa", authLimiter, verify2FaHandler);
   app.post("/api/auth/logout", logoutHandler);
   app.post("/api/auth/change-password", passwordLimiter, changePasswordHandler);
+  app.post("/api/auth/forgot-password", passwordLimiter, forgotPasswordHandler);
+  app.post("/api/auth/reset-password", passwordLimiter, resetPasswordHandler);
   app.post("/api/auth/profile-lookup", lookupLimiter, profileLookupHandler);
 
   // Protect all admin APIs with dedicated rate limiter
