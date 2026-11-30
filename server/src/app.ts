@@ -5,7 +5,10 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "node:url";
 import { buildSampleTilawatPdf } from "./lib/tilawat-sample-pdf";
-import { loginHandler, sessionHandler, logoutHandler, changePasswordHandler, verify2FaHandler, profileLookupHandler } from "./auth";
+import { loginHandler, sessionHandler, logoutHandler, changePasswordHandler, verify2FaHandler, profileLookupHandler, getSessionUser } from "./auth";
+import { getProfilePermissions } from "./lib/profile-permissions";
+import { cache } from "./lib/cache";
+import { normalizeCanonicalPageId, toAssignedPageIds, TEACHER_AVAILABLE_PAGES } from "./routes/admin/portal-assignments";
 
 import pointsRoutes from "./routes/points";
 import attendanceRoutes from "./routes/attendance";
@@ -372,6 +375,53 @@ export function createApp() {
 
   // Exempt auth session verification from rate limiter so client mounting / polling never gets blocked
   app.get("/api/auth/session", sessionHandler);
+
+  // Single-round-trip startup bootstrap: returns portal module locks + teacher page assignments
+  app.get("/api/auth/bootstrap", async (req, res) => {
+    try {
+      const user = getSessionUser(req);
+      const permissions = getProfilePermissions();
+      if (!user) {
+        return res.json({ success: true, data: { modules: permissions.modules, assignedPages: [], explicitPages: [], canManageTimetable: false } });
+      }
+      const role = String(user.role || "").toUpperCase();
+      if (role !== "TEACHER") {
+        return res.json({
+          success: true,
+          data: {
+            modules: permissions.modules,
+            assignedPages: role === "ADMIN" ? TEACHER_AVAILABLE_PAGES.map((p) => p.id) : [],
+            explicitPages: [],
+            canManageTimetable: role === "ADMIN",
+          },
+        });
+      }
+      const data = await cache.getOrSet(
+        `auth:bootstrap:${user.id}`,
+        async () => {
+          const tp = await prisma.teacherProfile.findFirst({
+            where: { OR: [{ userId: user.id }, { id: user.id }] },
+            include: { portalAssignments: { where: { isActive: true } } },
+          });
+          const rawTypes = (tp?.portalAssignments || []).map((a: any) => a.portalType);
+          const isAll = rawTypes.some((t: string) => ["ALL", "*", "PAGE:portal-assignments", "portal-assignments", "PORTAL-ASSIGNMENTS"].includes(t));
+          const explicitPages = Array.from(new Set(rawTypes.flatMap((t: string) => normalizeCanonicalPageId(t))));
+          const assignedPages = isAll
+            ? TEACHER_AVAILABLE_PAGES.map((p) => p.id)
+            : rawTypes.length > 0
+            ? toAssignedPageIds(rawTypes)
+            : ["dashboard", "profile", "my-attendance", "tilawat-dua"];
+          const canManageTimetable = isAll || explicitPages.includes("timetable") || explicitPages.includes("badal") || explicitPages.includes("timetable-manage");
+          return { modules: permissions.modules, assignedPages, explicitPages, canManageTimetable };
+        },
+        { ttl: 30_000, tags: ["permissions"] }
+      );
+      return res.json({ success: true, data });
+    } catch (err) {
+      const permissions = getProfilePermissions();
+      return res.json({ success: true, data: { modules: permissions.modules, assignedPages: [], explicitPages: [], canManageTimetable: false } });
+    }
+  });
 
   // 7. Request Timeout Guard on API routes (30 seconds)
   //    Hardware scan polling legitimately talks to LAN terminals (serial device

@@ -1,11 +1,11 @@
 import { Router } from "express";
 import prisma from "../../lib/prisma";
-import { cache } from "../../lib/cache";
+import { apiCacheMiddleware, cache } from "../../lib/cache";
 import { requireRole } from "../../middleware";
 
 const router = Router();
 
-router.get("/", requireRole("STUDENT"), async (req, res) => {
+router.get("/", requireRole("STUDENT"), apiCacheMiddleware({ ttlMs: 15_000, tags: ["talabat-dashboard"] }), async (req, res) => {
   try {
     const session = req.auth!;
 

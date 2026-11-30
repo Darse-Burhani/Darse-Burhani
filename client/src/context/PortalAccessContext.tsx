@@ -172,6 +172,42 @@ export function PortalAccessProvider({ children }: { children: React.ReactNode }
       const role = session?.user?.role?.toUpperCase();
       const isTeacher = role === "TEACHER";
 
+      // Fast path: 1 single /api/auth/bootstrap round-trip
+      try {
+        const bootRes = await fetch("/api/auth/bootstrap");
+        if (bootRes.ok) {
+          const bootJson = await bootRes.json();
+          const boot = bootJson?.data;
+          if (boot?.modules) {
+            const nextModules: PortalModulesConfig = {
+              talabat: { ...defaultModules.talabat, ...(boot.modules.talabat || {}) },
+              teacher: { ...defaultModules.teacher, ...(boot.modules.teacher || {}) },
+              parent: { ...defaultModules.parent, ...(boot.modules.parent || {}) },
+            };
+            const nextAssigned = Array.isArray(boot.assignedPages) && boot.assignedPages.length > 0 ? boot.assignedPages : assignedPages;
+            const nextExplicit = Array.isArray(boot.explicitPages) ? boot.explicitPages : explicitPages;
+            const nextCanManage = typeof boot.canManageTimetable === "boolean" ? boot.canManageTimetable : serverCanManageTimetable;
+            setModules(nextModules);
+            if (isTeacher) {
+              setAssignedPages(nextAssigned);
+              setExplicitPages(nextExplicit);
+              setServerCanManageTimetable(nextCanManage);
+            }
+            if (typeof window !== "undefined") {
+              try {
+                localStorage.setItem(PORTAL_ACCESS_CACHE_KEY, JSON.stringify({
+                  modules: nextModules,
+                  assignedPages: nextAssigned,
+                  explicitPages: nextExplicit,
+                  canManageTimetable: nextCanManage,
+                }));
+              } catch {}
+            }
+            return;
+          }
+        }
+      } catch {}
+
       const modulesPromise = (async () => {
         let res = await fetch("/api/portal-permissions/modules");
         if (!res.ok) {

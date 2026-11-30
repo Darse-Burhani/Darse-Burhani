@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import prisma from "../../lib/prisma";
 import { requireRole } from "../../middleware";
 import { completelyDeleteUser } from "../../lib/user-deletion";
-import { cache } from "../../lib/cache";
+import { apiCacheMiddleware, cache } from "../../lib/cache";
 import { sendPushToUser } from "../../lib/push";
 
 const { hash } = bcrypt;
@@ -37,7 +37,7 @@ const avatarUpload = multer({
 });
 
 // GET /api/admin/parents - Full parent profiles list
-router.get("/", requireRole("ADMIN", "TEACHER"), async (_req, res) => {
+router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_000, tags: ["parents"] }), async (_req, res) => {
   try {
     const parents = await prisma.parentProfile.findMany({
       where: {

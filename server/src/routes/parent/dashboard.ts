@@ -1,13 +1,13 @@
 import { Router } from "express";
 import prisma from "../../lib/prisma";
-import { cache } from "../../lib/cache";
+import { apiCacheMiddleware, cache } from "../../lib/cache";
 import { requireRole } from "../../middleware";
 import { isRabiAlAkhirDate } from "../../lib/fatimi-calendar";
 import { getISTDetails, eventRangeForRole } from "../../lib/biometric";
 
 const router = Router();
 
-router.get("/", requireRole("PARENT", "ADMIN", "TEACHER"), async (req, res) => {
+router.get("/", requireRole("PARENT", "ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 15_000, tags: ["parent-dashboard"] }), async (req, res) => {
   try {
     const session = req.auth!;
 
