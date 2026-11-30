@@ -4,7 +4,7 @@
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v9";
+const CACHE_NAME = "darse-burhani-pwa-v10";
 const OFFLINE_URL = "/offline.html";
 
 // Essential lightweight static shell assets to pre-cache on install
@@ -105,60 +105,38 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Handle SPA navigation requests (HTML pages) — Ultra-Fast Instant Shell
+  // Handle SPA navigation requests (HTML pages) — Network-First so new deployments never serve stale chunk hashes
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
 
-        // 1. Instant Cache Match: serve cached index.html or route immediately (<10ms)
-        const cachedShell =
-          (await cache.match(request)) ||
-          (await cache.match("/index.html")) ||
-          (await cache.match("/"));
-
-        // Background network revalidation to ensure the shell stays current
-        const networkRevalidate = async () => {
-          try {
-            const preloadResponse = await event.preloadResponse;
-            const networkResponse = preloadResponse || (await fetch(request));
-            if (networkResponse && networkResponse.status === 200) {
-              const ct = networkResponse.headers.get("content-type") || "";
-              if (ct.includes("text/html")) {
-                await cache.put(request, networkResponse.clone());
-                await cache.put("/index.html", networkResponse.clone());
-              }
+        try {
+          const preloadResponse = await event.preloadResponse;
+          const networkResponse = preloadResponse || (await fetch(request, { cache: "no-cache" }));
+          if (networkResponse && networkResponse.status === 200) {
+            const ct = networkResponse.headers.get("content-type") || "";
+            if (ct.includes("text/html")) {
+              await cache.put(request, networkResponse.clone());
+              await cache.put("/index.html", networkResponse.clone());
             }
-            return networkResponse;
-          } catch {
-            return null;
           }
-        };
-
-        if (cachedShell) {
-          // Fire revalidation in background without blocking screen paint
-          event.waitUntil(networkRevalidate());
-          return cachedShell;
-        }
-
-        // Not yet cached (first visit ever): fetch from network and store in cache
-        const networkResponse = await networkRevalidate();
-        if (networkResponse) {
           return networkResponse;
-        }
+        } catch {
+          const cachedShell =
+            (await cache.match(request)) ||
+            (await cache.match("/index.html")) ||
+            (await cache.match("/"));
+          if (cachedShell) return cachedShell;
 
-        // Fallback to cached index.html or offline fallback page
-        const cachedIndex = await cache.match("/index.html");
-        if (cachedIndex) {
-          return cachedIndex;
+          const offlinePage = await cache.match(OFFLINE_URL);
+          return (
+            offlinePage ||
+            new Response("Offline — Please reconnect to the internet.", {
+              headers: { "Content-Type": "text/plain" },
+            })
+          );
         }
-        const offlinePage = await cache.match(OFFLINE_URL);
-        return (
-          offlinePage ||
-          new Response("Offline — Please reconnect to the internet.", {
-            headers: { "Content-Type": "text/plain" },
-          })
-        );
       })()
     );
     return;

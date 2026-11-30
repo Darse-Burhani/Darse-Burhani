@@ -45,7 +45,7 @@
       "destination": "https://p01--darse-burhani--bhwmk842lksg.code.run/uploads/:path*"
     },
     {
-      "source": "/((?!_vercel/).*)",
+      "source": "/((?!_vercel/|assets/|.*\\.(?:js|mjs|css|map|png|jpg|jpeg|webp|gif|svg|ico|ttf|woff|woff2|json|webmanifest)).*)",
       "destination": "/index.html"
     }
   ]
