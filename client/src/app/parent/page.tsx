@@ -462,7 +462,7 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
                     }`}
                   >
                     <div
-                      className={`h-full rounded-[calc(1rem-2px)] p-3.5 transition-all flex items-center gap-3.5 ${
+                      className={`w-full h-full rounded-[calc(1rem-2px)] p-3.5 transition-all flex items-center gap-3.5 ${
                         isSelected
                           ? "bg-stone-950 text-white border border-amber-400/50"
                           : "bg-white text-stone-900 hover:bg-stone-50/50 shadow-xs"
