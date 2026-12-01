@@ -104,13 +104,13 @@ export default function ParentSettingsPage() {
     watan: "",
     bloodGroup: "",
     its: "",
-    relationType: "Father",
+    relationType: "",
     notes: "",
   });
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch("/api/parent/profile");
+      const res = await fetch("/api/parent/profile", { credentials: "include" });
       const data = await res.json();
       if (data.success && data.data) {
         const p = data.data;
@@ -119,8 +119,8 @@ export default function ParentSettingsPage() {
           setPermissions(data.permissions);
         }
         setForm({
-          firstName: p.firstName || "",
-          lastName: p.lastName || "",
+          firstName: p.firstName || user?.firstName || "",
+          lastName: p.lastName || user?.lastName || "",
           phone: p.phone || "",
           secondaryPhone: p.secondaryPhone || "",
           occupation: p.occupation || "",
@@ -129,7 +129,7 @@ export default function ParentSettingsPage() {
           watan: p.watan || "",
           bloodGroup: p.bloodGroup || "",
           its: p.its || "",
-          relationType: p.relationType || "Father",
+          relationType: p.relationType || p.children?.[0]?.relationship || "",
           notes: p.notes || "",
         });
       }
@@ -438,7 +438,7 @@ export default function ParentSettingsPage() {
                         {form.firstName || user?.firstName} {form.lastName || user?.lastName}
                       </h2>
                       <Badge className="text-[11px] bg-rose-50 text-rose-700 border-rose-200 font-bold uppercase">
-                        {form.relationType || "PARENT"}
+                        {form.relationType || profile?.relationType || "PARENT"}
                       </Badge>
 
                       {/* Photo Review Status Badge */}
