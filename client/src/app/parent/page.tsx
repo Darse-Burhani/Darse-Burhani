@@ -131,7 +131,7 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
     async (isManual = false) => {
       if (isManual) setRefreshing(true);
       try {
-        const res = await fetch("/api/parent/dashboard");
+        const res = await fetch("/api/parent/dashboard", { credentials: "include" });
         const json = await res.json();
         if (json.success && json.data) {
           setData(json.data);

@@ -38,6 +38,15 @@ interface StudentRecord {
   age: number | null;
   fatherEmail: string | null;
   motherEmail: string | null;
+  parentLinks?: Array<{
+    id: string;
+    relationship: string;
+    parentId: string;
+    userId: string;
+    name: string;
+    email: string;
+    phone: string | null;
+  }>;
   fatherPhone: string | null;
   motherPhone: string | null;
   fatherPhotoUrl?: string | null;
@@ -597,7 +606,11 @@ export default function AdminStudentsPage() {
                       </div>
                       <div className="flex items-center gap-1.5 text-gray-600">
                         <Mail className="w-3.5 h-3.5 text-pink-500 shrink-0" />
-                        <span className="truncate">{s.fatherEmail || s.motherEmail || "—"}</span>
+                        <span className="truncate">
+                          {s.parentLinks && s.parentLinks.length > 0
+                            ? s.parentLinks.map((pl) => `${pl.relationship}: ${pl.name || pl.email}`).join(" · ")
+                            : s.fatherEmail || s.motherEmail || "—"}
+                        </span>
                       </div>
                     </div>
 

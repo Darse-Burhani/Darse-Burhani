@@ -1504,7 +1504,7 @@ export default function AdminUsersPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                       <div>
                         <span className="text-slate-400 block font-semibold uppercase text-[10px]">Relationship Type</span>
-                        <span className="font-bold text-slate-800">{selectedUser.parentProfile.relationType || "Father"}</span>
+                        <span className="font-bold text-slate-800">{selectedUser.parentProfile.relationType || "Parent"}</span>
                       </div>
 
                       <div>

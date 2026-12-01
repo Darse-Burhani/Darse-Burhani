@@ -309,32 +309,29 @@ export default function AdminParentsPage() {
 
       if (!q) return true;
 
-      const matchName = `${p.firstName} ${p.lastName}`.toLowerCase().includes(q);
-      const matchEmail = p.email.toLowerCase().includes(q);
-      const matchPhone = p.phone ? p.phone.toLowerCase().includes(q) : false;
-      const matchSecPhone = p.secondaryPhone ? p.secondaryPhone.toLowerCase().includes(q) : false;
-      const matchIts = p.its ? p.its.toLowerCase().includes(q) : false;
-      const matchOccupation = p.occupation ? p.occupation.toLowerCase().includes(q) : false;
-      const matchAddress = p.address ? p.address.toLowerCase().includes(q) : false;
-      const matchCity = p.city ? p.city.toLowerCase().includes(q) : false;
-      const matchWatan = p.watan ? p.watan.toLowerCase().includes(q) : false;
-      const matchBlood = p.bloodGroup ? p.bloodGroup.toLowerCase().includes(q) : false;
-      const matchChildren = p.children?.some((c) =>
-        `${c.studentName} ${c.grade} ${c.section}`.toLowerCase().includes(q)
-      );
-      return (
-        matchName ||
-        matchEmail ||
-        matchPhone ||
-        matchSecPhone ||
-        matchIts ||
-        matchOccupation ||
-        matchAddress ||
-        matchCity ||
-        matchWatan ||
-        matchBlood ||
-        matchChildren
-      );
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const childrenText = (p.children || [])
+        .map((c) => `${c.studentName} ${c.grade} ${c.section} ${c.relationship || ""}`)
+        .join(" ");
+      const haystack = [
+        p.firstName,
+        p.lastName,
+        p.email,
+        p.phone,
+        p.secondaryPhone,
+        p.its,
+        p.occupation,
+        p.address,
+        p.city,
+        p.watan,
+        p.bloodGroup,
+        childrenText,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return tokens.every((t) => haystack.includes(t));
     });
   }, [parents, search, categoryFilter]);
 

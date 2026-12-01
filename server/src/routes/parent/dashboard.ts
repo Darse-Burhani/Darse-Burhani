@@ -37,7 +37,7 @@ router.get("/", requireRole("PARENT", "ADMIN", "TEACHER"), apiCacheMiddleware({ 
     const data = await cache.getOrSet(
       `parent:dashboard:${effectiveUserId}`,
       async () => {
-        const links = await prisma.parentStudentLink.findMany({
+        let links = await prisma.parentStudentLink.findMany({
           where: { parentId: parentProfile.id },
           include: {
             student: {
@@ -69,6 +69,65 @@ router.get("/", requireRole("PARENT", "ADMIN", "TEACHER"), apiCacheMiddleware({ 
             },
           },
         });
+
+        // Auto-heal student links if empty: match by phone, email, or ITS
+        if (links.length === 0) {
+          const matchOr: any[] = [];
+          if (parentProfile.phone) matchOr.push({ fatherPhone: parentProfile.phone }, { motherPhone: parentProfile.phone });
+          if (parentProfile.secondaryPhone) matchOr.push({ fatherPhone: parentProfile.secondaryPhone }, { motherPhone: parentProfile.secondaryPhone });
+          if (parentProfile.user?.email) matchOr.push({ fatherEmail: parentProfile.user.email }, { motherEmail: parentProfile.user.email });
+          if (parentProfile.its) matchOr.push({ its: parentProfile.its });
+          if (matchOr.length > 0) {
+            const matched = await prisma.studentProfile.findMany({ where: { OR: matchOr }, select: { id: true, fatherEmail: true, motherEmail: true } });
+            for (const s of matched) {
+              const emailLower = (parentProfile.user?.email || "").toLowerCase();
+              const rel = emailLower && s.motherEmail?.toLowerCase() === emailLower
+                ? "MOTHER"
+                : emailLower && s.fatherEmail?.toLowerCase() === emailLower
+                ? "FATHER"
+                : (parentProfile.relationType || "PARENT").toUpperCase();
+              await prisma.parentStudentLink.upsert({
+                where: { parentId_studentId: { parentId: parentProfile.id, studentId: s.id } },
+                create: { parentId: parentProfile.id, studentId: s.id, relationship: rel },
+                update: {},
+              }).catch(() => {});
+            }
+            if (matched.length > 0) {
+              links = await prisma.parentStudentLink.findMany({
+                where: { parentId: parentProfile.id },
+                include: {
+                  student: {
+                    include: {
+                      user: { select: { firstName: true, lastName: true, email: true, avatarUrl: true } },
+                      classEnrollments: {
+                        include: {
+                          class: {
+                            include: {
+                              masool: {
+                                include: {
+                                  user: { select: { firstName: true, lastName: true, email: true, avatarUrl: true } },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                      talabatProfile1447: {
+                        select: {
+                          id: true,
+                          status: true,
+                          studentPhotoUrl: true,
+                          fatherPhotoUrl: true,
+                          motherPhotoUrl: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              });
+            }
+          }
+        }
 
         if (links.length === 0) {
           return {

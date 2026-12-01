@@ -60,6 +60,18 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
             motherOccupation: true,
           },
         },
+        parentLinks: {
+          include: {
+            parent: {
+              select: {
+                id: true,
+                relationType: true,
+                phone: true,
+                user: { select: { id: true, firstName: true, lastName: true, email: true } },
+              },
+            },
+          },
+        },
         _count: {
           select: {
             pointLogs: true,
@@ -118,6 +130,15 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
         reallyGoodAt: s.reallyGoodAt,
         loveToStudy: s.loveToStudy,
         loveForFun: s.loveForFun,
+        parentLinks: (s.parentLinks || []).map((pl) => ({
+          id: pl.id,
+          relationship: pl.relationship || pl.parent.relationType || "PARENT",
+          parentId: pl.parent.id,
+          userId: pl.parent.user.id,
+          name: `${pl.parent.user.firstName || ""} ${pl.parent.user.lastName || ""}`.trim(),
+          email: pl.parent.user.email,
+          phone: pl.parent.phone,
+        })),
         counts: s._count,
       })),
     });
