@@ -1021,13 +1021,23 @@ export default function AdminAttendanceHikPage() {
             </button>
 
             <a
-              href="/api/admin/attendance-logs/export-faculty-excel"
-              download="Faculty_Attendance_October_2026_Full_Month.xlsx"
+              href={`/api/admin/attendance-logs/export-monthly-excel?month=${encodeURIComponent(date.slice(0, 7))}&event=tilawat`}
+              download={`Tilawat_al_Dua_${date.slice(0, 7)}.xlsx`}
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 border border-emerald-400/40 text-white font-bold text-xs shadow-sm transition-all min-h-[38px]"
-              title="Download October 2026 Full Month Faculty Biometric Attendance in Excel"
+              title={`Download ${date.slice(0, 7)} Tilawat al Dua Dynamic Monthly Excel (Talabat + Faculty sheets)`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-              <span>Faculty Excel (Full Month Oct)</span>
+              <span>Tilawat Excel ({date.slice(0, 7)})</span>
+            </a>
+
+            <a
+              href={`/api/admin/attendance-logs/export-monthly-excel?month=${encodeURIComponent(date.slice(0, 7))}&event=elearning`}
+              download={`E-Learning_${date.slice(0, 7)}.xlsx`}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-500 hover:to-orange-600 border border-amber-400/40 text-white font-bold text-xs shadow-sm transition-all min-h-[38px]"
+              title={`Download ${date.slice(0, 7)} E-Learning Dynamic Monthly Excel (Faculty sheet)`}
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+              <span>E-Learning Excel ({date.slice(0, 7)})</span>
             </a>
 
             <a

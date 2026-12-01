@@ -27,6 +27,7 @@ import {
 import { eventRangeForRole, hasFacultyTimer, isLegacyFacultyRow, getStartOfDayIST, broadcastAttendanceEvent, getWindowType, getAudienceType, isELearningWindow } from "../../lib/biometric";
 import { getStartOfTodayIST, pullAllDevicesScansForRange } from "../../lib/hikvision";
 import { reconcileAttendanceFromScanLogs, reconcileAllHistoricalAttendanceStrict } from "../../lib/attendance-scan-reconcile";
+import { generateMonthlyAttendanceExcel } from "../../lib/monthly-attendance-excel";
 import { getHijriMonthInfo, HIJRI_MONTHS, gregorianToJulianDay, julianDayToHijri } from "../../lib/fatimi-calendar";
 import { sendPushToUser } from "../../lib/push";
 import { sendEmail } from "../../lib/email";
@@ -2416,6 +2417,27 @@ router.get("/export", requireRole("ADMIN"), async (req, res) => {
   } catch (error) {
     console.error("[attendance-logs] Export error:", error);
     return res.status(500).json({ success: false, error: "Failed to export attendance logs" });
+  }
+});
+
+// GET /api/admin/attendance-logs/export-monthly-excel?month=YYYY-MM&event=tilawat|elearning
+router.get("/export-monthly-excel", requireRole("ADMIN"), async (req, res) => {
+  try {
+    const rawMonth = typeof req.query.month === "string" ? req.query.month.trim() : "";
+    const nowIST = new Date(Date.now() + 330 * 60000);
+    const defaultMonth = nowIST.toISOString().slice(0, 7);
+    const month = /^\d{4}-\d{2}$/.test(rawMonth) ? rawMonth : defaultMonth;
+    const rawEvent = typeof req.query.event === "string" ? req.query.event.trim().toLowerCase() : "tilawat";
+    const eventType = rawEvent === "elearning" ? "elearning" : "tilawat";
+
+    const { filename, buffer } = await generateMonthlyAttendanceExcel({ month, eventType });
+
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    return res.send(buffer);
+  } catch (err) {
+    console.error("[attendance-logs] Monthly Excel export error:", err);
+    return res.status(500).json({ success: false, error: "Failed to generate monthly Excel report" });
   }
 });
 
