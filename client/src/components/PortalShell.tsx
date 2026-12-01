@@ -87,6 +87,44 @@ export function PortalShell({
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hideMobileDock, setHideMobileDock] = useState(false);
+
+  // Auto-hide mobile bottom dock on scroll down or when a modal/dialog is open
+  useEffect(() => {
+    let lastY = typeof window !== "undefined" ? window.scrollY : 0;
+    let scrollHide = false;
+
+    const checkModalAndUpdate = () => {
+      const hasModal =
+        typeof document !== "undefined" &&
+        (Boolean(document.querySelector('[role="dialog"]')) ||
+          Boolean(document.querySelector(".fixed.inset-0.z-50")));
+      setHideMobileDock(scrollHide || hasModal);
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 24) {
+        scrollHide = false;
+      } else if (y > lastY + 10 && y > 48) {
+        scrollHide = true;
+      } else if (y < lastY - 10) {
+        scrollHide = false;
+      }
+      lastY = y;
+      checkModalAndUpdate();
+    };
+
+    const observer = new MutationObserver(checkModalAndUpdate);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    checkModalAndUpdate();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
   const [mobileSearchQuery, setMobileSearchQuery] = useState("");
@@ -789,10 +827,16 @@ export function PortalShell({
            5. ERGONOMIC NATIVE MOBILE ACCESS DOCK (Thumb Reachable, True Fixed)
            ───────────────────────────────────────────────────────────── */}
         <nav
-          className="lg:hidden fixed bottom-0 inset-x-0 z-40 select-none max-w-md mx-auto px-2.5 sm:px-4 pb-[max(env(safe-area-inset-bottom,0px),0.65rem)] pointer-events-none"
+          className={cn(
+            "lg:hidden fixed bottom-0 inset-x-0 z-40 select-none max-w-md mx-auto px-2.5 sm:px-4 pb-[max(env(safe-area-inset-bottom,0px),0.65rem)] pointer-events-none transition-all duration-200 ease-out",
+            hideMobileDock || mobileMenuOpen ? "translate-y-28 opacity-0" : "translate-y-0 opacity-100"
+          )}
           aria-label="Mobile Bottom App Bar"
         >
-          <div className="pointer-events-auto rounded-3xl bg-slate-950/95 text-white backdrop-blur-2xl border border-amber-400/30 shadow-[0_10px_35px_rgba(0,0,0,0.6)] px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-1 mb-1 relative overflow-hidden">
+          <div className={cn(
+            "rounded-3xl bg-slate-950/95 text-white backdrop-blur-2xl border border-amber-400/30 shadow-[0_10px_35px_rgba(0,0,0,0.6)] px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-1 mb-1 relative overflow-hidden",
+            hideMobileDock || mobileMenuOpen ? "pointer-events-none" : "pointer-events-auto"
+          )}>
             {/* 1. Home */}
             <Link
               href={rootPath}
