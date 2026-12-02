@@ -83,11 +83,24 @@ async function fetchSessionOnce(): Promise<SessionResult> {
           }
           return { user: data.user };
         }
-        if (savedUser) return { user: savedUser };
+        // Server explicitly returned 200 with no active user — clear any stale local session.
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem("sis_session_user");
+            localStorage.removeItem("sis_jwt_token");
+          } catch {}
+        }
         return null;
       }
       if (res.status < 500) {
-        if (savedUser) return { user: savedUser };
+        if (res.status === 401 || res.status === 403) {
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.removeItem("sis_session_user");
+              localStorage.removeItem("sis_jwt_token");
+            } catch {}
+          }
+        }
         return null;
       }
       lastError = new Error(`session request failed with status ${res.status}`);
@@ -168,8 +181,13 @@ export function SessionProvider({
   useEffect(() => {
     load();
     refreshHandler = load;
+    const onUnauthorized = () => {
+      load();
+    };
+    window.addEventListener("sis:unauthorized", onUnauthorized);
     return () => {
       refreshHandler = null;
+      window.removeEventListener("sis:unauthorized", onUnauthorized);
       if (retryTimer.current) {
         clearTimeout(retryTimer.current);
         retryTimer.current = null;
