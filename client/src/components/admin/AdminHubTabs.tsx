@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { usePortalAccess } from "@/context/PortalAccessContext";
 import { prefetchRouteChunk } from "@/lib/prefetch";
-import { Zap, Command, Search } from "lucide-react";
+import { Command, Search } from "lucide-react";
 
 export interface HubTabItem {
   label: string;
@@ -142,24 +142,6 @@ export function AdminHubTabs({ hubTitle, hubDescription, tabs, className }: Admi
           {hubDescription && (
             <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{hubDescription}</p>
           )}
-        </div>
-
-        {/* Hub Status & Shortcut Utilities */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-950 border border-amber-300/80 shadow-2xs">
-            <Zap className="w-3.5 h-3.5 text-amber-600" strokeWidth={2} />
-            <span>Fast DB Active</span>
-          </div>
-
-          <div className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100/90 border border-slate-200 text-xs text-slate-600 font-medium">
-            <span className="text-[11px]">Tab Cycle:</span>
-            <kbd className="px-1.5 py-0.5 rounded bg-white text-[10px] font-mono font-bold text-slate-700 border border-slate-200">
-              [
-            </kbd>
-            <kbd className="px-1.5 py-0.5 rounded bg-white text-[10px] font-mono font-bold text-slate-700 border border-slate-200">
-              ]
-            </kbd>
-          </div>
         </div>
       </div>
 
