@@ -221,8 +221,12 @@ export default function LoginPage() {
   // ââ Restore Remembered Login Credentials ââ
   useEffect(() => {
     try {
-      const isRemembered = localStorage.getItem("darse_remember_me") === "true";
-      if (isRemembered) {
+      const rememberedPref = localStorage.getItem("darse_remember_me");
+      if (rememberedPref === "false") {
+        setRememberMe(false);
+        return;
+      }
+      if (rememberedPref === "true") {
         setRememberMe(true);
         const savedId = localStorage.getItem("darse_saved_login_id");
         if (savedId) setEmail(savedId);
@@ -238,14 +242,16 @@ export default function LoginPage() {
 
   const handleRememberMeChange = (checked: boolean) => {
     setRememberMe(checked);
-    if (!checked) {
-      try {
-        localStorage.removeItem("darse_remember_me");
+    try {
+      if (checked) {
+        localStorage.setItem("darse_remember_me", "true");
+      } else {
+        localStorage.setItem("darse_remember_me", "false");
         localStorage.removeItem("darse_saved_login_id");
         localStorage.removeItem("darse_saved_portal_role");
-      } catch {
-        // LocalStorage fallback
       }
+    } catch {
+      // LocalStorage fallback
     }
   };
 
@@ -611,7 +617,7 @@ export default function LoginPage() {
           localStorage.setItem("darse_saved_login_id", email.trim());
           localStorage.setItem("darse_saved_portal_role", portal.role);
         } else {
-          localStorage.removeItem("darse_remember_me");
+          localStorage.setItem("darse_remember_me", "false");
           localStorage.removeItem("darse_saved_login_id");
           localStorage.removeItem("darse_saved_portal_role");
         }
