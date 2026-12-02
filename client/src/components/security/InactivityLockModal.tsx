@@ -153,7 +153,7 @@ export function InactivityLockModal({ isOpen, onUnlock, idleMinutes }: Inactivit
         <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
           <span className="text-gray-500 flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-amber-600" />
-            Darse Burhani SIS
+            Darse Burhani
           </span>
           <button
             type="button"
