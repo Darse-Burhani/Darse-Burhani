@@ -1,6 +1,7 @@
 import { Router } from "express";
 import prisma from "../../../lib/prisma";
 import { requireRole } from "../../../middleware";
+import { calculateGaramatDetails } from "./garamat-rules";
 import {
   gregorianToJulianDay,
   julianDayToHijri,
@@ -563,6 +564,168 @@ router.get("/stacking-all", requireRole("ADMIN", "TEACHER"), async (req, res) =>
   } catch (err: any) {
     console.error("All-persons stacking error:", err);
     return res.status(500).json({ success: false, error: err?.message || "Failed to load stacking records" });
+  }
+});
+
+// ── GET /api/admin/library/attendance/garamat-per-person ──
+// Per-person Garamat (late fine) & Stacking summary for students and faculty
+router.get("/garamat-per-person", requireRole("ADMIN", "TEACHER"), async (req, res) => {
+  try {
+    const scope = String(req.query.scope || "month").toLowerCase() === "all" ? "all" : "month";
+    const m = resolveHijriParams(req);
+
+    const loans = (await prisma.bookLoan.findMany({
+      where: scope === "month" ? { borrowedAt: { gte: m.start, lte: m.end } } : undefined,
+      include: {
+        book: { select: { category: true, rackNumber: true, shelfNumber: true } },
+      },
+      orderBy: { borrowedAt: "desc" },
+      take: 2000,
+    })) as any[];
+
+    type PersonAcc = {
+      borrowerId: string;
+      borrowerName: string;
+      borrowerRole: "STUDENT" | "FACULTY";
+      darjah: string;
+      issuedCount: number;
+      activeCount: number;
+      returnedCount: number;
+      overdueCount: number;
+      pendingGaramat: number;
+      collectedGaramat: number;
+      waivedGaramat: number;
+      totalGaramat: number;
+      books: Array<{
+        id: string;
+        bookTitle: string;
+        bookBarcode: string;
+        category: string;
+        borrowedAt: string;
+        borrowedDateHijri: string;
+        dueAt: string;
+        returnedAt: string | null;
+        status: string;
+        daysLate: number;
+        garamatAmount: number;
+        garamatStatus: "PENDING" | "COLLECTED" | "WAIVED" | "NONE";
+      }>;
+    };
+
+    const byPerson = new Map<string, PersonAcc>();
+
+    for (const l of loans) {
+      const meta = parseLoanMeta(l.notes);
+      const role = resolveBorrowerRole(l, meta);
+      const borrowedAt = new Date(l.borrowedAt);
+      const dueAt = new Date(l.dueAt);
+      const returnedAt = l.returnedAt ? new Date(l.returnedAt) : null;
+
+      let daysLate = 0;
+      let garamatAmount = 0;
+      let garamatStatus: "PENDING" | "COLLECTED" | "WAIVED" | "NONE" = "NONE";
+      let displayStatus = l.status;
+
+      if (l.status === "ACTIVE") {
+        const g = calculateGaramatDetails({ dueAt });
+        if (g.isLate) {
+          displayStatus = "OVERDUE";
+          daysLate = g.daysLate;
+          garamatAmount = g.amount;
+          garamatStatus = "PENDING";
+        }
+      } else if (meta?.garamat) {
+        const gMeta = meta.garamat;
+        const amt = Number(gMeta.collectedAmount ?? gMeta.calculatedAmount ?? 0);
+        daysLate = Number(gMeta.daysLate ?? 0);
+        if (amt > 0) {
+          garamatAmount = amt;
+          const act = String(gMeta.action || "PENDING").toUpperCase();
+          garamatStatus = act === "COLLECTED" ? "COLLECTED" : act === "WAIVED" ? "WAIVED" : "PENDING";
+        }
+      } else if (returnedAt && returnedAt.getTime() > dueAt.getTime()) {
+        const g = calculateGaramatDetails({ dueAt, returnDate: returnedAt });
+        if (g.isLate) {
+          daysLate = g.daysLate;
+          garamatAmount = g.amount;
+          garamatStatus = "PENDING";
+        }
+      }
+
+      const key = l.studentId || `${role}:${l.studentName}`;
+      let acc = byPerson.get(key);
+      if (!acc) {
+        acc = {
+          borrowerId: l.studentId,
+          borrowerName: l.studentName,
+          borrowerRole: role,
+          darjah: meta.borrowerDarjah || (role === "FACULTY" ? "Faculty Department" : "General"),
+          issuedCount: 0,
+          activeCount: 0,
+          returnedCount: 0,
+          overdueCount: 0,
+          pendingGaramat: 0,
+          collectedGaramat: 0,
+          waivedGaramat: 0,
+          totalGaramat: 0,
+          books: [],
+        };
+        byPerson.set(key, acc);
+      }
+
+      acc.issuedCount++;
+      if (l.status === "ACTIVE") acc.activeCount++;
+      if (returnedAt) acc.returnedCount++;
+      if (displayStatus === "OVERDUE") acc.overdueCount++;
+
+      if (garamatStatus === "PENDING") acc.pendingGaramat += garamatAmount;
+      else if (garamatStatus === "COLLECTED") acc.collectedGaramat += garamatAmount;
+      else if (garamatStatus === "WAIVED") acc.waivedGaramat += garamatAmount;
+      acc.totalGaramat = acc.pendingGaramat + acc.collectedGaramat;
+
+      acc.books.push({
+        id: l.id,
+        bookTitle: l.bookTitle,
+        bookBarcode: l.bookBarcode || "N/A",
+        category: l.book?.category || "General",
+        borrowedAt: borrowedAt.toISOString(),
+        borrowedDateHijri: getFullHijri(borrowedAt).formatted,
+        dueAt: dueAt.toISOString(),
+        returnedAt: returnedAt?.toISOString() || null,
+        status: displayStatus,
+        daysLate,
+        garamatAmount,
+        garamatStatus,
+      });
+    }
+
+    const persons = Array.from(byPerson.values()).sort(
+      (a, b) =>
+        b.pendingGaramat - a.pendingGaramat ||
+        b.totalGaramat - a.totalGaramat ||
+        b.overdueCount - a.overdueCount ||
+        b.issuedCount - a.issuedCount ||
+        a.borrowerName.localeCompare(b.borrowerName)
+    );
+
+    return res.json({
+      success: true,
+      scope,
+      month: { month: m.month, year: m.year, monthLabel: m.monthLabel, monthName: m.monthName, daysInMonth: m.daysInMonth },
+      totals: {
+        persons: persons.length,
+        records: loans.length,
+        overdue: persons.reduce((s, p) => s + p.overdueCount, 0),
+        pendingGaramat: persons.reduce((s, p) => s + p.pendingGaramat, 0),
+        collectedGaramat: persons.reduce((s, p) => s + p.collectedGaramat, 0),
+        waivedGaramat: persons.reduce((s, p) => s + p.waivedGaramat, 0),
+        totalGaramat: persons.reduce((s, p) => s + p.totalGaramat, 0),
+      },
+      data: persons,
+    });
+  } catch (err: any) {
+    console.error("Garamat per person error:", err);
+    return res.status(500).json({ success: false, error: err?.message || "Failed to load Garamat per-person report" });
   }
 });
 
