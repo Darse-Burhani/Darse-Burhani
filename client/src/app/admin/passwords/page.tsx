@@ -1067,7 +1067,7 @@ export default function AdminPasswordsPage() {
               <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-1">
                 Account Role *
               </label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { id: "STUDENT", label: "Talabat", icon: GraduationCap },
                   { id: "TEACHER", label: "Faculty", icon: BookOpen },

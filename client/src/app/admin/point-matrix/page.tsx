@@ -1157,7 +1157,7 @@ export default function AdminPointMatrixPage() {
                   <CardTitle className="text-sm font-bold text-[#221c12] flex items-center gap-2">
                     <History className="w-4 h-4 text-amber-600" /> Live Audit Log &amp; Reversals
                   </CardTitle>
-                  <CardDescription className="text-xs text-[#97896f]">Chronological ledger of point assignments with one-click undo.</CardDescription>
+                  <CardDescription className="text-xs text-[#97896f]">History of point assignments with one-click undo.</CardDescription>
                 </div>
                 <Button variant="outline" size="sm" onClick={fetchData} className="text-xs rounded-xl cursor-pointer border-[#ddd5c4]">Refresh</Button>
               </div>

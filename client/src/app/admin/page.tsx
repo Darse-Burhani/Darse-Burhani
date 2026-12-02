@@ -602,7 +602,7 @@ export default function AdminDashboard() {
                       <p className="text-xs font-semibold text-gray-800 group-hover:text-amber-800">
                         Individual Tracking
                       </p>
-                      <p className="text-xs text-gray-500">Student attendance telemetry</p>
+                      <p className="text-xs text-gray-500">Daily student attendance overview</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </Link>

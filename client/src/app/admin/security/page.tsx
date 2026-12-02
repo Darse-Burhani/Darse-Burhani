@@ -666,7 +666,7 @@ export default function AdminSecurityPage() {
                   <span className="text-xs text-rose-600 font-semibold">Threats Neutralized</span>
                 </div>
                 <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Deep payload inspection active
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Real-time threat inspection active
                 </p>
               </CardContent>
             </Card>
@@ -1168,7 +1168,7 @@ export default function AdminSecurityPage() {
                       <th className="py-2.5 px-4">Method & URL</th>
                       <th className="py-2.5 px-4">Category</th>
                       <th className="py-2.5 px-4">Triggered Rule</th>
-                      <th className="py-2.5 px-4">Matched Payload Sample</th>
+                      <th className="py-2.5 px-4">Detected Request Sample</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">

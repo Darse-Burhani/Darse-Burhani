@@ -978,7 +978,7 @@ export default function AdminAttendanceHikPage() {
               title="Rebuild attendance from the permanent Hikvision punch ledger stored in Supabase — works from the cloud without any local bridge"
             >
               <Database className={`w-3.5 h-3.5 shrink-0 text-indigo-200 ${syncingLedger ? "animate-pulse" : ""}`} />
-              <span>{syncingLedger ? "Reconciling Supabase..." : "Sync Logs from Supabase"}</span>
+              <span>{syncingLedger ? "Syncing Attendance..." : "Sync Attendance Logs"}</span>
             </button>
 
             <button
@@ -986,10 +986,10 @@ export default function AdminAttendanceHikPage() {
               onClick={handleReconcileAllHistory}
               disabled={reconcilingAllHistory || syncingLedger || pollingHardware || pollingMonth || powerSyncing || refreshing}
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 via-rose-600 to-indigo-700 hover:from-amber-500 hover:to-indigo-600 text-white font-black text-xs shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 min-h-[38px]"
-              title="Strictly evaluate all historical dates against schedule rules: on-time -> Present (Green), after cutoff -> Late (Yellow), unscanned -> Absent (Red)"
+              title="Re-check all past dates against schedule rules: on-time -> Present (Green), after cutoff -> Late (Yellow), unscanned -> Absent (Red)"
             >
               <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 text-amber-200 ${reconcilingAllHistory ? "animate-spin" : ""}`} />
-              <span>{reconcilingAllHistory ? "Syncing All History..." : "⚡ Strict Schedule Reconcile All"}</span>
+              <span>{reconcilingAllHistory ? "Recalculating History..." : "⚡ Recalculate All Attendance"}</span>
             </button>
 
             {/* 📩 Send Parent Grievance Notices Action */}

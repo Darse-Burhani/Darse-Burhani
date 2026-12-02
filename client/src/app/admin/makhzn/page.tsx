@@ -2376,8 +2376,8 @@ export default function MakhzanDirectPage() {
                     </Badge>
                   </div>
 
-                  <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl">
-                    <table className="w-full text-left text-xs text-slate-700">
+                  <div className="max-h-60 overflow-y-auto overflow-x-auto border border-slate-200 rounded-xl">
+                    <table className="w-full min-w-[540px] text-left text-xs text-slate-700">
                       <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-500">
                         <tr>
                           <th className="p-2.5">#</th>

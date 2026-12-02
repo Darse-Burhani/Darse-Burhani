@@ -3218,7 +3218,7 @@ export default function CheckoutPage() {
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm text-slate-800">
                   <History className="w-4 h-4 text-emerald-700" />
-                  <span>Session Circulation Ledger</span>
+                  <span>Session Book Checkouts</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>

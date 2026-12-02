@@ -1487,7 +1487,7 @@ export default function AdminTakhteetPage() {
                   <label htmlFor="edit-note" className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                     Progress Note / Changelog
                   </label>
-                  <span className="text-[11px] text-gray-400">Recorded in telemetry history</span>
+                  <span className="text-[11px] text-gray-400">Saved in progress history</span>
                 </div>
 
                 {/* Smart Note Suggestion Chips */}

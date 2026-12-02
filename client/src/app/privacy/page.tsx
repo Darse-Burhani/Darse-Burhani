@@ -131,7 +131,7 @@ export default function PrivacyPolicyPage() {
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
                   <div className="flex items-center gap-2 text-slate-900 font-bold text-xs">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Attendance & Telemetry Records</span>
+                    <span>Attendance & Activity Records</span>
                   </div>
                   <p className="text-xs text-slate-600">
                     Daily check-in timestamps, classroom logbook entries, documented leave requests, and tardiness history.
