@@ -33,7 +33,6 @@ function safeLazy<T extends React.ComponentType<any>>(
 }
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useSession } from "next-auth/react";
-import PageSkeleton from "@/components/PageSkeleton";
 import { ModuleLockGuard, usePortalAccess } from "@/context/PortalAccessContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DevLockGuard } from "@/components/DevLockGuard";
@@ -85,7 +84,6 @@ const AdminNotifications = safeLazy(() => import("@/app/admin/notifications/page
 const AdminSecurity = safeLazy(() => import("@/app/admin/security/page"));
 const AdminProcurement = safeLazy(() => import("@/app/admin/procurement/page"));
 const AdminLeave = safeLazy(() => import("@/app/admin/leave/page"));
-const AdminAttendanceLogs = safeLazy(() => import("@/app/admin/attendance-logs/page"));
 const AdminAttendanceHik = safeLazy(() => import("@/app/admin/attendance-hik/page"));
 const AdminHikConnect = safeLazy(() => import("@/app/admin/hik-connect/page"));
 const AdminManualAttendance = safeLazy(() => import("@/app/admin/manual-attendance/page"));

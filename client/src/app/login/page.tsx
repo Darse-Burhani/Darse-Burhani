@@ -22,9 +22,7 @@ import {
   Mail,
   CheckCircle2,
   AlertCircle,
-  HelpCircle,
   KeyRound,
-  RotateCcw,
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 const SplashScreen = React.lazy(() =>
@@ -284,33 +282,6 @@ export default function LoginPage() {
     }, 550);
     return () => clearTimeout(timer);
   }, [forgotIdentifier, showForgotModal]);
-
-  // Auto-composed support mailto, pre-filled with the caught profile details.
-  const forgotSupportMailto = useMemo(() => {
-    const ident = forgotIdentifier.trim();
-    const subject = forgotProfile
-      ? `Password Reset Request — ${forgotProfile.portal} — ${forgotProfile.displayName}`
-      : "Password Reset Request — Darse Burhani (Nisab)";
-    const lines = [
-      "Assalamu Alaikum,",
-      "",
-      "I request a password reset for my Darse Burhani (Nisab) account.",
-      "",
-      `Request Date: ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`,
-      "",
-    ];
-    if (forgotProfile) {
-      lines.push(`Full Name: ${forgotProfile.displayName}`);
-      lines.push(`Portal / Role: ${forgotProfile.portal}`);
-      if (forgotProfile.its) lines.push(`ITS Number: ${forgotProfile.its}`);
-      lines.push(`Account matched via: ${forgotProfile.matchedVia === "email" ? "email address" : "ITS number"}`);
-    } else if (ident) {
-      lines.push(`Identifier entered on sign-in page: ${ident}`);
-    }
-    lines.push("", "Please reset my password at your earliest convenience.", "", "Jazak Allah,");
-    if (forgotProfile) lines.push(forgotProfile.displayName);
-    return `mailto:support@darseburhani-galiakot.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-  }, [forgotProfile, forgotIdentifier]);
 
   // ââ Backdrop Parallax ââ
   // The panorama drifts subtly with the cursor (desktop, motion-safe only) so the

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Outlet } from "react-router-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,19 +18,9 @@ import {
   Settings,
   Sparkles,
   X,
-  Zap,
-  Radio,
-  FileSpreadsheet,
-  Layers,
   Clock,
   CheckCircle2,
   Download,
-  CalendarDays,
-  ClipboardCheck,
-  Fingerprint,
-  BookOpen,
-  ArrowRight,
-  ExternalLink,
   Menu,
   Palette,
 } from "lucide-react";
@@ -65,7 +55,6 @@ interface PortalShellProps {
 }
 
 const GOLD = "#d4af37";
-const GOLD_DARK = "#b8860b";
 
 function rootPathFor(role: PortalShellProps["role"]) {
   return role === "STUDENT" ? "/talabat" : `/${role.toLowerCase()}`;

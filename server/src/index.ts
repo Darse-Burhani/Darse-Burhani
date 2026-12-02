@@ -1,6 +1,5 @@
 import "./env";
 import cluster from "node:cluster";
-import os from "node:os";
 import { createApp } from "./app";
 import { startMock } from "./lib/biometric";
 import { startDevicePolling } from "./lib/hikvision";
