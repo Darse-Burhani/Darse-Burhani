@@ -1,6 +1,7 @@
 import { Router } from "express";
 import prisma from "../../../lib/prisma";
 import { requireRole } from "../../../middleware";
+import { apiCacheMiddleware } from "../../../lib/cache";
 import { calculateGaramatDetails } from "./garamat-rules";
 import {
   gregorianToJulianDay,
@@ -307,7 +308,7 @@ router.get("/class-students", requireRole("ADMIN", "TEACHER"), async (req, res) 
 
 // ── GET /api/admin/library/attendance/monthly ──
 // Fatimi Hijri month attendance summary: per-person visit totals + per-day distribution
-router.get("/monthly", requireRole("ADMIN", "TEACHER"), async (req, res) => {
+router.get("/monthly", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_000, tags: ["library"] }), async (req, res) => {
   try {
     const m = resolveHijriParams(req);
 
@@ -390,7 +391,7 @@ router.get("/monthly", requireRole("ADMIN", "TEACHER"), async (req, res) => {
 
 // ── GET /api/admin/library/attendance/leaders ──
 // Top performers for the Fatimi Hijri month: top issuers (most books borrowed) + top visitors
-router.get("/leaders", requireRole("ADMIN", "TEACHER"), async (req, res) => {
+router.get("/leaders", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_000, tags: ["library"] }), async (req, res) => {
   try {
     const m = resolveHijriParams(req);
 
@@ -507,7 +508,7 @@ router.get("/leaders", requireRole("ADMIN", "TEACHER"), async (req, res) => {
 
 // ── GET /api/admin/library/attendance/stacking-all ──
 // All-persons stacking (borrow/issue) records for the Fatimi Hijri month — students & faculty
-router.get("/stacking-all", requireRole("ADMIN", "TEACHER"), async (req, res) => {
+router.get("/stacking-all", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_000, tags: ["library"] }), async (req, res) => {
   try {
     const m = resolveHijriParams(req);
     const limit = Math.min(Number(req.query.limit) || 400, 1000);
@@ -569,7 +570,7 @@ router.get("/stacking-all", requireRole("ADMIN", "TEACHER"), async (req, res) =>
 
 // ── GET /api/admin/library/attendance/garamat-per-person ──
 // Per-person Garamat (late fine) & Stacking summary for students and faculty
-router.get("/garamat-per-person", requireRole("ADMIN", "TEACHER"), async (req, res) => {
+router.get("/garamat-per-person", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_000, tags: ["library"] }), async (req, res) => {
   try {
     const scope = String(req.query.scope || "month").toLowerCase() === "all" ? "all" : "month";
     const m = resolveHijriParams(req);

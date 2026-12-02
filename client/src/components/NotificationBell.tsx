@@ -236,7 +236,7 @@ export function NotificationBell() {
       return;
     }
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000);
+    const interval = setInterval(fetchNotifications, 60000);
     const onVisibility = () => {
       if (!document.hidden) fetchNotifications();
     };
