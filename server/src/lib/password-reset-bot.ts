@@ -97,26 +97,40 @@ export function isPasswordResetEmailContent(subject: string, body: string): bool
 
 /**
  * Generates a 15-minute single-use reset link and emails it ONLY to the
- * user's verified email address on file (never to an arbitrary Reply-To).
+ * verified deliverable email address(es) on file for the account.
  */
-export async function dispatchSecurePasswordResetEmail(user: {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  passwordHash: string;
-  role: string;
-}): Promise<{ sent: boolean; rateLimited?: boolean; error?: string }> {
-  if (!isDeliverableEmail(user.email)) {
-    return { sent: false, error: "Account email is not deliverable." };
+export async function dispatchSecurePasswordResetEmail(
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    passwordHash: string;
+    role: string;
+  },
+  options?: { deliveryEmails?: string[]; origin?: string }
+): Promise<{ sent: boolean; deliveredTo?: string[]; rateLimited?: boolean; error?: string }> {
+  const candidates = (options?.deliveryEmails && options.deliveryEmails.length > 0
+    ? options.deliveryEmails
+    : [user.email]
+  )
+    .map((e) => String(e || "").trim().toLowerCase())
+    .filter((e, idx, arr) => e && arr.indexOf(e) === idx && isDeliverableEmail(e));
+
+  if (candidates.length === 0) {
+    return { sent: false, error: "No deliverable email address is registered for this account." };
   }
 
   if (!checkRateLimit(user.id)) {
     return { sent: false, rateLimited: true, error: "Too many reset requests. Please wait an hour and try again." };
   }
 
+  const origin =
+    options?.origin && !options.origin.includes("localhost")
+      ? options.origin.replace(/\/+$/, "")
+      : getPublicAppOrigin();
   const token = createPasswordResetToken({ id: user.id, passwordHash: user.passwordHash });
-  const resetUrl = `${getPublicAppOrigin()}/reset-password?token=${encodeURIComponent(token)}`;
+  const resetUrl = `${origin}/reset-password?token=${encodeURIComponent(token)}`;
   const fullName = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Member";
 
   const html = `
@@ -145,26 +159,38 @@ export async function dispatchSecurePasswordResetEmail(user: {
     </div>
   `;
 
-  const emailRes = await sendLeaveEmailDetailed({
-    to: user.email,
-    subject: "Secure Password Reset Link — Darse Burhani",
-    html,
-    from: `"Darse Burhani Support" <admin.galiakot@darseburhani.org>`,
-    transactional: true,
-  });
+  const deliveredTo: string[] = [];
+  let lastError: string | undefined;
 
-  // Record audit notification
-  await prisma.notification
-    .create({
-      data: {
-        userId: user.id,
-        title: "Password Reset Link Sent",
-        body: "A secure 15-minute single-use password reset link was sent to your registered email.",
-        type: "SECURITY_ALERT",
-        link: "/login",
-      },
-    })
-    .catch(() => {});
+  for (const recipient of candidates) {
+    const emailRes = await sendLeaveEmailDetailed({
+      to: recipient,
+      subject: "Secure Password Reset Link — Darse Burhani",
+      html,
+      from: `"Darse Burhani Support" <admin.galiakot@darseburhani.org>`,
+      transactional: true,
+    });
+    if (emailRes.success) {
+      deliveredTo.push(recipient);
+    } else {
+      lastError = emailRes.error;
+    }
+  }
 
-  return { sent: emailRes.success, error: emailRes.error };
+  if (deliveredTo.length > 0) {
+    await prisma.notification
+      .create({
+        data: {
+          userId: user.id,
+          title: "Password Reset Link Sent",
+          body: `A secure 15-minute single-use password reset link was sent to ${deliveredTo.join(", ")}.`,
+          type: "SECURITY_ALERT",
+          link: "/login",
+        },
+      })
+      .catch(() => {});
+    return { sent: true, deliveredTo };
+  }
+
+  return { sent: false, error: lastError || "Failed to deliver password reset email." };
 }

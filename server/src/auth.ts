@@ -765,6 +765,24 @@ export async function forgotPasswordHandler(req: Request, res: Response): Promis
       passwordHash: true,
       role: true,
       isActive: true,
+      teacherProfile: {
+        select: { tEmail: true },
+      },
+      studentProfile: {
+        select: {
+          fatherEmail: true,
+          motherEmail: true,
+          parentLinks: {
+            select: {
+              parent: {
+                select: {
+                  user: { select: { email: true, isActive: true } },
+                },
+              },
+            },
+          },
+        },
+      },
     } as const;
 
     let user = await prisma.user.findFirst({
@@ -800,9 +818,45 @@ export async function forgotPasswordHandler(req: Request, res: Response): Promis
     }
 
     if (user) {
-      await dispatchSecurePasswordResetEmail(user).catch((err) => {
-        console.warn("[auth/forgot-password] email dispatch warning:", err);
+      const deliveryEmails: string[] = [];
+      if (user.role === "TEACHER") {
+        if (user.teacherProfile?.tEmail) deliveryEmails.push(user.teacherProfile.tEmail);
+        if (user.email && !user.email.toLowerCase().endsWith("@mahadalzahra.com")) {
+          deliveryEmails.push(user.email);
+        }
+      } else if (user.role === "STUDENT") {
+        if (user.email && !user.email.toLowerCase().endsWith("@darseburhani.edu")) {
+          deliveryEmails.push(user.email);
+        }
+        for (const pl of user.studentProfile?.parentLinks || []) {
+          if (pl.parent?.user?.isActive && pl.parent.user.email) {
+            deliveryEmails.push(pl.parent.user.email);
+          }
+        }
+        if (user.studentProfile?.fatherEmail) deliveryEmails.push(user.studentProfile.fatherEmail);
+        if (user.studentProfile?.motherEmail) deliveryEmails.push(user.studentProfile.motherEmail);
+      } else {
+        deliveryEmails.push(user.email);
+      }
+
+      const originHeader = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
+      const dispatchRes = await dispatchSecurePasswordResetEmail(user, {
+        deliveryEmails,
+        origin: originHeader,
       });
+
+      if (dispatchRes.rateLimited) {
+        res.status(429).json({ success: false, message: dispatchRes.error });
+        return;
+      }
+      if (!dispatchRes.sent) {
+        console.warn("[auth/forgot-password] dispatch failed:", dispatchRes.error);
+        res.status(400).json({
+          success: false,
+          message: dispatchRes.error || "Could not send password reset email. Please contact administration.",
+        });
+        return;
+      }
     }
 
     res.json({
@@ -853,7 +907,7 @@ export async function resetPasswordHandler(req: Request, res: Response): Promise
     const newHash = await hash(newPassword, 10);
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash: newHash },
+      data: { passwordHash: newHash, plainPassword: newPassword },
     });
 
     res.json({ success: true, message: "Password updated successfully. You can now sign in with your new password." });
