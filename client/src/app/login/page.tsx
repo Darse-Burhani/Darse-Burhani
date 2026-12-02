@@ -163,15 +163,18 @@ export default function LoginPage() {
   const [forgotIdentifier, setForgotIdentifier] = useState("");
   const [forgotSending, setForgotSending] = useState(false);
   const [forgotSentMsg, setForgotSentMsg] = useState<string | null>(null);
+  const [forgotSentError, setForgotSentError] = useState(false);
 
   const handleSendResetLink = async () => {
     const ident = forgotIdentifier.trim();
     if (!ident) {
+      setForgotSentError(true);
       setForgotSentMsg("Please enter your registered email or ITS number first.");
       return;
     }
     setForgotSending(true);
     setForgotSentMsg(null);
+    setForgotSentError(false);
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
@@ -179,11 +182,18 @@ export default function LoginPage() {
         body: JSON.stringify({ identifier: ident }),
       });
       const json = await res.json();
-      setForgotSentMsg(
-        json.message ||
-          "If an active account matches, a secure 15-minute password reset link has been sent to the registered email."
-      );
+      if (!res.ok || !json.success) {
+        setForgotSentError(true);
+        setForgotSentMsg(json.message || json.error || "Could not send reset link right now.");
+      } else {
+        setForgotSentError(false);
+        setForgotSentMsg(
+          json.message ||
+            "If an active account matches, a secure 15-minute password reset link has been sent to the registered email."
+        );
+      }
     } catch {
+      setForgotSentError(true);
       setForgotSentMsg("Could not send reset link right now. Please try again.");
     } finally {
       setForgotSending(false);
@@ -1941,21 +1951,10 @@ export default function LoginPage() {
                         {forgotProfile.its ? ` · ITS ${forgotProfile.its}` : ""}
                       </span>
                     ) : (
-                      <span style={{ color: "#94a3b8" }}>No matching profile found — you can still email support below.</span>
+                      <span style={{ color: "#94a3b8" }}>No matching profile found. Please check your email or ITS number.</span>
                     )}
                   </div>
                 )}
-              </div>
-
-              <div style={{ padding: "12px 14px", borderRadius: 12, background: forgotProfile ? "rgba(6,95,70,0.08)" : "rgba(6,95,70,0.06)", border: forgotProfile ? "1px solid #fcd468" : "1px solid #f3d9a0" }}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: "#0f172a", display: "block", marginBottom: 4 }}>Mahad al Zahra Administration Desk</span>
-                <p style={{ color: "#334155" }}>
-                  Direct Support Email:{" "}
-                  <a href="mailto:support@darseburhani-galiakot.org" style={{ color: "#8a3e14", fontWeight: 700 }}>
-                    support@darseburhani-galiakot.org
-                  </a>
-                </p>
-                <p style={{ color: "#64748b", marginTop: 4 }}>For password resets, credential assistance, and queries, email our support desk directly.</p>
               </div>
 
               {/* Instant Automated Secure Reset Link */}
@@ -1983,42 +1982,19 @@ export default function LoginPage() {
               </button>
 
               {forgotSentMsg && (
-                <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", color: "#065f46", fontSize: 12, fontWeight: 600 }}>
+                <div
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: forgotSentError ? "rgba(225,29,72,0.08)" : "rgba(16,185,129,0.1)",
+                    border: forgotSentError ? "1px solid rgba(225,29,72,0.3)" : "1px solid rgba(16,185,129,0.3)",
+                    color: forgotSentError ? "#9f1239" : "#065f46",
+                    fontSize: 12,
+                    fontWeight: 600,
+                  }}
+                >
                   {forgotSentMsg}
                 </div>
-              )}
-
-              {/* Auto-filled support email CTA */}
-              <a
-                href={forgotSupportMailto}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  padding: "11px 0",
-                  borderRadius: 10,
-                  background: "#8a3e14",
-                  color: "#ffffff",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  cursor: "pointer",
-                  transition: "filter 0.15s",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.filter = "brightness(1.12)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.filter = "none"; }}
-              >
-                <Mail size={15} />
-                {forgotProfile
-                  ? `Email support — ${forgotProfile.displayName}'s reset request`
-                  : "Email support — password reset request"}
-              </a>
-              {forgotProfile && (
-                <p style={{ fontSize: 11, color: "#94a3b8", marginTop: -4 }}>
-                  Opens your mail app with name, portal ({forgotProfile.portal})
-                  {forgotProfile.its ? `, ITS ${forgotProfile.its}` : ""} and date pre-filled.
-                </p>
               )}
 
               <p style={{ color: "#94a3b8" }}>Talabat students may also approach their appointed class teacher directly for on-premises verification.</p>
