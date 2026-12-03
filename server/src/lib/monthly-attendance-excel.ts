@@ -103,8 +103,8 @@ function addDynamicRules(
     ref: dayRef,
     rules: [
       {
-        type: "beginsWith",
-        operator: "beginsWith",
+        type: "containsText",
+        operator: "containsText",
         text: "P",
         priority: 1,
         style: {
@@ -113,8 +113,8 @@ function addDynamicRules(
         },
       },
       {
-        type: "beginsWith",
-        operator: "beginsWith",
+        type: "containsText",
+        operator: "containsText",
         text: "L ",
         priority: 2,
         style: {
@@ -123,8 +123,8 @@ function addDynamicRules(
         },
       },
       {
-        type: "beginsWith",
-        operator: "beginsWith",
+        type: "containsText",
+        operator: "containsText",
         text: "A",
         priority: 3,
         style: {
@@ -160,8 +160,8 @@ function addDynamicRules(
     rules: [
       {
         type: "cellIs",
-        operator: "greaterThanOrEqual",
-        formulae: ["0.85"],
+        operator: "greaterThan",
+        formulae: ["0.8499"],
         priority: 1,
         style: {
           fill: { type: "pattern", pattern: "solid", fgColor: { argb: "FFD1FAE5" } },

@@ -511,9 +511,12 @@ export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
     return false;
   }
 
-  const fromEmail = HELPLINE_EMAIL;
+  const fromEmail =
+    options.from && options.from.toLowerCase().includes("admin.galiakot@darseburhani.org")
+      ? "admin.galiakot@darseburhani.org"
+      : HELPLINE_EMAIL;
   const from =
-    resolveHelplineFrom(options.from) ||
+    options.from ||
     resolveHelplineFrom(process.env.SMTP_FROM) ||
     HELPLINE_FROM;
   const mailOptions = buildMailOptions(options, from, fromEmail);

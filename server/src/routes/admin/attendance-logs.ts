@@ -2571,7 +2571,7 @@ router.post("/send-parent-grievance-notices", requireRole("ADMIN"), async (req, 
 
       for (const sp of allActive) {
         const currentStatus = recMap.get(sp.id);
-        if (currentStatus === "PRESENT" || currentStatus === "MEDICAL" || currentStatus === "ON_LEAVE" || currentStatus === "EXEMPT") {
+        if (currentStatus === "PRESENT" || currentStatus === "MEDICAL" || currentStatus === "ON_LEAVE") {
           continue;
         }
         if (
@@ -2609,9 +2609,9 @@ router.post("/send-parent-grievance-notices", requireRole("ADMIN"), async (req, 
       const notifTitle = `⚠️ Attendance Notice: ${studentName} Marked ${statusLabel}`;
       const notifBody = `${studentName} was marked ${statusLabel} on ${dateFormatted}. If your child attended or if this was due to an excused medical/urgent reason, please submit an attendance grievance or justification via Parent Connect.`;
 
-      // Auto-ensure attendance record exists if absent
+      // Auto-ensure attendance registry exists if absent
       if (!item.status || item.status === "ABSENT") {
-        await prisma.attendanceRecord.upsert({
+        await prisma.attendanceRegistry.upsert({
           where: {
             studentId_date: {
               studentId: item.id,
@@ -2623,7 +2623,7 @@ router.post("/send-parent-grievance-notices", requireRole("ADMIN"), async (req, 
             studentId: item.id,
             date: dayStart,
             status: "ABSENT",
-            verificationMethod: "AUTO_SYSTEM",
+            source: AttendanceSource.AUTO_ABSENT,
             remarks: `Unscanned absentee on ${dateFormatted} - Parent grievance notification sent`,
           },
         }).catch(() => { });

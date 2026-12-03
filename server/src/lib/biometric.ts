@@ -1633,7 +1633,7 @@ export async function processBiometricScan(
         deviceId: deviceId ?? null,
         role: "STUDENT",
         student: studentInfo,
-        message: `Talabat scanning window is closed for "${studentWindow.eventName ?? "today"}". Scan acknowledged without marking.`,
+        message: `Talabat scanning window is closed for "${studentWindow?.eventName ?? "today"}". Scan acknowledged without marking.`,
         verifyMode: method,
       }, when, true);
     }

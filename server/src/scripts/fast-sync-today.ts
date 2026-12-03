@@ -1,4 +1,5 @@
 import "../env";
+import { AttendanceSource } from "@prisma/client";
 import prisma from "../lib/prisma";
 import { getISTDetails, getStartOfDayIST } from "../lib/biometric";
 
@@ -104,7 +105,6 @@ async function main() {
   const teacherLeaveMap = new Map<string, typeof leaves[0]>();
   for (const l of leaves) {
     if (l.studentId) studentLeaveMap.set(l.studentId, l);
-    if (l.teacherId) teacherLeaveMap.set(l.teacherId, l);
   }
 
   // 5. Update Talabat Attendance (AttendanceRegistry & AttendanceRecord)
@@ -116,7 +116,7 @@ async function main() {
     let status: "PRESENT" | "LATE" | "ON_LEAVE" | "MEDICAL" | "ABSENT" = "ABSENT";
     let checkInTime: Date | null = null;
     let remarks = "";
-    let source = "BIOMETRIC";
+    let source: AttendanceSource = AttendanceSource.BIOMETRIC;
 
     if (scan) {
       checkInTime = scan.firstScan;
@@ -135,7 +135,7 @@ async function main() {
       remarks = `Biometric scan on ${scan.device}`;
     } else if (leave) {
       status = leave.type === "MEDICAL" ? "MEDICAL" : "ON_LEAVE";
-      source = "LEAVE_APPROVED";
+      source = AttendanceSource.LEAVE_APPROVED;
       remarks = `[Leave Approved] ${leave.reason || ""}`;
       stuLeave++;
     } else {
