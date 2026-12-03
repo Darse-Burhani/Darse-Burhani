@@ -38,7 +38,6 @@ function getPooledDatabaseUrl(): string | undefined {
     // modest per-instance pool, but large enough that the admin dashboard's
     // parallel queries do not serialize behind three slots.
     const isCloud = Boolean(
-      process.env.RENDER ||
       process.env.NORTHFLANK ||
       process.env.VERCEL ||
       process.env.FLY_APP_NAME ||

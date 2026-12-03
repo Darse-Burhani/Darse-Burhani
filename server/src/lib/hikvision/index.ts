@@ -75,7 +75,7 @@ export function toConnection(device: BiometricDevice): HikConnection {
 
 export function toDeviceDto(d: BiometricDevice) {
   const isPrivateIp = /^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.)/.test(d.host);
-  const isCloud = Boolean(process.env.RENDER || process.env.VERCEL || process.env.NODE_ENV === "production");
+  const isCloud = Boolean(process.env.VERCEL || process.env.NORTHFLANK || process.env.NODE_ENV === "production");
 
   let effectiveStatus = d.status;
   if (d.enabled && (effectiveStatus === "OFFLINE" || effectiveStatus === "ERROR") && (isCloud || isPrivateIp)) {
@@ -173,7 +173,7 @@ export async function testDevice(id: string): Promise<{ ok: true; info: HikDevic
   const device = await prisma.biometricDevice.findUnique({ where: { id } });
   if (!device) throw new Error("Device not found");
 
-  const isCloud = Boolean(process.env.RENDER || process.env.NODE_ENV === "production");
+  const isCloud = Boolean(process.env.NORTHFLANK || process.env.NODE_ENV === "production");
   const isLan = isPrivateLanHost(device.host);
 
   if (isCloud && isLan) {
@@ -309,7 +309,7 @@ function getIstTimeXml() {
  * Parse an ISAPI <localTime>. Hikvision firmware often returns a bare
  * "YYYY-MM-DDTHH:mm:ss" with no offset; that value is IST wall-clock, so it
  * must be anchored to +05:30. `new Date(raw)` would interpret it in the
- * server's timezone (usually UTC on Render) and report a fake 5h30m drift.
+ * server's timezone (usually UTC in cloud) and report a fake 5h30m drift.
  */
 function parseDeviceIstTime(raw?: string | null): Date | null {
   if (!raw) return null;
@@ -1147,7 +1147,7 @@ export async function pollDevice(
   } catch (err: any) {
     const errMsg = err instanceof Error ? err.message : String(err);
     const isLanUnreachable = errMsg.includes("ETIMEDOUT") || errMsg.includes("EHOSTUNREACH") || errMsg.includes("ECONNREFUSED") || errMsg.includes("timeout");
-    const isCloud = Boolean(process.env.RENDER || process.env.VERCEL || process.env.NODE_ENV === "production");
+    const isCloud = Boolean(process.env.VERCEL || process.env.NORTHFLANK || process.env.NODE_ENV === "production");
 
     await prisma.biometricDevice
       .update({
@@ -1170,7 +1170,7 @@ export async function pollDevice(
 function isCloudEnvironment(): boolean {
   if (process.env.ENABLE_LAN_POLLING === "true") return false;
   if (process.env.DISABLE_DEVICE_POLLING === "true") return true;
-  return Boolean(process.env.RENDER || process.env.VERCEL);
+  return Boolean(process.env.VERCEL || process.env.NORTHFLANK);
 }
 
 function isPrivateLanIp(host?: string): boolean {
@@ -1180,7 +1180,7 @@ function isPrivateLanIp(host?: string): boolean {
 
 function scheduleDevice(id: string, pollIntervalSeconds: number, host?: string): void {
   stopDevicePolling(id);
-  // On cloud deployments (Render/Production), never schedule continuous polling against private LAN IPs
+  // On cloud deployments, never schedule continuous polling against private LAN IPs
   if (isCloudEnvironment() && (!host || isPrivateLanIp(host))) {
     return;
   }
@@ -1439,7 +1439,7 @@ export async function deleteUserFromAllDevices(candidateEmployeeNos: (string | n
   const cleanNos = Array.from(new Set(candidateEmployeeNos.map((s) => s?.trim()).filter(Boolean))) as string[];
   if (cleanNos.length === 0) return { success: true, deletedFrom: [], errors: [] };
 
-  const isCloud = Boolean(process.env.RENDER || process.env.VERCEL || (process.env.NODE_ENV === "production" && process.env.ENABLE_LAN_POLLING !== "true"));
+  const isCloud = Boolean(process.env.VERCEL || process.env.NORTHFLANK || (process.env.NODE_ENV === "production" && process.env.ENABLE_LAN_POLLING !== "true"));
 
   const devices = await prisma.biometricDevice.findMany({ where: { enabled: true } });
   const deletedFrom: string[] = [];

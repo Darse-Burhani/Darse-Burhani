@@ -1191,7 +1191,7 @@ export async function syncAttendanceFromSupabase(date?: string): Promise<{
   return request<any>(url, { method: "POST" });
 }
 
-export async function pollHikvisionMonthToRender(month?: string): Promise<{
+export async function pollHikvisionMonthToCloud(month?: string): Promise<{
   success: boolean;
   message: string;
   month?: string;

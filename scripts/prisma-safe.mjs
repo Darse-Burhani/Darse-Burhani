@@ -56,7 +56,7 @@ while (attempt < maxRetries) {
       console.warn(`\n[Prisma Safe] Attempt ${attempt} failed. Retrying in ${waitSec}s (waiting for Supabase pool connection)...`);
       execSync(`node -e "setTimeout(() => {}, ${waitSec * 1000})"`);
     } else {
-      if (isMigration && (process.env.RENDER || process.env.CI || process.env.ALLOW_MIGRATE_SKIP === "true")) {
+      if (isMigration && (process.env.CI || process.env.ALLOW_MIGRATE_SKIP === "true")) {
         console.warn(`\n[Prisma Safe] =========================================================================`);
         console.warn(`[Prisma Safe] ⚠️  Notice: Migrate deploy hit pool or lock limit. Attempting schema sync via db push fallback...`);
         try {
@@ -66,7 +66,7 @@ while (attempt < maxRetries) {
           process.exit(0);
         } catch (pushErr) {
           console.warn("[Prisma Safe] db push fallback notice:", pushErr.message);
-          console.warn(`[Prisma Safe] ⚠️  Bypassing migration failure during build so Render can finish building and deploy.`);
+          console.warn(`[Prisma Safe] ⚠️  Bypassing migration failure during build so deployment can finish.`);
           console.warn(`[Prisma Safe] ⚠️  Once the new container starts, connections will be released.`);
           console.warn(`[Prisma Safe] =========================================================================\n`);
           process.exit(0);

@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const RENDER_CLOUD_URL = "postgresql://darseburhani:bcqntuTadKYmjJ6XSvgXH2m0ZFTKRLfO@dpg-dbjgmb7b9u1s73dvtvf0-a.singapore-postgres.render.com/darseburhani?sslmode=require";
+const CLOUD_URL = process.env.DATABASE_URL || "";
 const LOCAL_URL = "postgresql://darseburhani:darseburhani@localhost:5432/darseburhani?schema=public";
 
 async function fixMustafaSir(dbUrl: string, label: string) {
@@ -152,7 +152,7 @@ async function fixMustafaSir(dbUrl: string, label: string) {
 }
 
 async function run() {
-  await fixMustafaSir(RENDER_CLOUD_URL, "Render Cloud PostgreSQL");
+  if (CLOUD_URL) await fixMustafaSir(CLOUD_URL, "Cloud PostgreSQL");
   await fixMustafaSir(LOCAL_URL, "Local PostgreSQL");
   console.log("\n🎉 Complete! Mustafa Sir is now configured with NO profile pic and NO ITS on both databases.");
 }

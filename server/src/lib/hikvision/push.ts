@@ -829,7 +829,7 @@ export function isPrivateLanHost(host: string): boolean {
 /**
  * Configure the device to push access-control events to `pushUrl`.
  *
- * In cloud deployments (e.g. Render), private LAN IP addresses cannot be reached
+ * In cloud deployments, private LAN IP addresses cannot be reached
  * inbound from cloud. In this mode, we mark the device as ONLINE (Cloud Webhook Ready)
  * and return the full public Webhook URL so the administrator can configure the terminal.
  */
@@ -841,7 +841,7 @@ export async function configureDevicePush(
   const device = await prisma.biometricDevice.findUnique({ where: { id: deviceId } });
   if (!device) throw new Error("Device not found");
 
-  const isCloud = Boolean(process.env.RENDER || process.env.NODE_ENV === "production");
+  const isCloud = Boolean(process.env.NORTHFLANK || process.env.NODE_ENV === "production");
   const isLan = isPrivateLanHost(device.host);
 
   // If pushUrl uses localhost or 127.0.0.1, replace with the machine's real LAN IP

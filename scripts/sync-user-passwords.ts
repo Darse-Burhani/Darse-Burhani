@@ -70,7 +70,7 @@ async function main() {
   const localUrl = process.env.LOCAL_DATABASE_URL || "postgresql://darseburhani:darseburhani@localhost:5432/darseburhani?schema=public";
 
   if (cloudUrl) {
-    await syncDb("Render Cloud Database", cloudUrl);
+    await syncDb("Cloud Database", cloudUrl);
   }
   if (localUrl) {
     await syncDb("Local Database", localUrl);

@@ -132,7 +132,7 @@ async function main() {
 
   console.log(`--------------------------------------------------------------------------------`);
   console.log(`📊 Faculty Attendance Summary: Present=${presentCount} | Late=${lateCount} | Pending/Unrecorded=${unrecordedCount}`);
-  console.log(`⚡ Render cloud was NOT woken (local poll only). Token usage minimized.`);
+  console.log(`⚡ Cloud was NOT woken (local poll only). Token usage minimized.`);
   console.log(`================================================================================\n`);
 }
 

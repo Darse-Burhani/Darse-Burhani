@@ -44,7 +44,7 @@ import {
   getAttendanceLogEvents,
   getExportAttendanceLogsUrl,
   pollHikvisionDevicesNow,
-  pollHikvisionMonthToRender,
+  pollHikvisionMonthToCloud,
   powerSyncHikvisionAll,
   syncAttendanceFromSupabase,
   AttendanceLogsResponse,
@@ -524,7 +524,7 @@ export default function AdminAttendanceHikPage() {
     setPollingMonth(true);
     const targetMonth = date.slice(0, 7);
     try {
-      const res = await pollHikvisionMonthToRender(targetMonth);
+      const res = await pollHikvisionMonthToCloud(targetMonth);
       if (res.success) {
         toast({
           variant: "success",

@@ -250,12 +250,12 @@ async function pushToCloud(url, secret, payload, retries) {
 
 async function main() {
   const targetDates = process.argv.slice(2).length ? process.argv.slice(2) : ['2026-10-14', '2026-10-15'];
-  const RENDER_URL = (process.env.CLOUD_URL || process.env.RENDER_URL || 'https://p01--darse-burhani--bhwmk842lksg.code.run').replace(/\/+$/, '');
+  const CLOUD_URL = (process.env.CLOUD_URL || 'https://p01--darse-burhani--bhwmk842lksg.code.run').replace(/\/+$/, '');
   const BIOMETRIC_SECRET = process.env.BIOMETRIC_SECRET || 'DARSEBURHANI5253';
 
   console.log('='.repeat(70));
   console.log('  BACKFILL ATTENDANCE -- dates: ' + targetDates.join(', '));
-  console.log('  Cloud endpoint: ' + RENDER_URL + '/api/hikvision/events');
+  console.log('  Cloud endpoint: ' + CLOUD_URL + '/api/hikvision/events');
   console.log('='.repeat(70));
 
   const devices = await prisma.biometricDevice.findMany();
@@ -309,7 +309,7 @@ async function main() {
     for (let i = 0; i < dayScans.length; i += BATCH) {
       const batch = dayScans.slice(i, i + BATCH);
       await Promise.all(batch.map(async (scan) => {
-        const result = await pushToCloud(RENDER_URL, BIOMETRIC_SECRET, {
+        const result = await pushToCloud(CLOUD_URL, BIOMETRIC_SECRET, {
           fingerprint: scan.empNo,
           timestamp: scan.scanDate.toISOString(),
           deviceId: scan.deviceId,

@@ -114,7 +114,6 @@ process.on("unhandledRejection", (reason, promise) => {
 // default to single-process (concurrency 1) to prevent worker processes from multiplying connection pools.
 const isDev = process.env.NODE_ENV !== "production" || process.env.DEV === "true";
 const isCloud = Boolean(
-  process.env.RENDER ||
   process.env.VERCEL ||
   process.env.FLY_APP_NAME ||
   process.env.RAILWAY_ENVIRONMENT ||
@@ -133,7 +132,7 @@ if (useClustering && cluster.isPrimary) {
   // Start background singletons on master only to prevent redundant polling across workers
   const isPollingCloud = Boolean(
     process.env.DISABLE_DEVICE_POLLING === "true" ||
-    ((isCloud || process.env.RENDER || process.env.VERCEL) && process.env.ENABLE_LAN_POLLING !== "true")
+    ((isCloud || process.env.VERCEL) && process.env.ENABLE_LAN_POLLING !== "true")
   );
 
   if (!isPollingCloud) {
@@ -141,7 +140,7 @@ if (useClustering && cluster.isPrimary) {
       .then(() => console.log("[hikvision] device poller started on cluster primary"))
       .catch((error) => console.error("[hikvision] failed to start device poller:", error));
   } else {
-    console.log("[hikvision] Cloud deployment detected (Render/Production): Full-time LAN polling disabled. Event-driven webhook push listening active on /api/hikvision/events.");
+    console.log("[hikvision] Cloud deployment detected: Full-time LAN polling disabled. Event-driven webhook push listening active on /api/hikvision/events.");
   }
   startAttendanceScheduler();
   // Supabase is the source of truth for punches: apply any scan still pending
@@ -208,7 +207,7 @@ if (useClustering && cluster.isPrimary) {
 
       const isCloudDeployment = Boolean(
         process.env.DISABLE_DEVICE_POLLING === "true" ||
-        ((isCloud || process.env.RENDER || process.env.VERCEL || process.env.NORTHFLANK || process.env.NODE_ENV === "production") &&
+        ((isCloud || process.env.VERCEL || process.env.NORTHFLANK || process.env.NODE_ENV === "production") &&
           process.env.ENABLE_LAN_POLLING !== "true")
       );
 
@@ -217,7 +216,7 @@ if (useClustering && cluster.isPrimary) {
           .then(() => console.log("[hikvision] device poller started"))
           .catch((error) => console.error("[hikvision] failed to start device poller:", error));
       } else {
-        console.log("[hikvision] Cloud deployment detected (Render/Production): Full-time LAN polling disabled. Event-driven webhook push listening active on /api/hikvision/events.");
+        console.log("[hikvision] Cloud deployment detected: Full-time LAN polling disabled. Event-driven webhook push listening active on /api/hikvision/events.");
       }
 
       startAttendanceScheduler();

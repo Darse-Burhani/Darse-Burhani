@@ -1776,7 +1776,7 @@ router.post("/devices/:id/reboot", requireRole("ADMIN"), async (req, res) => {
 });
 
 // In-memory cache for live camera frames relayed from the local LAN cloud bridge.
-// Keeps public cloud deployments (Render/Vercel/Northflank) fed with real-time optical frames.
+// Keeps public cloud deployments (Vercel/Northflank) fed with real-time optical frames.
 export interface RelayedSnapshot {
   data: Buffer;
   contentType: string;
@@ -1858,7 +1858,6 @@ router.get("/devices/:id/snapshot", async (req, res) => {
     // because cloud datacenters cannot route into local school subnets.
     const isPrivateIp = /^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.)/.test(device.host);
     const isCloud = Boolean(
-      process.env.RENDER ||
       process.env.VERCEL ||
       process.env.NORTHFLANK ||
       (process.env.NODE_ENV === "production" && process.env.ENABLE_LAN_POLLING !== "true")
@@ -1886,7 +1885,6 @@ router.get("/devices/:id/snapshot", async (req, res) => {
       : null;
 
     const isCloudEnv = Boolean(
-      process.env.RENDER ||
       process.env.VERCEL ||
       process.env.NORTHFLANK ||
       process.env.NODE_ENV === "production"
@@ -1980,7 +1978,6 @@ router.get("/devices/:id/stream", async (req, res) => {
 
     const isPrivateIp = /^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.)/.test(device.host);
     const isCloud = Boolean(
-      process.env.RENDER ||
       process.env.VERCEL ||
       process.env.NORTHFLANK ||
       (process.env.NODE_ENV === "production" && process.env.ENABLE_LAN_POLLING !== "true")
