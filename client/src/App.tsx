@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { clearAllCachesAndHardReload } from "@/lib/pwa";
 
 /**
  * Robust lazy import that auto-reloads once if a production deployment
@@ -24,7 +25,7 @@ function safeLazy<T extends React.ComponentType<any>>(
       const hasRetried = typeof window !== "undefined" ? sessionStorage.getItem("chunk_retry_in_progress") : null;
       if (isChunk && !hasRetried && typeof window !== "undefined") {
         sessionStorage.setItem("chunk_retry_in_progress", "true");
-        window.location.reload();
+        void clearAllCachesAndHardReload(true);
         return new Promise<{ default: T }>(() => {});
       }
       throw err;

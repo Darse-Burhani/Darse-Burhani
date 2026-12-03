@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useState, useEffect, useCallback } from "react";
+import { clearAllFastCache } from "@/lib/fast-cache";
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -18,23 +19,104 @@ interface BeforeInstallPromptEvent extends Event {
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
 const installListeners = new Set<(canInstall: boolean) => void>();
 
+let refreshing = false;
+
+/**
+ * Purge all Service Worker Cache Storage + in-memory fast cache and force a hard reload.
+ * Guarded by a 5-second sessionStorage cooldown to prevent infinite reload loops.
+ */
+export async function clearAllCachesAndHardReload(force = false): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (refreshing && !force) return;
+
+  try {
+    const lastReload = Number(sessionStorage.getItem("db_pwa_hard_reload_at") || "0");
+    if (!force && lastReload && Date.now() - lastReload < 5000) {
+      return;
+    }
+    sessionStorage.setItem("db_pwa_hard_reload_at", String(Date.now()));
+  } catch {}
+
+  refreshing = true;
+  clearAllFastCache();
+
+  try {
+    if ("caches" in window) {
+      const cacheNames = await caches.keys();
+      await Promise.all(cacheNames.map((name) => caches.delete(name)));
+    }
+  } catch {}
+
+  try {
+    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: "CLEAR_CACHES" });
+    }
+  } catch {}
+
+  window.location.reload();
+}
+
+function getCurrentEntryScriptSrc(): string | null {
+  if (typeof document === "undefined") return null;
+  const scripts = Array.from(document.querySelectorAll('script[type="module"][src]'));
+  const entry = scripts.find((s) => (s.getAttribute("src") || "").includes("/assets/index-"));
+  return entry ? entry.getAttribute("src") : null;
+}
+
+let checkingHtmlUpdate = false;
+
+/**
+ * Check if a new Vite build has been deployed (even if sw.js itself did not change).
+ * If the main entry bundle hash in /index.html changed, clear caches and hard-reload immediately.
+ */
+export async function checkForAppUpdate(): Promise<void> {
+  if (typeof window === "undefined" || checkingHtmlUpdate || !navigator.onLine) return;
+  const currentEntry = getCurrentEntryScriptSrc();
+  if (!currentEntry) return; // Dev mode (no /assets/index-*.js)
+
+  checkingHtmlUpdate = true;
+  try {
+    const res = await fetch(`/index.html?_=${Date.now()}`, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!res.ok) return;
+    const html = await res.text();
+    const match = html.match(/src="(\/assets\/index-[^"]+\.js)"/);
+    const latestEntry = match ? match[1] : null;
+    if (latestEntry && latestEntry !== currentEntry) {
+      console.log("[PWA] New build detected:", latestEntry, "(was", currentEntry, ") — hard refreshing.");
+      await clearAllCachesAndHardReload();
+    }
+  } catch {
+    // Offline or transient network error — ignore
+  } finally {
+    checkingHtmlUpdate = false;
+  }
+}
+
 export function registerServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
     return;
   }
 
   // Reload page when new service worker takes control (new app version)
-  let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    console.log("[PWA] Controller changed — applying new version immediately.");
-    window.location.reload();
+    console.log("[PWA] Controller changed — clearing cache & applying new version immediately.");
+    void clearAllCachesAndHardReload();
+  });
+
+  // Also listen for explicit SW_ACTIVATED broadcast from sw.js
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "SW_ACTIVATED") {
+      console.log("[PWA] SW activated:", event.data.cacheName, "— hard refreshing.");
+      void clearAllCachesAndHardReload();
+    }
   });
 
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("/sw.js", { scope: "/" })
+      .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((reg) => {
         console.log("[PWA] Service Worker registered with scope:", reg.scope);
 
@@ -60,21 +142,23 @@ export function registerServiceWorker() {
           }
         };
 
-        // Periodic background update check every 15 minutes
-        setInterval(() => {
+        const runUpdateChecks = () => {
           reg.update().catch(() => {});
-        }, 15 * 60 * 1000);
+          void checkForAppUpdate();
+        };
 
-        // Immediate check when mobile user brings app to foreground
+        // Periodic background update check every 5 minutes
+        setInterval(runUpdateChecks, 5 * 60 * 1000);
+
+        // Immediate check when mobile user brings app to foreground or regains network
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") {
-            reg.update().catch(() => {});
+            runUpdateChecks();
           }
         });
 
-        window.addEventListener("focus", () => {
-          reg.update().catch(() => {});
-        });
+        window.addEventListener("focus", runUpdateChecks);
+        window.addEventListener("online", runUpdateChecks);
       })
       .catch((err) => {
         console.warn("[PWA] Service Worker registration failed:", err);

@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // Darse Burhani (Nisab) — Service Worker
-// Version: 1.4.0 (Ultra-Fast Instant App Shell & Intelligent Cache)
+// Version: 1.5.0 (Ultra-Fast Instant App Shell & Zero-Crash Auto-Refresh)
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v10";
+const CACHE_NAME = "darse-burhani-pwa-v11";
 const OFFLINE_URL = "/offline.html";
 
 // Essential lightweight static shell assets to pre-cache on install
@@ -70,7 +70,13 @@ self.addEventListener("activate", (event) => {
       );
 
       // Take control of all open tabs/clients immediately
-      return self.clients.claim();
+      await self.clients.claim();
+
+      // Notify all open clients that a new service worker is active so they hard-refresh cleanly
+      const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of allClients) {
+        client.postMessage({ type: "SW_ACTIVATED", cacheName: CACHE_NAME });
+      }
     })()
   );
 });
@@ -113,7 +119,7 @@ self.addEventListener("fetch", (event) => {
 
         try {
           const preloadResponse = await event.preloadResponse;
-          const networkResponse = preloadResponse || (await fetch(request, { cache: "no-cache" }));
+          const networkResponse = preloadResponse || (await fetch(request, { cache: "no-store" }));
           if (networkResponse && networkResponse.status === 200) {
             const ct = networkResponse.headers.get("content-type") || "";
             if (ct.includes("text/html")) {
@@ -221,6 +227,11 @@ self.addEventListener("message", (event) => {
   if (event.data.type === "SKIP_WAITING" || event.data === "skipWaiting") {
     console.log("[PWA SW] Received SKIP_WAITING signal, claiming clients.");
     self.skipWaiting();
+  }
+  if (event.data.type === "CLEAR_CACHES") {
+    event.waitUntil(
+      caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n))))
+    );
   }
   if (event.data.type === "UPDATE_BADGE") {
     const count = Number(event.data.badgeCount || 0);

@@ -5,7 +5,7 @@ import { BrowserRouter, useLocation } from "react-router-dom";
 import "./fatimi-theme.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { registerServiceWorker } from "@/lib/pwa";
+import { registerServiceWorker, clearAllCachesAndHardReload } from "@/lib/pwa";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
 import App from "./App";
@@ -27,13 +27,7 @@ registerServiceWorker();
 if (typeof window !== "undefined") {
   window.addEventListener("vite:preloadError", (event) => {
     event.preventDefault();
-    const lastReload = sessionStorage.getItem("chunk_reload_time");
-    const now = Date.now();
-    // Throttled reload to avoid infinite loop
-    if (!lastReload || now - Number(lastReload) > 8000) {
-      sessionStorage.setItem("chunk_reload_time", String(now));
-      window.location.reload();
-    }
+    void clearAllCachesAndHardReload();
   });
 }
 

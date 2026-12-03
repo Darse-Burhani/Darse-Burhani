@@ -30,7 +30,6 @@ import {
   HelpCircle,
   Layers,
   ArrowRight,
-  BookCheck,
 } from "lucide-react";
 import { AdminHubTabs } from "@/components/admin/AdminHubTabs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -513,7 +512,6 @@ export default function AdminClassesPage() {
           { label: "Master Timetable", href: "/admin/timetable", icon: CalendarDays },
           { label: "Takhteet Curriculum", href: "/admin/takhteet", icon: ClipboardList },
           { label: "Tilawat Dua", href: "/admin/tilawat-dua", icon: Sparkles, badge: "Daily" },
-          { label: "Quran Ikhtebaar", href: "/admin/quran-ikhtebaar", icon: BookCheck, badge: "Syllabus" },
         ]}
       />
 
