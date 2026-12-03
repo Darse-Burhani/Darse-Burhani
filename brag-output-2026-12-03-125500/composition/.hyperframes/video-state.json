@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "historyId": "c370aaf7-bf75-466a-9785-ab5466c429a0",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/captures/01-overview.png": {
+      "hash": "131f19cb971eeff064c21d262386cf10f7ffaac5c81d791bd09a8dbfffa4ca7b",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\13\\131f19cb971eeff064c21d262386cf10f7ffaac5c81d791bd09a8dbfffa4ca7b"
+    },
+    "assets/captures/02-overview-hifz.png": {
+      "hash": "98e483773b970d6f91e6b0380b365dc1932fd1f7c1d5275bacac4541a49ad44e",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\98\\98e483773b970d6f91e6b0380b365dc1932fd1f7c1d5275bacac4541a49ad44e"
+    },
+    "assets/captures/03-attendance.png": {
+      "hash": "e079d077b048910659c22c69d473b5de4575049c32a033fa860040968d140eac",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\e0\\e079d077b048910659c22c69d473b5de4575049c32a033fa860040968d140eac"
+    },
+    "assets/captures/04-timetable.png": {
+      "hash": "7c30ea2fd3588d9c7748070016ac2f0d71b51c2cce72e9fa861bcaade2a5fea7",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\7c\\7c30ea2fd3588d9c7748070016ac2f0d71b51c2cce72e9fa861bcaade2a5fea7"
+    },
+    "assets/captures/05-library.png": {
+      "hash": "14c345eab38b4c8db9b4b76c5bd3837ae7fc6cdd7b14a80d6610324e97fe615f",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\14\\14c345eab38b4c8db9b4b76c5bd3837ae7fc6cdd7b14a80d6610324e97fe615f"
+    },
+    "assets/captures/06-leave.png": {
+      "hash": "139b617177fc25f0a877cbffbb34af40c9fc8dec1180be9d3b35b93cfbdf7bd9",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\13\\139b617177fc25f0a877cbffbb34af40c9fc8dec1180be9d3b35b93cfbdf7bd9"
+    },
+    "assets/captures/07-grievances.png": {
+      "hash": "57d8cb03a9376b5ce484e2be45d73f8db1f04e8ac56513d61d7932c818377e7d",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\57\\57d8cb03a9376b5ce484e2be45d73f8db1f04e8ac56513d61d7932c818377e7d"
+    },
+    "assets/captures/08-activity.png": {
+      "hash": "d5fdfcbea65174927a317b9177ae4994f8461788008f13a7ba5813d4530a3ed1",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\d5\\d5fdfcbea65174927a317b9177ae4994f8461788008f13a7ba5813d4530a3ed1"
+    },
+    "assets/captures/09-settings.png": {
+      "hash": "1bb6d1299244a23663392b2fab39ea7634ca5c4d7b0d4c18c01b58576b3c1628",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\1b\\1bb6d1299244a23663392b2fab39ea7634ca5c4d7b0d4c18c01b58576b3c1628"
+    },
+    "assets/logo.png": {
+      "hash": "8ef33dfefa8b7c8d3e034d026132801f215052346ccbf05ee44e5cf78e2fad2a",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\8e\\8ef33dfefa8b7c8d3e034d026132801f215052346ccbf05ee44e5cf78e2fad2a"
+    },
+    "assets/sfx/impact/impactBell_heavy_000.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/impact/impactSoft_medium_001.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "assets/sfx/interface/click_003.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/interface/drop_001.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\69\\692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "index.html": {
+      "hash": "fd72642a245ad5bb4a6d073d0491556a512bc44d199696f8f08d730164f9b461",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\fd\\fd72642a245ad5bb4a6d073d0491556a512bc44d199696f8f08d730164f9b461"
+    },
+    "assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\c370aaf7-bf75-466a-9785-ab5466c429a0\\blobs\\58\\5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "921c7e48-b9d4-494c-8cc0-38168e17f3ce"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "921c7e48-b9d4-494c-8cc0-38168e17f3ce",
+        "scope": "project",
+        "report": "D:\\Darse-Burhani\\brag-output-2026-12-03-125500\\composition\\.hyperframes\\artifacts\\checks\\921c7e48-b9d4-494c-8cc0-38168e17f3ce.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796282758199,
+        "contentHash": "ca7996ce0744d6ec92c5d640561dab021e4909dc65a4be5dfcb1eb9d08529d4b",
+        "revision": null,
+        "inputFingerprint": "6bc685b997c02f2edd3a4595c5795ee13bc389300a1db1c95fd4eb3c9e95c20b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "bf218e97-80f3-4129-b915-b3d7fce7e0fd",
+      "completedAt": 1796282878086,
+      "output": "D:\\Darse-Burhani\\brag-output-2026-12-03-125500\\brag.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
