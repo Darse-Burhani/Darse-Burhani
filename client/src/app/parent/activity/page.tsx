@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchApiJson } from "@/lib/query-client";
 import { motion } from "framer-motion";
 import {
   Activity,
@@ -36,37 +38,35 @@ const activityColors: Record<string, string> = {
 };
 
 export default function ParentActivityPage() {
-  const [activities, setActivities] = useState<any[]>([]);
-  const [children, setChildren] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedChildId, setSelectedChildId] = useState<string>("ALL");
   const [typeFilter, setTypeFilter] = useState<"ALL" | "ATTENDANCE" | "LIBRARY" | "POINTS">("ALL");
 
-  const fetchActivities = async () => {
-    try {
-      const url =
+  const {
+    data: activityRes,
+    isLoading: loading,
+    refetch,
+  } = useQuery({
+    queryKey: ["parent", "activity", selectedChildId],
+    queryFn: () =>
+      fetchApiJson<any>(
         selectedChildId !== "ALL"
           ? `/api/parent/activity?childId=${selectedChildId}`
-          : `/api/parent/activity`;
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json.success && json.data) {
-        if (Array.isArray(json.data)) {
-          setActivities(json.data);
-        } else {
-          setActivities(json.data.activities || []);
-          if (json.data.children) setChildren(json.data.children);
-        }
-      }
-    } catch {
-    } finally {
-      setLoading(false);
-    }
-  };
+          : `/api/parent/activity`
+      ),
+    staleTime: 60 * 1000,
+  });
 
-  useEffect(() => {
-    fetchActivities();
-  }, [selectedChildId]);
+  const activities: any[] = useMemo(() => {
+    const payload = activityRes?.success ? activityRes.data : null;
+    if (!payload) return [];
+    return Array.isArray(payload) ? payload : payload.activities || [];
+  }, [activityRes]);
+
+  const children: any[] = useMemo(() => {
+    const payload = activityRes?.success ? activityRes.data : null;
+    if (!payload || Array.isArray(payload)) return [];
+    return payload.children || [];
+  }, [activityRes]);
 
   const filteredActivities = useMemo(() => {
     const nonRabi = activities.filter(
@@ -125,7 +125,7 @@ export default function ParentActivityPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={fetchActivities}
+              onClick={() => void refetch()}
               className="bg-white/10 hover:bg-white/20 text-white border-white/25 rounded-xl h-9 text-xs font-semibold cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Refresh

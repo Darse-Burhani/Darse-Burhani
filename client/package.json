@@ -16,6 +16,7 @@
     "@radix-ui/react-toast": "^1.2.4",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
+    "@tanstack/react-query": "^5.108.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
     "class-variance-authority": "^0.7.1",

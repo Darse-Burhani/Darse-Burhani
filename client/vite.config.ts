@@ -115,6 +115,9 @@ export default defineConfig({
             if (id.includes("jspdf") || id.includes("html2canvas")) {
               return "vendor-export";
             }
+            if (id.includes("@tanstack/")) {
+              return "vendor-tanstack";
+            }
             if (id.includes("react") || id.includes("react-dom") || id.includes("react-router")) {
               return "vendor-react";
             }

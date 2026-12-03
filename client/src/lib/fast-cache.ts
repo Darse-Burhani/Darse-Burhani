@@ -1,3 +1,5 @@
+import { queryClient } from "@/lib/query-client";
+
 /**
  * In-Memory Fast Cache with Stale-While-Revalidate (SWR) & TTL Safety
  * Provides instant zero-spinner data rendering when navigating between portal tabs.
@@ -44,4 +46,5 @@ export function clearCacheKey(key: string): void {
  */
 export function clearAllFastCache(): void {
   memoryCache.clear();
+  queryClient.clear();
 }
