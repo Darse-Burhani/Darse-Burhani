@@ -94,8 +94,12 @@ router.get("/windows", requireRole("ADMIN", "TEACHER"), async (req, res) => {
       windows.push(defaultWindow);
     }
 
-    // Seed the Morning Classes (10:30 academic session) scan event if missing
-    if (!windows.some((w) => w.id === "hik_morning_classes" || /morning classes|dars/i.test(w.name))) {
+    // Seed the Morning Classes (10:30 academic session) scan event ONLY on a fresh empty database
+    // so an admin deleting "Dars / Morning Classes" is respected and never resurrected.
+    if (
+      windows.length === 0 &&
+      !windows.some((w) => w.id === "hik_morning_classes" || /morning classes|dars/i.test(w.name))
+    ) {
       const morningClassesWindow = await prisma.biometricScanWindow.create({
         data: {
           id: "hik_morning_classes",

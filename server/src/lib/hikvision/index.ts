@@ -965,7 +965,7 @@ export async function pollDevice(
     // Automatic polling is active ONLY when an authorized hardware scanning window is ON and this terminal is eligible!
     if (!force) {
       const { isAnyHardwareWindowOpen } = await import("../biometric");
-      const hwStatus = await isAnyHardwareWindowOpen(to, 5, device.id, device.host).catch(() => ({ isOpen: false }));
+      const hwStatus = await isAnyHardwareWindowOpen(to, 5, device.id, device.host, 2).catch(() => ({ isOpen: false }));
       if (!hwStatus.isOpen) {
         return { scansFetched: 0, scansProcessed: 0, restricted: true };
       }
@@ -1130,6 +1130,9 @@ export async function pollDevice(
     );
     await Promise.all(workers);
 
+    const shouldAdvanceCursor =
+      !customTo && (!device.lastEventCursor || to.getTime() > device.lastEventCursor.getTime());
+
     await prisma.biometricDevice.update({
       where: { id },
       data: {
@@ -1137,7 +1140,7 @@ export async function pollDevice(
         lastError: null,
         lastPolledAt: new Date(),
         lastSeenAt: new Date(),
-        lastEventCursor: to,
+        ...(shouldAdvanceCursor ? { lastEventCursor: to } : {}),
       },
     });
     return { scansFetched, scansProcessed };

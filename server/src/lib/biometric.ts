@@ -732,6 +732,7 @@ export async function isAnyHardwareWindowOpen(
   preBufferMinutes = 5,
   targetDeviceId?: string,
   targetDeviceHost?: string,
+  postBufferMinutes = 2,
 ): Promise<{ isOpen: boolean; activeWindows: ScanWindowConfig[]; reason: string }> {
   const [studentWindows, teacherWindows] = await Promise.all([
     getRoleWindows("STUDENT", true),
@@ -745,7 +746,9 @@ export async function isAnyHardwareWindowOpen(
 
   const { scanMinutes } = getISTDetails(when);
   let activeWindows = allWindows.filter(
-    (w) => scanMinutes >= Math.max(0, w.startMinutes - preBufferMinutes) && scanMinutes <= w.lateEndMinutes,
+    (w) =>
+      scanMinutes >= Math.max(0, w.startMinutes - preBufferMinutes) &&
+      scanMinutes <= Math.min(1439, w.lateEndMinutes + postBufferMinutes),
   );
 
   if (targetDeviceId || targetDeviceHost) {
@@ -819,35 +822,34 @@ export async function getHardwareWindowGate(
     return { open: false, facultyOnlyOpen: false, restricted: false, eventName: null };
   }
 
-  const facultyOnlyOpen = active.some((row) => getAudienceType(row) === "FACULTY");
-
-  // Terminal eligibility: an event with applicableDeviceIds limits polling to
-  // those terminals only. The terminal is allowed when at least one ACTIVE
-  // event lists it (or when none of the active events restrict terminals).
-  let restricted = false;
-  let eventName: string | null = null;
-  if (deviceId || deviceHost) {
-    const restricting = active.filter(
-      (row) => Array.isArray(row.applicableDeviceIds) && row.applicableDeviceIds.length > 0,
+  // Terminal eligibility: evaluate per-window so overlapping Student and Staff
+  // windows on different devices never cross-block or overlay each other.
+  const eligibleActive = active.filter((row) => {
+    if (!deviceId && !deviceHost) return true;
+    const devs = Array.isArray(row.applicableDeviceIds) ? row.applicableDeviceIds : [];
+    if (devs.length === 0) return true;
+    return (
+      (Boolean(deviceId) && devs.includes(deviceId as string)) ||
+      (Boolean(deviceHost) && devs.includes(deviceHost as string))
     );
-    if (restricting.length > 0) {
-      const eligible = restricting.some(
-        (row) =>
-          (Boolean(deviceId) && row.applicableDeviceIds!.includes(deviceId as string)) ||
-          (Boolean(deviceHost) && row.applicableDeviceIds!.includes(deviceHost as string)),
-      );
-      if (!eligible) {
-        restricted = true;
-        eventName = restricting.map((row) => row.name).join(", ");
-      }
-    }
+  });
+
+  if (eligibleActive.length === 0) {
+    return {
+      open: true,
+      facultyOnlyOpen: false,
+      restricted: true,
+      eventName: active.map((row) => row.name).join(", "),
+    };
   }
 
-  if (!eventName && facultyOnlyOpen) {
-    eventName = active.find((row) => getAudienceType(row) === "FACULTY")?.name ?? null;
-  }
+  // Only treat as faculty-only if EVERY eligible active window on this device is FACULTY-only.
+  const facultyOnlyOpen = eligibleActive.every((row) => getAudienceType(row) === "FACULTY");
+  const eventName = facultyOnlyOpen
+    ? (eligibleActive.find((row) => getAudienceType(row) === "FACULTY")?.name ?? null)
+    : null;
 
-  return { open: true, facultyOnlyOpen, restricted, eventName };
+  return { open: true, facultyOnlyOpen, restricted: false, eventName };
 }
 
 const STUDENT_SELECT = {

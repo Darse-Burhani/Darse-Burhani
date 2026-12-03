@@ -1,0 +1,1593 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 5 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 337 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-1\"> is a timeline element that contains nested <div id=\"s1-glow\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-1",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-2\"> is a timeline element that contains nested <div id=\"s2-shell\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-2",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-3",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-4\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-4",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-5\"> is a timeline element that contains nested <div id=\"s5-glow\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-5",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s1-drop\" is 0.11s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-c1\" is 0.11s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-c2\" is 0.11s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s2-c3\" is 0.11s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.11s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s3-reveal\" is 0.19s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-reveal\" is 0.19s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-click\" is 0.01s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s4-bell\" is 1.48s but its slot (data-duration) is 2.00s — the slot is shortened to the media length when rendered. Set data-duration to ~1.48s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-s5-outro\" is 1.48s but its slot (data-duration) is 2.00s — the slot is shortened to the media length when rendered. Set data-duration to ~1.48s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "root",
+          "data-width": "1920",
+          "data-height": "1080",
+          "data-start": "0"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 15.25,
+        "selector": "#s4-badge-pending",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1582.54,
+          "top": 300.33,
+          "right": 1685.45,
+          "bottom": 326.67,
+          "width": 102.91,
+          "height": 26.34
+        },
+        "containerSelector": "#s4-badge-approved",
+        "text": "PENDING",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1582.54,
+          "y": 300.33,
+          "width": 102.91,
+          "height": 26.34
+        },
+        "firstSeen": 15.25,
+        "lastSeen": 15.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          15.25
+        ]
+      }
+    ],
+    "duration": 20,
+    "samples": [
+      1.111,
+      3.333,
+      5.556,
+      7.778,
+      10,
+      12.222,
+      14.444,
+      16.667,
+      18.889
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 1,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.111,
+      5.556,
+      10,
+      14.444,
+      18.889
+    ],
+    "checked": 72,
+    "passed": 72
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 81 text elements stay under it for 0.5 s or more, the smallest \"Parent Portal\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Parent Portal",
+        "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 180,
+          "y": 131.5,
+          "width": 137.25,
+          "height": 19
+        },
+        "time": 4.5,
+        "times": [
+          0.625,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          4.5,
+          5,
+          5,
+          5.625,
+          5.625,
+          6.125,
+          6.125,
+          6.75,
+          6.75,
+          6.75,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          8.875,
+          9,
+          9.25,
+          9.375,
+          9.375,
+          9.375,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10.5,
+          10.5,
+          10.5,
+          10.5,
+          10.5,
+          10.5,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.25,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          15.375,
+          15.375,
+          15.375,
+          15.75,
+          15.75,
+          16,
+          16,
+          16.25,
+          16.25
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 4.375,
+        "elements": [
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Parent Portal",
+            "fontPx": 15,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Parent Portal",
+            "fontPx": 15,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Parent Portal",
+            "fontPx": 15,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s2-shell > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Darajah 3",
+            "fontPx": 16,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Darajah 1",
+            "fontPx": 16,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Darajah 3",
+            "fontPx": 16,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Darajah 3",
+            "fontPx": 16,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s3-book-1 > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Due in 5 days",
+            "fontPx": 17,
+            "time": 10,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-book-2 > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Due in 9 days",
+            "fontPx": 17,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "div.telemetry-kicker",
+            "text": "Biometric Scan Telemetry",
+            "fontPx": 17.92,
+            "time": 6.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s2-shell > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Parent Overview",
+            "fontPx": 18,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Academics & Maktabat",
+            "fontPx": 18,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s3-tt-panel > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Day & Grid View",
+            "fontPx": 18,
+            "time": 9,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s3-lib-panel > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Maktabat",
+            "fontPx": 18,
+            "time": 9.25,
+            "seconds": 4
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Administration & Support",
+            "fontPx": 18,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "span.leave-type-pill",
+            "text": "Holiday / Personal Leave",
+            "fontPx": 18,
+            "time": 13.375,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s4-f1 > div:nth-of-type(2)",
+            "text": "Direct ticket thread with school administration",
+            "fontPx": 18,
+            "time": 15.375,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s4-f2 > div:nth-of-type(2)",
+            "text": "Chronological feed of scans, leaves & updates",
+            "fontPx": 18,
+            "time": 15.75,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s4-f3 > div:nth-of-type(2)",
+            "text": "Real-time push alerts & school circulars",
+            "fontPx": 18,
+            "time": 16,
+            "seconds": 2
+          },
+          {
+            "selector": "#s4-f4 > div:nth-of-type(2)",
+            "text": "Profile details, password & portal preferences",
+            "fontPx": 18,
+            "time": 16.25,
+            "seconds": 1.75
+          },
+          {
+            "selector": "#s3-tt-1 > div:nth-of-type(3)",
+            "text": "Room 3A",
+            "fontPx": 19,
+            "time": 9.375,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-tt-2 > div:nth-of-type(3)",
+            "text": "Room 3A",
+            "fontPx": 19,
+            "time": 10,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-book-1 > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Shelf B-14",
+            "fontPx": 19,
+            "time": 10,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-tt-3 > div:nth-of-type(3)",
+            "text": "Room 3B",
+            "fontPx": 19,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s3-book-2 > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Shelf A-04",
+            "fontPx": 19,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Overview",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Attendance & Scans",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "Class Timetable",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+            "text": "Library Books",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5)",
+            "text": "Leave Applications",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6)",
+            "text": "Grievances & Feedback",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(7)",
+            "text": "Activity Log",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(8)",
+            "text": "Account Settings",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Burhanuddin K.",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-shell > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Husain K.",
+            "fontPx": 20,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s2-card-1 > div:nth-of-type(1)",
+            "text": "Attendance Rate",
+            "fontPx": 20,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s2-card-1 > div:nth-of-type(3)",
+            "text": "Present Today · On Time",
+            "fontPx": 20,
+            "time": 5,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s2-card-2 > div:nth-of-type(1)",
+            "text": "Takhteet & Points",
+            "fontPx": 20,
+            "time": 5.625,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-card-2 > div:nth-of-type(3)",
+            "text": "Weekly Hifz Milestones",
+            "fontPx": 20,
+            "time": 5.625,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-card-3 > div:nth-of-type(1)",
+            "text": "Library Books",
+            "fontPx": 20,
+            "time": 6.125,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-card-3 > div:nth-of-type(3)",
+            "text": "All Books On Schedule",
+            "fontPx": 20,
+            "time": 6.125,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Overview",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Attendance & Scans",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "Class Timetable",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+            "text": "Library Books",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5)",
+            "text": "Leave Applications",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6)",
+            "text": "Grievances & Feedback",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(7)",
+            "text": "Activity Log",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(8)",
+            "text": "Account Settings",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Burhanuddin K.",
+            "fontPx": 20,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s3-tt-1 > div:nth-of-type(1)",
+            "text": "08:00 – 09:00",
+            "fontPx": 20,
+            "time": 9.375,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-tt-2 > div:nth-of-type(1)",
+            "text": "09:15 – 10:15",
+            "fontPx": 20,
+            "time": 10,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-tt-3 > div:nth-of-type(1)",
+            "text": "10:30 – 11:30",
+            "fontPx": 20,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Overview",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Attendance & Scans",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "Class Timetable",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+            "text": "Library Books",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5)",
+            "text": "Leave Applications",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6)",
+            "text": "Grievances & Feedback",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(7)",
+            "text": "Activity Log",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(8)",
+            "text": "Account Settings",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Burhanuddin K.",
+            "fontPx": 20,
+            "time": 13.25,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#s4-badge-pending",
+            "text": "PENDING",
+            "fontPx": 20.7,
+            "time": 13.375,
+            "seconds": 2
+          },
+          {
+            "selector": "#s4-submit-btn",
+            "text": "Submit Request",
+            "fontPx": 21.46,
+            "time": 13.375,
+            "seconds": 4.625
+          },
+          {
+            "selector": "div.telemetry-meta",
+            "text": "Hikvision Campus Gate · Instant Parent Notification Sent",
+            "fontPx": 21.9,
+            "time": 6.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.leave-dates",
+            "text": "Attachments, granted periods & instant admin approval tracking",
+            "fontPx": 22,
+            "time": 13.375,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#s4-badge-approved",
+            "text": "APPROVED",
+            "fontPx": 22,
+            "time": 15.375,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s4-f1 > div:nth-of-type(1)",
+            "text": "Grievances & Feedback",
+            "fontPx": 22,
+            "time": 15.375,
+            "seconds": 2.625
+          },
+          {
+            "selector": "#s4-f2 > div:nth-of-type(1)",
+            "text": "Activity Log",
+            "fontPx": 22,
+            "time": 15.75,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s4-f3 > div:nth-of-type(1)",
+            "text": "Notifications",
+            "fontPx": 22,
+            "time": 16,
+            "seconds": 2
+          },
+          {
+            "selector": "#s4-f4 > div:nth-of-type(1)",
+            "text": "Account Settings",
+            "fontPx": 22,
+            "time": 16.25,
+            "seconds": 1.75
+          },
+          {
+            "selector": "div.status-badge-present",
+            "text": "PRESENT",
+            "fontPx": 23.89,
+            "time": 6.75,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s1-pill",
+            "text": "Darse Burhani · Parent Portal",
+            "fontPx": 24,
+            "time": 0.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s2-shell > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Darse Burhani",
+            "fontPx": 24,
+            "time": 4.5,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#scene-3 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Darse Burhani",
+            "fontPx": 24,
+            "time": 8.875,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#s3-tt-1 > div:nth-of-type(2)",
+            "text": "Quran Hifz & Tilawat",
+            "fontPx": 24,
+            "time": 9.375,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-tt-2 > div:nth-of-type(2)",
+            "text": "Lisan al-Dawat & Fiqh",
+            "fontPx": 24,
+            "time": 10,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-book-1 > div:nth-of-type(1)",
+            "text": "Al-Dai al-Fatimi Vol. 2",
+            "fontPx": 24,
+            "time": 10,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s3-tt-3 > div:nth-of-type(2)",
+            "text": "Arabic Grammar & Takhteet",
+            "fontPx": 24,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s3-book-2 > div:nth-of-type(1)",
+            "text": "Tajweed & Makharij Guide",
+            "fontPx": 24,
+            "time": 10.5,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#scene-4 > div:nth-of-type(1) > aside:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "Darse Burhani",
+            "fontPx": 24,
+            "time": 13.25,
+            "seconds": 4.75
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Darse Burhani\" (2 words) is on screen 1.33 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Darse Burhani",
+        "selector": "#s5-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 686.81,
+          "y": 459.14,
+          "width": 546.3600000000001,
+          "height": 108
+        },
+        "time": 18.672,
+        "words": 2,
+        "seconds": 1.332,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.625,
+            "opacity": 0.28,
+            "heightPx": 108
+          },
+          {
+            "time": 18.75,
+            "opacity": 0.82,
+            "heightPx": 108
+          },
+          {
+            "time": 18.875,
+            "opacity": 0.98,
+            "heightPx": 108
+          },
+          {
+            "time": 19,
+            "opacity": 1,
+            "heightPx": 108
+          },
+          {
+            "time": 19.125,
+            "opacity": 1,
+            "heightPx": 108
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 108
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 108
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 108
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 108
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"PARENT PORTAL\" (2 words) is on screen 1.00 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "PARENT PORTAL",
+        "selector": "#s5-portal",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 779.59,
+          "y": 585.03,
+          "width": 360.82000000000005,
+          "height": 50
+        },
+        "time": 19,
+        "words": 2,
+        "seconds": 1.004,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19,
+            "opacity": 0.53,
+            "heightPx": 50
+          },
+          {
+            "time": 19.125,
+            "opacity": 0.83,
+            "heightPx": 50
+          },
+          {
+            "time": 19.25,
+            "opacity": 0.98,
+            "heightPx": 50
+          },
+          {
+            "time": 19.375,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 50
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Overview · Attendance · Timetable · Library · Leave · Gri...\" (8 words) is on screen 0.64 s (±0.01 s), under the 2.17 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Overview · Attendance · Timetable · Library · Leave · Grievances · Activity · Settings",
+        "selector": "#s5-features",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 407.41,
+          "y": 667.19,
+          "width": 1105.17,
+          "height": 35
+        },
+        "time": 19.367,
+        "words": 8,
+        "seconds": 0.637,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 19,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.375,
+            "opacity": 0.59,
+            "heightPx": 35
+          },
+          {
+            "time": 19.5,
+            "opacity": 0.91,
+            "heightPx": 35
+          },
+          {
+            "time": 19.625,
+            "opacity": 0.99,
+            "heightPx": 35
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 35
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"MAHAD AL-ZAHRA · GALIAKOT\" (4 words) is on screen 0.30 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "MAHAD AL-ZAHRA · GALIAKOT",
+        "selector": "#s5-footer",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 743.61,
+          "y": 751.06,
+          "width": 432.7700000000001,
+          "height": 30
+        },
+        "time": 19.703,
+        "words": 4,
+        "seconds": 0.301,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 19.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.75,
+            "opacity": 0.7,
+            "heightPx": 30
+          },
+          {
+            "time": 19.875,
+            "opacity": 0.96,
+            "heightPx": 30
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 160
+  },
+  "audio": {
+    "ok": false,
+    "errorCount": 10,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3 cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#bg-music",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "timeRange": [
+          0,
+          22
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/interface/drop_001.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s1-drop",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0.35,
+        "timeRange": [
+          0.35,
+          1.35
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/interface/drop_001.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s2-c1",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 4.9,
+        "timeRange": [
+          4.9,
+          5.9
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/interface/drop_001.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s2-c2",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 5.45,
+        "timeRange": [
+          5.45,
+          6.45
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/interface/drop_001.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s2-c3",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 6,
+        "timeRange": [
+          6,
+          7
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/impact/impactSoft_medium_001.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s3-reveal",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 8.74,
+        "timeRange": [
+          8.74,
+          9.74
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/impact/impactSoft_medium_001.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s4-reveal",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 13.11,
+        "timeRange": [
+          13.11,
+          14.11
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/interface/click_003.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s4-click",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 14.7,
+        "timeRange": [
+          14.7,
+          15.7
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/impact/impactBell_heavy_000.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s4-bell",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 15.2,
+        "timeRange": [
+          15.2,
+          17.2
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/sfx/impact/impactBell_heavy_000.ogg cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#sfx-s5-outro",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 18.56,
+        "timeRange": [
+          18.56,
+          20.56
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
