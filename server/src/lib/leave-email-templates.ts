@@ -57,7 +57,23 @@ function labelType(type: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function shell(title: string, accent: string, body: string): string {
+interface EmailHeaderTheme {
+  headerBg: string;
+  headerBgSolid: string;
+  eyebrowColor: string;
+  subtitleColor: string;
+  buttonBg: string;
+}
+
+const DEFAULT_HEADER_THEME: EmailHeaderTheme = {
+  headerBg: "linear-gradient(135deg,#065f46 0%,#0f766e 100%)",
+  headerBgSolid: "#065f46",
+  eyebrowColor: "#a7f3d0",
+  subtitleColor: "#d1fae5",
+  buttonBg: "#065f46",
+};
+
+function shell(title: string, accent: string, body: string, theme: EmailHeaderTheme = DEFAULT_HEADER_THEME): string {
   return `<!doctype html>
 <html>
   <head>
@@ -71,9 +87,9 @@ function shell(title: string, accent: string, body: string): string {
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e2e8e5;box-shadow:0 8px 24px rgba(15,61,46,0.06);">
             <tr>
-              <td style="background:linear-gradient(135deg,#065f46 0%,#0f766e 100%);padding:26px 28px;">
-                <div style="font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:#a7f3d0;font-weight:700;">DARSE BURHANI • MAHAD AL-ZAHRA</div>
-                <div style="margin-top:4px;font-size:13px;letter-spacing:1px;color:#d1fae5;font-weight:700;">Maktab Tanzeem • Galiakot</div>
+              <td style="background-color:${theme.headerBgSolid};background:${theme.headerBg};padding:26px 28px;">
+                <div style="font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:${theme.eyebrowColor};font-weight:700;">DARSE BURHANI • MAHAD AL-ZAHRA</div>
+                <div style="margin-top:4px;font-size:13px;letter-spacing:1px;color:${theme.subtitleColor};font-weight:700;">Maktab Tanzeem • Galiakot</div>
                 <div style="margin-top:8px;font-size:21px;line-height:1.25;font-weight:800;color:#ffffff;">${escapeHtml(title)}</div>
               </td>
             </tr>
@@ -106,10 +122,10 @@ function infoRow(label: string, value: string): string {
   </tr>`;
 }
 
-function button(label: string, url: string): string {
+function button(label: string, url: string, bg: string = DEFAULT_HEADER_THEME.buttonBg): string {
   return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 4px;">
     <tr>
-      <td style="border-radius:12px;background:#065f46;">
+      <td style="border-radius:12px;background:${bg};">
         <a href="${escapeHtml(url)}" style="display:inline-block;padding:13px 24px;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">${escapeHtml(label)}</a>
       </td>
     </tr>
@@ -182,6 +198,32 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
   const reduced = approved && grantedDays < data.requestedDays;
   // Approved = Green (#10b981), Partial = Orange (#f97316), Rejected = Red (#ef4444), Hold = Amber (#f59e0b)
   const accent = onHold ? "#f59e0b" : approved ? (reduced ? "#f97316" : "#10b981") : "#ef4444";
+
+  const headerTheme: EmailHeaderTheme = onHold
+    ? {
+        headerBg: "linear-gradient(135deg,#b45309 0%,#d97706 100%)",
+        headerBgSolid: "#b45309",
+        eyebrowColor: "#fde68a",
+        subtitleColor: "#fef3c7",
+        buttonBg: "#b45309",
+      }
+    : !approved
+    ? {
+        headerBg: "linear-gradient(135deg,#991b1b 0%,#dc2626 100%)",
+        headerBgSolid: "#991b1b",
+        eyebrowColor: "#fecaca",
+        subtitleColor: "#fee2e2",
+        buttonBg: "#991b1b",
+      }
+    : reduced
+    ? {
+        headerBg: "linear-gradient(135deg,#c2410c 0%,#ea580c 100%)",
+        headerBgSolid: "#c2410c",
+        eyebrowColor: "#fed7aa",
+        subtitleColor: "#ffedd5",
+        buttonBg: "#c2410c",
+      }
+    : DEFAULT_HEADER_THEME;
 
   const headline = onHold
     ? "Leave Application Placed On Hold"
@@ -262,14 +304,14 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
         : ""
     }
 
-    ${button("Open Parent Portal", data.portalUrl)}
+    ${button("Open Parent Portal", data.portalUrl, headerTheme.buttonBg)}
 
     <p style="margin:14px 0 0;font-size:11.5px;line-height:1.7;color:#6b7280;">
       ${onHold ? "Please check the remarks above and contact the administration if additional information is required." : "Attendance for the granted dates is synchronized automatically with the school registry."}
     </p>
   `;
 
-  return shell(headline, accent, body);
+  return shell(headline, accent, body, headerTheme);
 }
 
 export interface LeaveReceivedEmailData {
