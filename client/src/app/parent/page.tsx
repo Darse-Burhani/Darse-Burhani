@@ -1547,30 +1547,30 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
                 {activeTab === "guide" && (
                   <div className="space-y-6">
                     <div
-                      className="rounded-3xl p-6 sm:p-8 text-white border border-amber-400/40 shadow-xl"
+                      className="rounded-2xl sm:rounded-3xl p-3 sm:p-8 text-white border border-amber-400/40 shadow-xl"
                       style={{ background: "linear-gradient(135deg, #191512 0%, #221c14 55%, #0e0b09 100%)" }}
                     >
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6 px-1 sm:px-0">
                         <div>
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
                             <PlayCircle className="w-3.5 h-3.5" /> Interactive Walkthrough
                           </span>
-                          <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                          <h3 className="text-lg sm:text-2xl font-black tracking-tight text-white">
                             How to Use the Parent Portal (دليل البوابة)
                           </h3>
                           <p className="text-xs sm:text-sm text-amber-100/80 mt-1">
-                            Watch this quick 34-second guide to regulate and navigate attendance, Hifz progress, timetables, library loans, and leave requests.
+                            Watch this 34-second Desktop &amp; Mobile guide to navigate attendance, Hifz progress, timetables, library loans, and leave requests.
                           </p>
                         </div>
                       </div>
 
-                      <div className="rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-black shadow-2xl">
+                      <div className="rounded-xl sm:rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-black shadow-2xl">
                         <video
                           controls
                           playsInline
                           preload="metadata"
                           poster="/videos/parent-portal-guide.jpg"
-                          className="w-full aspect-video object-contain bg-black"
+                          className="w-full aspect-video max-h-[75vh] object-contain bg-black"
                         >
                           <source src="/videos/parent-portal-guide.mp4" type="video/mp4" />
                           Your browser does not support HTML5 video playback.
