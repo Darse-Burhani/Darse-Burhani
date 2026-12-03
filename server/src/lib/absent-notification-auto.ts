@@ -68,7 +68,7 @@ function getAbsentEmailHtml(name: string, scheduleName?: string, scheduleTiming?
       <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
       <p style="font-size: 14px; font-weight: bold; margin: 0; color: #0f172a;">Maktab Tanzeem</p>
       <p style="font-size: 13px; color: #64748b; margin: 2px 0 0 0;">Darse Burhani - Galiakot</p>
-      <p style="font-size: 11px; color: #94a3b8; margin-top: 8px;">admin.galiakot@darseburhani.org</p>
+      <p style="font-size: 11px; color: #94a3b8; margin-top: 8px;">support.darseburhani.galiakot@gmail.com</p>
     </div>
   `;
 }
@@ -298,7 +298,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
                   cc: deliverableEmails.slice(1),
                   subject: `Attendance Notification (${w.name}) - ${studentName}`,
                   html: getAbsentEmailHtml(studentName, w.name, timingStr),
-                  from: `"Maktab Tanzeem, Darse Burhani" <admin.galiakot@darseburhani.org>`,
+                  from: `"Maktab Tanzeem, Darse Burhani" <support.darseburhani.galiakot@gmail.com>`,
                   transactional: true,
                 });
                 emailSent = emailRes.success;
@@ -415,7 +415,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
                   to: teacherEmail,
                   subject: `Attendance Notification (${w.name}) - ${teacherName}`,
                   html: getAbsentEmailHtml(teacherName, w.name, timingStr),
-                  from: `"Maktab Tanzeem, Darse Burhani" <admin.galiakot@darseburhani.org>`,
+                  from: `"Maktab Tanzeem, Darse Burhani" <support.darseburhani.galiakot@gmail.com>`,
                   transactional: true,
                 });
                 emailSent = emailRes.success;
@@ -582,7 +582,7 @@ export async function dispatchParentProfileUpdateReminders(): Promise<ParentProf
           cc: emails.slice(1),
           subject: `Reminder: Please Update Your Parent Profile - Darse Burhani`,
           html,
-          from: `"Maktab Tanzeem, Darse Burhani" <admin.galiakot@darseburhani.org>`,
+          from: `"Maktab Tanzeem, Darse Burhani" <support.darseburhani.galiakot@gmail.com>`,
           transactional: true,
         });
         emailOk = emRes.success;

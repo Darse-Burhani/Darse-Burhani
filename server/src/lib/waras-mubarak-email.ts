@@ -255,7 +255,7 @@ export function resolveStudentPhoto(avatarUrl?: string | null, its?: string | nu
           webUrl: avatarUrl && avatarUrl.startsWith("http") ? avatarUrl : undefined,
         };
       }
-    } catch {}
+    } catch { }
   }
 
   return {
@@ -292,7 +292,7 @@ export function renderWarasMubarakHtml(data: WarasMubarakEmailData): string {
   const dawatKalam = customTemplate?.dawatKalam?.trim() || "افضل ما افضل چیز کوئی بندہ نے ملی ھوئی\nیه سوں چهے که - امان آنے عافیة.";
   const dawatKalamHtml = escapeHtml(dawatKalam).replace(/\r?\n/g, "<br />");
   const englishKalam = customTemplate?.englishKalam?.trim() || "Safety and well-being are the greatest blessings one ever received.";
-  
+
   const defaultBlessing = isFaculty
     ? "You are an esteemed faculty pillar of our institution. In light of this kalam mubarak, we pray that by the grace of Syedna al-Dai al-Ajal TUS you be blessed with the best of health, happiness, long life, and divine tawfeeq in your khidmat of taaleem and tarbiyat."
     : "You are a valued member of our esteemed institution. In light of this kalam mubarak, we pray that by the grace of Syedna al-Dai al-Ajal TUS you be blessed with the best of health and happiness and may you succeed in all your endeavors.";
@@ -874,7 +874,7 @@ export async function sendWarasMubarakEmail(params: SendWarasMubarakParams): Pro
                 },
               });
             }
-          } catch {}
+          } catch { }
         }
       }
       const studentUser = await prisma.user.findFirst({
@@ -946,7 +946,7 @@ export async function findBirthdayStudents(options?: {
   const todayHijri = julianDayToHijri(gregorianToJulianDay(refYear, refMonth + 1, refDay));
   const currentJd = gregorianToJulianDay(refYear, refMonth + 1, refDay);
 
-    const [studentProfiles, teacherProfiles, allClasses] = await Promise.all([
+  const [studentProfiles, teacherProfiles, allClasses] = await Promise.all([
     prisma.studentProfile.findMany({
       where: {
         user: { isActive: true, deletedAt: null },

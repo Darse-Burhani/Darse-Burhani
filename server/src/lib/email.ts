@@ -117,6 +117,18 @@ export function isPublicConsumerEmail(email?: string | null): boolean {
   return publicProviders.includes(domain);
 }
 
+export const HELPLINE_EMAIL =
+  cleanEmail(process.env.HELPLINE_EMAIL) || "support.darseburhani.galiakot@gmail.com";
+
+export const HELPLINE_FROM =
+  process.env.HELPLINE_FROM || `Darse Burhani Helpline <${HELPLINE_EMAIL}>`;
+
+function resolveHelplineFrom(candidate?: string | null): string | null {
+  if (!candidate) return null;
+  if (candidate.toLowerCase().includes("admin.galiakot@darseburhani.org")) return null;
+  return candidate;
+}
+
 export const LEAVE_FROM =
   process.env.LEAVE_SMTP_FROM ||
   `Darse Burhani Galiakot <${cleanEmail(process.env.LEAVE_ADMIN_EMAIL) || "admin.galiakot@darseburhani.org"}>`;
@@ -499,14 +511,11 @@ export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
     return false;
   }
 
-  const primaryUser = cleanEmail(process.env.SMTP_USER);
-  const primaryPass = cleanSecret(process.env.SMTP_PASS);
-  const hasDedicatedPrimary = Boolean(primaryUser && primaryPass && !isPlaceholderSecret(primaryPass));
-
-  const fromEmail = hasDedicatedPrimary
-    ? primaryUser
-    : cleanEmail(process.env.LEAVE_SMTP_USER || process.env.LEAVE_ADMIN_EMAIL) || "admin.galiakot@darseburhani.org";
-  const from = options.from || process.env.SMTP_FROM || process.env.LEAVE_SMTP_FROM || `Darse Burhani <${fromEmail}>`;
+  const fromEmail = HELPLINE_EMAIL;
+  const from =
+    resolveHelplineFrom(options.from) ||
+    resolveHelplineFrom(process.env.SMTP_FROM) ||
+    HELPLINE_FROM;
   const mailOptions = buildMailOptions(options, from, fromEmail);
 
   // 0a. HTTPS-first via Google Apps Script (100% Free, zero DNS domain setup, never blocked on Render)

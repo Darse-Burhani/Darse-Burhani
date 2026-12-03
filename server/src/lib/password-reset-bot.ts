@@ -167,7 +167,7 @@ export async function dispatchSecurePasswordResetEmail(
       to: recipient,
       subject: "Secure Password Reset Link — Darse Burhani",
       html,
-      from: `"Darse Burhani Support" <admin.galiakot@darseburhani.org>`,
+      from: `"Darse Burhani Support" <support.darseburhani.galiakot@gmail.com>`,
       transactional: true,
     });
     if (emailRes.success) {
@@ -188,7 +188,7 @@ export async function dispatchSecurePasswordResetEmail(
           link: "/login",
         },
       })
-      .catch(() => {});
+      .catch(() => { });
     return { sent: true, deliveredTo };
   }
 

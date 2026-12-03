@@ -142,9 +142,9 @@ function resolveUserScheduledEvent(
     // even when the caller explicitly requests that window.
     const requestedIsFacultyOnly = Boolean(
       requested &&
-        (isELearningWindow(requested as any) ||
-          isLegacyFacultyRow(requested as any) ||
-          getAudienceType(requested as any) === "FACULTY")
+      (isELearningWindow(requested as any) ||
+        isLegacyFacultyRow(requested as any) ||
+        getAudienceType(requested as any) === "FACULTY")
     );
     if (requested && (isFaculty || !requestedIsFacultyOnly)) {
       targetWinObj = requested;
@@ -404,18 +404,18 @@ router.get("/", requireAuth, async (req, res) => {
     // stacks independently per schedule window for today and any historical date.
     const dayScanLogs = selectedWindow
       ? await prisma.biometricScanLog.findMany({
-          where: {
-            scannedAt: { gte: dayStart, lt: dayEnd },
-            outcome: { in: ["MATCHED", "DUPLICATE"] },
-          },
-          select: {
-            studentId: true,
-            teacherId: true,
-            scannedAt: true,
-            method: true,
-          },
-          orderBy: { scannedAt: "asc" },
-        })
+        where: {
+          scannedAt: { gte: dayStart, lt: dayEnd },
+          outcome: { in: ["MATCHED", "DUPLICATE"] },
+        },
+        select: {
+          studentId: true,
+          teacherId: true,
+          scannedAt: true,
+          method: true,
+        },
+        orderBy: { scannedAt: "asc" },
+      })
       : [];
 
     const studentScanLogsMap = new Map<string, Array<{ scannedAt: Date; method: string | null }>>();
@@ -491,7 +491,7 @@ router.get("/", requireAuth, async (req, res) => {
         selectedWindow && !isFacultyOnlyWindow
           ? selectedWindow
           : windows.find((w) => w.enabled && !isELearningWindow(w as any) && !isLegacyFacultyRow(w as any)) ||
-            windows.find((w) => w.enabled);
+          windows.find((w) => w.enabled);
 
       const applicableClassIds: string[] = ((activeStudentWindow as any)?.applicableClassIds as string[]) || [];
       const exemptStudentIds: string[] = (((activeStudentWindow as any)?.exemptStudentIds as string[]) || []).filter(
@@ -763,7 +763,7 @@ router.get("/", requireAuth, async (req, res) => {
         selectedWindow && (hasFacultyTimer(selectedWindow as any) || isLegacyFacultyRow(selectedWindow as any) || isELearningWindow(selectedWindow as any))
           ? selectedWindow
           : windows.find((w) => (hasFacultyTimer(w as any) && (w as any).facultyEnabled) || isELearningWindow(w as any)) ||
-            windows.find((w) => isLegacyFacultyRow(w as any));
+          windows.find((w) => isLegacyFacultyRow(w as any));
 
       const applicableFacultyIds: string[] = ((activeFacultyWindow as any)?.applicableTeacherIds as string[]) || [];
       const exemptFacultyIds: string[] = ((activeFacultyWindow as any)?.exemptTeacherIds as string[]) || [];
@@ -773,8 +773,8 @@ router.get("/", requireAuth, async (req, res) => {
       const eLearningTeacherIds = new Set<string>(
         isTilawatFilter
           ? windows
-              .filter((w) => isELearningWindow(w as any))
-              .flatMap((w) => ((w as any).applicableTeacherIds as string[]) || [])
+            .filter((w) => isELearningWindow(w as any))
+            .flatMap((w) => ((w as any).applicableTeacherIds as string[]) || [])
           : []
       );
 
@@ -901,8 +901,8 @@ router.get("/", requireAuth, async (req, res) => {
     const allRecords = isFacultyOnlyWindow
       ? facultyRecords
       : isStudentOnlyWindow
-      ? studentRecords
-      : [...studentRecords, ...facultyRecords];
+        ? studentRecords
+        : [...studentRecords, ...facultyRecords];
 
     // Hikvision vs Manual segregation with full roster visibility
     const isHikScan = (r: (typeof allRecords)[0]) => (r.source === "SCAN" || r.source === "BIOMETRIC") && Boolean(r.checkInTime);
@@ -1007,8 +1007,10 @@ router.get("/", requireAuth, async (req, res) => {
         else if (r.source === "MEDICAL_LEAVE") medicalLeave++;
         else if (r.source === "LEAVE_APPROVED" || r.source === "HOLIDAY") leaveApproved++;
       }
-      return { total: list.length, present, late, absent, medical, onLeave, notMarked,
-        sources: { scanned, manual, autoAbsent, medicalLeave, leaveApproved } };
+      return {
+        total: list.length, present, late, absent, medical, onLeave, notMarked,
+        sources: { scanned, manual, autoAbsent, medicalLeave, leaveApproved }
+      };
     }
 
     // Filter-aware summary (strictly isolated per selected logType & filters)
@@ -1051,11 +1053,11 @@ router.get("/", requireAuth, async (req, res) => {
 
     // Per-event live counts strictly aligned with active logType
     const eventLiveCounts: Record<string, number> = {};
-    const countSourceRecords = logType === "HIKVISION" 
-      ? hikvisionRecords 
-      : logType === "MANUAL" 
-      ? manualRecords 
-      : allRecords;
+    const countSourceRecords = logType === "HIKVISION"
+      ? hikvisionRecords
+      : logType === "MANUAL"
+        ? manualRecords
+        : allRecords;
 
     for (const r of countSourceRecords) {
       const eid = r.scheduledEvent?.id;
@@ -1096,8 +1098,8 @@ router.get("/", requireAuth, async (req, res) => {
           total: isFacultyOnlyWindow
             ? overallRosterFaculty
             : isStudentOnlyWindow
-            ? overallRosterStudents
-            : overallRosterStudents + overallRosterFaculty,
+              ? overallRosterStudents
+              : overallRosterStudents + overallRosterFaculty,
           students: isFacultyOnlyWindow ? 0 : overallRosterStudents,
           faculty: isStudentOnlyWindow ? 0 : overallRosterFaculty,
         },
@@ -1155,8 +1157,8 @@ router.post("/poll-now", requireAuth, async (req, res) => {
       success: true,
       message: unreachable.length && !ledger
         ? `${summary} ${unreachable.length} terminal(s) unreachable: ${unreachable
-            .map((d) => `${d.name || d.host} — ${d.error || "no response"}`)
-            .join(" | ")}`
+          .map((d) => `${d.name || d.host} — ${d.error || "no response"}`)
+          .join(" | ")}`
         : summary,
       data: { ...result, ledger },
     });
@@ -1305,7 +1307,7 @@ router.post("/poll-month", requireAuth, async (req, res) => {
             });
             totalFetched += dayResult.totalFetched;
             totalProcessed += dayResult.totalProcessed;
-            await syncGateRegistryToClassAttendance(dayStart).catch(() => {});
+            await syncGateRegistryToClassAttendance(dayStart).catch(() => { });
             console.log(`[attendance-logs] poll-month ${targetMonth} day ${d}: +${dayResult.totalFetched} fetched / +${dayResult.totalProcessed} processed`);
           } catch (dayErr: any) {
             console.warn(`[attendance-logs] poll-month ${targetMonth} day ${d} failed:`, dayErr?.message ?? dayErr);
@@ -1407,7 +1409,7 @@ router.post("/quick-mark", requireRole("ADMIN", "TEACHER"), async (req, res) => 
             justification: note,
             recordedById: session.user.id,
           },
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       broadcastAttendanceEvent({
@@ -1522,7 +1524,7 @@ router.post("/override", requireRole("ADMIN", "TEACHER"), async (req, res) => {
             justification: note,
             recordedById: session.user.id,
           },
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       // Create Audit Log
@@ -1542,7 +1544,7 @@ router.post("/override", requireRole("ADMIN", "TEACHER"), async (req, res) => {
           actorRole: session.user.role,
           reason: note,
         },
-      }).catch(() => {});
+      }).catch(() => { });
 
       // Broadcast live event to all connected portals
       broadcastAttendanceEvent({
@@ -1603,7 +1605,7 @@ router.post("/override", requireRole("ADMIN", "TEACHER"), async (req, res) => {
           actorRole: session.user.role,
           reason: note,
         },
-      }).catch(() => {});
+      }).catch(() => { });
 
       // Broadcast live event to all connected portals
       broadcastAttendanceEvent({
@@ -2624,7 +2626,7 @@ router.post("/send-parent-grievance-notices", requireRole("ADMIN"), async (req, 
             verificationMethod: "AUTO_SYSTEM",
             remarks: `Unscanned absentee on ${dateFormatted} - Parent grievance notification sent`,
           },
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       for (const pl of item.parentLinks || []) {
@@ -2644,7 +2646,7 @@ router.post("/send-parent-grievance-notices", requireRole("ADMIN"), async (req, 
             title: notifTitle,
             body: notifBody,
             url: "/parent/grievances",
-          }).catch(() => {})
+          }).catch(() => { })
         );
 
         if (parentUser.email) {

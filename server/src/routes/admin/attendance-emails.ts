@@ -298,7 +298,7 @@ router.post("/send-absent-student", requireRole("ADMIN"), async (req, res) => {
     }
 
     const studentName = `${student.user.firstName || ""} ${student.user.lastName || ""}`.trim() || `Talabat ${student.studentId}`;
-    
+
     // Collect recipient emails
     const targetEmails: string[] = [];
     if (student.user?.email && isDeliverableEmail(student.user.email)) {
