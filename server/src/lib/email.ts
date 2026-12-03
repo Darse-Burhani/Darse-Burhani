@@ -70,9 +70,26 @@ function isPlaceholderSecret(secret: string): boolean {
  * Checks whether an email address belongs to a routable domain.
  * Blocks synthetic seed addresses (*@darseburhani.edu) from triggering bounce emails.
  */
+// Recipient mailboxes reported full / over-quota by provider; skip dispatch to preserve daily quota
+const FULL_STORAGE_SUPPRESSED_EMAILS = new Set([
+  "mschampeli@gmail.com",
+  "kt_rajkot@yahoo.com",
+  "faridanajmi515253@gmail.com",
+  "hvarda20@gmail.com",
+  "achhatariya21@gmail.com",
+  "ammarkheroda@gmail.com",
+  "ashamsi515253@gmail.com",
+  "rashidasingaporewala@gmail.com",
+  "jamila121chk5253@gmail.com",
+  "jamalijamila25@gmail.com",
+]);
+
 export function isDeliverableEmail(email?: string | null): boolean {
   if (!email) return false;
   const s = email.trim().toLowerCase();
+  if (FULL_STORAGE_SUPPRESSED_EMAILS.has(s)) {
+    return false;
+  }
   if (
     s.endsWith("@darseburhani.edu") ||
     s.endsWith(".edu.invalid") ||
