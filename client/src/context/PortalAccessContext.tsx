@@ -45,6 +45,7 @@ const defaultModules: PortalModulesConfig = {
     leave: true,
     // Hidden by default for now — Idarah can enable it from Portal Locks & Permissions
     support: false,
+    guide: true,
     settings: true,
   },
 };

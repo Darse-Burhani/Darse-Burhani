@@ -270,7 +270,7 @@ export default function AdminAttendanceSchedulePage() {
   const fetchWindows = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/admin/attendance/schedule/windows");
+      const res = await fetch("/api/admin/attendance/schedule/windows", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
@@ -609,8 +609,9 @@ export default function AdminAttendanceSchedulePage() {
       const res = await fetch(`/api/admin/attendance/schedule/windows/${id}`, { method: "DELETE" });
       const json = await res.json();
       if (json.success) {
+        setWindows((prev) => prev.filter((w) => w.id !== id));
         toast({ title: "Schedule Window Deleted", variant: "success" });
-        fetchWindows();
+        await fetchWindows();
       } else {
         toast({ title: json.error || "Failed to delete window", variant: "destructive" });
       }

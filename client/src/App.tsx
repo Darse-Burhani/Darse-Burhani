@@ -541,6 +541,7 @@ export default function App() {
           <Route path="timetable" element={<ModuleLockGuard moduleKey="timetable" role="PARENT" title="Class Timetable"><ParentDashboard defaultTab="timetable" /></ModuleLockGuard>} />
           <Route path="library" element={<ModuleLockGuard moduleKey="library" role="PARENT" title="Library Books"><ParentDashboard defaultTab="library" /></ModuleLockGuard>} />
           <Route path="leave" element={<ModuleLockGuard moduleKey="leave" role="PARENT" title="Leave Applications"><ParentDashboard defaultTab="leave" /></ModuleLockGuard>} />
+          <Route path="guide" element={<ParentDashboard defaultTab="guide" />} />
           <Route path="grievances" element={<ModuleLockGuard moduleKey="support" role="PARENT" title="Grievances & Feedback"><ParentDashboard defaultTab="support" /></ModuleLockGuard>} />
           <Route path="support" element={<Navigate to="/parent/grievances" replace />} />
           <Route path="feedback" element={<Navigate to="/parent/grievances" replace />} />

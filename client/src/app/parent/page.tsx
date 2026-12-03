@@ -42,6 +42,7 @@ import {
   AlertTriangle,
   UserCheck,
   Lock,
+  PlayCircle,
 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import Link from "next/link";
@@ -57,7 +58,7 @@ import { ParentNotificationCenter } from "@/components/parent/ParentNotification
 import { ParentLeaveManager } from "@/components/parent/ParentLeaveManager";
 import { usePortalAccess } from "@/context/PortalAccessContext";
 
-type ParentTab = "overview" | "tracking" | "library" | "timetable" | "leave" | "support";
+type ParentTab = "overview" | "tracking" | "library" | "timetable" | "leave" | "support" | "guide";
 
 const TABS: Array<{ id: ParentTab; label: string; labelAr: string; icon: React.ElementType }> = [
   { id: "overview", label: "Overview", labelAr: "نظرة عامة", icon: Heart },
@@ -66,6 +67,7 @@ const TABS: Array<{ id: ParentTab; label: string; labelAr: string; icon: React.E
   { id: "timetable", label: "Class Timetable", labelAr: "الجدول الدراسي", icon: BookOpen },
   { id: "leave", label: "Leave Applications", labelAr: "الإجازات", icon: CalendarDays },
   { id: "support", label: "Grievances & Feedback", labelAr: "الشكاوى والاقتراحات", icon: MessageCircle },
+  { id: "guide", label: "Portal Guide", labelAr: "دليل البوابة", icon: PlayCircle },
 ];
 
 // Lazy-loaded so the grievance chat bundle only loads when the tab is opened
@@ -81,9 +83,10 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
     if (path.includes("/library")) return "library";
     if (path.includes("/leave")) return "leave";
     if (path.includes("/grievances")) return "support";
+    if (path.includes("/guide")) return "guide";
     const sp = new URLSearchParams(location.search);
     const tabParam = sp.get("tab") as ParentTab;
-    if (tabParam && ["overview", "tracking", "library", "timetable", "leave", "support"].includes(tabParam)) {
+    if (tabParam && ["overview", "tracking", "library", "timetable", "leave", "support", "guide"].includes(tabParam)) {
       return tabParam;
     }
     return "overview";
@@ -116,6 +119,7 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
 
   const visibleTabs = useMemo(() => {
     return TABS.filter((tab) => {
+      if (tab.id === "guide") return true;
       const modKey = tab.id === "overview" ? "dashboard" : tab.id;
       return isModuleVisible(modKey, "PARENT");
     });
@@ -1534,6 +1538,109 @@ export default function ParentDashboard({ defaultTab }: { defaultTab?: ParentTab
                       childrenList={leaveChildren}
                       canApply={isModuleVisible("leave", "PARENT")}
                     />
+                  </div>
+                )}
+
+                {/* ─────────────────────────────────────────────────────────────
+                    TAB 6: PORTAL GUIDE & VIDEO WALKTHROUGH
+                ───────────────────────────────────────────────────────────── */}
+                {activeTab === "guide" && (
+                  <div className="space-y-6">
+                    <div
+                      className="rounded-3xl p-6 sm:p-8 text-white border border-amber-400/40 shadow-xl"
+                      style={{ background: "linear-gradient(135deg, #191512 0%, #221c14 55%, #0e0b09 100%)" }}
+                    >
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
+                            <PlayCircle className="w-3.5 h-3.5" /> Interactive Walkthrough
+                          </span>
+                          <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                            How to Use the Parent Portal (دليل البوابة)
+                          </h3>
+                          <p className="text-xs sm:text-sm text-amber-100/80 mt-1">
+                            Watch this quick 34-second guide to regulate and navigate attendance, Hifz progress, timetables, library loans, and leave requests.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-black shadow-2xl">
+                        <video
+                          controls
+                          playsInline
+                          preload="metadata"
+                          poster="/videos/parent-portal-guide.jpg"
+                          className="w-full aspect-video object-contain bg-black"
+                        >
+                          <source src="/videos/parent-portal-guide.mp4" type="video/mp4" />
+                          Your browser does not support HTML5 video playback.
+                        </video>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {[
+                        {
+                          step: "01",
+                          title: "Overview & Child Switcher",
+                          desc: "Switch between your linked children at the top to view live campus arrival status, Class Masool details, and daily Hifz evaluation.",
+                          targetTab: "overview" as ParentTab,
+                        },
+                        {
+                          step: "02",
+                          title: "Attendance & Gate Scans",
+                          desc: "Monitor real-time biometric Hikvision gate check-ins and review the 7-day attendance history.",
+                          targetTab: "tracking" as ParentTab,
+                        },
+                        {
+                          step: "03",
+                          title: "Class Timetable",
+                          desc: "Check daily or full-week period schedules, assigned teachers, rooms, and Class Masool information.",
+                          targetTab: "timetable" as ParentTab,
+                        },
+                        {
+                          step: "04",
+                          title: "Maktabat Library Books",
+                          desc: "Track currently issued library books, shelf locations, due dates, and return history.",
+                          targetTab: "library" as ParentTab,
+                        },
+                        {
+                          step: "05",
+                          title: "Leave Applications",
+                          desc: "Submit Holiday/Personal or Family Emergency leave requests and track Pending, Hold, or Approved status.",
+                          targetTab: "leave" as ParentTab,
+                        },
+                        {
+                          step: "06",
+                          title: "Activity & Settings",
+                          desc: "Use the left sidebar to review the full Activity Log and update your contact details in Account Settings.",
+                          targetTab: "overview" as ParentTab,
+                        },
+                      ].map((item) => (
+                        <Card key={item.step} className="border-amber-200/70 bg-white hover:shadow-md transition-shadow">
+                          <CardHeader className="pb-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                                Step {item.step}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab(item.targetTab)}
+                                className="text-xs font-bold text-amber-700 hover:text-amber-900 flex items-center gap-1"
+                              >
+                                Open <ChevronRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <CardTitle className="text-base font-extrabold text-slate-900 mt-2">
+                              {item.title}
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
                   </div>
                 )}
 
