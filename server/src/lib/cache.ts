@@ -23,6 +23,7 @@ class MemoryCache {
   private tagIndex = new Map<string, Set<string>>();
   private inflight = new Map<string, Promise<unknown>>();
   private pruneTimer: NodeJS.Timeout | null = null;
+  private readonly maxEntries = 250;
 
   constructor() {
     // Run automated cache pruning every 60 seconds
@@ -61,6 +62,10 @@ class MemoryCache {
     const promise = fn()
       .then((data) => {
         const expiresAt = Date.now() + ttl;
+        if (this.store.size >= this.maxEntries && !this.store.has(key)) {
+          const oldestKey = this.store.keys().next().value;
+          if (oldestKey !== undefined) this.store.delete(oldestKey);
+        }
         this.store.set(key, { data, expiresAt });
 
         // Index by tags for bulk invalidation

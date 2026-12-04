@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "npx vite build",
-    "start": "node dist/index.js",
+    "start": "node --max-old-space-size=320 dist/index.js",
     "typecheck": "tsc --noEmit",
     "attendance-log": "tsx src/scripts/export-attendance-log.ts",
     "attendance-log:sheet": "tsx src/scripts/sync-attendance-sheet.ts",

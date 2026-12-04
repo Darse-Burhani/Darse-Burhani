@@ -10,15 +10,18 @@ import { loadSheetConfigFromDb } from "./lib/google-attendance-sync";
 import { initWhatsAppBaileys } from "./lib/whatsapp-baileys";
 import prisma from "./lib/prisma";
 
-// Pre-load Google Sheets configuration from database
-loadSheetConfigFromDb().catch((err) =>
-  console.warn("[google-sheets] Startup config load notice:", (err as any)?.message || err)
-);
+// Stagger heavy background singletons so HTTP server binds fast without a startup CPU/RAM spike
+setTimeout(() => {
+  loadSheetConfigFromDb().catch((err) =>
+    console.warn("[google-sheets] Startup config load notice:", (err as any)?.message || err)
+  );
+}, 4000).unref();
 
-// Initialize 24/7 Cloud WhatsApp Gateway
-initWhatsAppBaileys().catch((err) =>
-  console.warn("[whatsapp] Background engine startup notice:", (err as any)?.message || err)
-);
+setTimeout(() => {
+  initWhatsAppBaileys().catch((err) =>
+    console.warn("[whatsapp] Background engine startup notice:", (err as any)?.message || err)
+  );
+}, 8000).unref();
 
 // Ensure Tilawat al Dua schedule window applies to BOTH Faculty & Talabat:
 // 1. No restrictive class filters — every talab is covered

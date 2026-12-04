@@ -44,7 +44,8 @@ ENV PORT=7860
 ENV NODE_ENV=production
 ENV WEB_CONCURRENCY=1
 ENV NORTHFLANK=true
+ENV NODE_OPTIONS="--max-old-space-size=320"
 EXPOSE 7860
 
-# Start server
-CMD ["node", "server/dist/index.js"]
+# Start server with bounded V8 heap for 512 MB containers
+CMD ["node", "--max-old-space-size=320", "server/dist/index.js"]
