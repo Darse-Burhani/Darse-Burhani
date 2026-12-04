@@ -21,9 +21,10 @@ interface CacheOptions {
 class MemoryCache {
   private store = new Map<string, CacheEntry<unknown>>();
   private tagIndex = new Map<string, Set<string>>();
+  private keyTags = new Map<string, string[]>();
   private inflight = new Map<string, Promise<unknown>>();
   private pruneTimer: NodeJS.Timeout | null = null;
-  private readonly maxEntries = 250;
+  private readonly maxEntries = 500;
 
   constructor() {
     // Run automated cache pruning every 60 seconds
@@ -31,6 +32,49 @@ class MemoryCache {
       this.pruneTimer = setInterval(() => this.pruneExpired(), 60_000);
       if (this.pruneTimer.unref) {
         this.pruneTimer.unref(); // don't block node process exit
+      }
+    }
+  }
+
+  private deleteEntry(key: string): void {
+    this.store.delete(key);
+    const tags = this.keyTags.get(key);
+    if (tags) {
+      for (const tag of tags) {
+        const keys = this.tagIndex.get(tag);
+        if (keys) {
+          keys.delete(key);
+          if (keys.size === 0) {
+            this.tagIndex.delete(tag);
+          }
+        }
+      }
+      this.keyTags.delete(key);
+    }
+  }
+
+  private writeEntry<T>(key: string, data: T, ttl: number, tags?: string[]): void {
+    if (this.store.has(key)) {
+      this.deleteEntry(key);
+    } else {
+      while (this.store.size >= this.maxEntries) {
+        const oldestKey = this.store.keys().next().value;
+        if (oldestKey === undefined) break;
+        this.deleteEntry(oldestKey);
+      }
+    }
+
+    this.store.set(key, { data, expiresAt: Date.now() + ttl });
+
+    if (tags && tags.length > 0) {
+      this.keyTags.set(key, tags);
+      for (const tag of tags) {
+        let set = this.tagIndex.get(tag);
+        if (!set) {
+          set = new Set();
+          this.tagIndex.set(tag, set);
+        }
+        set.add(key);
       }
     }
   }
@@ -45,10 +89,15 @@ class MemoryCache {
     fn: () => Promise<T>,
     options: CacheOptions = {},
   ): Promise<T> {
-    // Check cache first
+    // Check cache first and refresh LRU order on hit
     const entry = this.store.get(key);
-    if (entry && entry.expiresAt > Date.now()) {
-      return entry.data as T;
+    if (entry) {
+      if (entry.expiresAt > Date.now()) {
+        this.store.delete(key);
+        this.store.set(key, entry);
+        return entry.data as T;
+      }
+      this.deleteEntry(key);
     }
 
     // Deduplicate concurrent misses for the same key
@@ -61,23 +110,7 @@ class MemoryCache {
 
     const promise = fn()
       .then((data) => {
-        const expiresAt = Date.now() + ttl;
-        if (this.store.size >= this.maxEntries && !this.store.has(key)) {
-          const oldestKey = this.store.keys().next().value;
-          if (oldestKey !== undefined) this.store.delete(oldestKey);
-        }
-        this.store.set(key, { data, expiresAt });
-
-        // Index by tags for bulk invalidation
-        if (options.tags) {
-          options.tags.forEach((tag) => {
-            if (!this.tagIndex.has(tag)) {
-              this.tagIndex.set(tag, new Set());
-            }
-            this.tagIndex.get(tag)!.add(key);
-          });
-        }
-
+        this.writeEntry(key, data, ttl, options.tags);
         this.inflight.delete(key);
         return data;
       })
@@ -95,10 +128,14 @@ class MemoryCache {
    */
   get<T>(key: string): T | undefined {
     const entry = this.store.get(key);
-    if (entry && entry.expiresAt > Date.now()) {
+    if (!entry) return undefined;
+    if (entry.expiresAt > Date.now()) {
+      // Refresh LRU order on hit
+      this.store.delete(key);
+      this.store.set(key, entry);
       return entry.data as T;
     }
-    if (entry) this.store.delete(key); // expired
+    this.deleteEntry(key);
     return undefined;
   }
 
@@ -107,16 +144,7 @@ class MemoryCache {
    */
   set<T>(key: string, data: T, options: CacheOptions = {}): void {
     const ttl = options.ttl ?? 60_000;
-    this.store.set(key, { data, expiresAt: Date.now() + ttl });
-
-    if (options.tags) {
-      options.tags.forEach((tag) => {
-        if (!this.tagIndex.has(tag)) {
-          this.tagIndex.set(tag, new Set());
-        }
-        this.tagIndex.get(tag)!.add(key);
-      });
-    }
+    this.writeEntry(key, data, ttl, options.tags);
   }
 
   /**
@@ -125,9 +153,9 @@ class MemoryCache {
   invalidateTag(tag: string): void {
     const keys = this.tagIndex.get(tag);
     if (!keys) return;
-    keys.forEach((key) => {
-      this.store.delete(key);
-    });
+    for (const key of Array.from(keys)) {
+      this.deleteEntry(key);
+    }
     this.tagIndex.delete(tag);
   }
 
@@ -135,11 +163,7 @@ class MemoryCache {
    * Invalidate a specific cache key.
    */
   invalidateKey(key: string): void {
-    this.store.delete(key);
-    // Remove from tag index too
-    this.tagIndex.forEach((keys) => {
-      keys.delete(key);
-    });
+    this.deleteEntry(key);
   }
 
   /**
@@ -148,7 +172,7 @@ class MemoryCache {
   invalidatePrefix(prefix: string): void {
     for (const key of Array.from(this.store.keys())) {
       if (key.startsWith(prefix)) {
-        this.store.delete(key);
+        this.deleteEntry(key);
       }
     }
   }
@@ -159,6 +183,7 @@ class MemoryCache {
   clear(): void {
     this.store.clear();
     this.tagIndex.clear();
+    this.keyTags.clear();
     this.inflight.clear();
   }
 
@@ -170,7 +195,7 @@ class MemoryCache {
     let pruned = 0;
     for (const [key, entry] of this.store.entries()) {
       if (entry.expiresAt <= now) {
-        this.store.delete(key);
+        this.deleteEntry(key);
         pruned++;
       }
     }

@@ -301,8 +301,41 @@ export type MemberAuditHistory = {
 };
 
 
+const inflightGetRequests = new Map<string, Promise<unknown>>();
+const getResponseCache = new Map<string, { data: unknown; expiresAt: number }>();
+const GET_CACHE_TTL_MS = 5_000;
+const MAX_GET_CACHE_ENTRIES = 100;
+
+export function invalidateClientApiCache(): void {
+  getResponseCache.clear();
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  const method = (options?.method || "GET").toUpperCase();
   const token = typeof window !== "undefined" ? localStorage.getItem("sis_jwt_token") : null;
+
+  // Any mutating request invalidates the short-lived GET cache so reads stay fresh
+  if (method !== "GET" && method !== "HEAD") {
+    getResponseCache.clear();
+  }
+
+  const cacheKey = `${token || "anon"}:${url}`;
+
+  if (method === "GET" && !options?.signal) {
+    const cached = getResponseCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    if (cached) {
+      getResponseCache.delete(cacheKey);
+    }
+
+    const inflight = inflightGetRequests.get(cacheKey);
+    if (inflight) {
+      return inflight as Promise<T>;
+    }
+  }
+
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...((options?.headers as Record<string, string>) || {}),
@@ -311,28 +344,56 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
-    credentials: "include",
-    ...options,
-    headers,
-  });
+  const execFetch = async (): Promise<T> => {
+    const res = await fetch(url, {
+      credentials: "include",
+      ...options,
+      headers,
+    });
 
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || json.success === false) {
-    throw new Error(json.error || `Request failed with status ${res.status}`);
-  }
-
-  if (json.data !== undefined) {
-    if (typeof json.data === "object" && json.data !== null && !Array.isArray(json.data)) {
-      return {
-        ...json.data,
-        ...json,
-        data: json.data,
-      } as T;
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) {
+      throw new Error(json.error || `Request failed with status ${res.status}`);
     }
-    return json.data as T;
+
+    let result: T;
+    if (json.data !== undefined) {
+      if (typeof json.data === "object" && json.data !== null && !Array.isArray(json.data)) {
+        result = {
+          ...json.data,
+          ...json,
+          data: json.data,
+        } as T;
+      } else {
+        result = json.data as T;
+      }
+    } else {
+      result = json as T;
+    }
+
+    if (method === "GET" && !options?.signal) {
+      if (getResponseCache.size >= MAX_GET_CACHE_ENTRIES) {
+        const oldestKey = getResponseCache.keys().next().value;
+        if (oldestKey !== undefined) getResponseCache.delete(oldestKey);
+      }
+      getResponseCache.set(cacheKey, {
+        data: result,
+        expiresAt: Date.now() + GET_CACHE_TTL_MS,
+      });
+    }
+
+    return result;
+  };
+
+  if (method === "GET" && !options?.signal) {
+    const promise = execFetch().finally(() => {
+      inflightGetRequests.delete(cacheKey);
+    });
+    inflightGetRequests.set(cacheKey, promise);
+    return promise;
   }
-  return json as T;
+
+  return execFetch();
 }
 
 // ── Talabat API ──

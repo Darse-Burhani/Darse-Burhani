@@ -128,6 +128,20 @@ import {
   clientDistUploadsDir,
 } from "./lib/paths";
 
+async function findFirstExistingFile(candidates: string[]): Promise<string | null> {
+  for (const candidatePath of candidates) {
+    try {
+      const stat = await fs.promises.stat(candidatePath);
+      if (stat.isFile()) {
+        return candidatePath;
+      }
+    } catch {
+      // Ignore missing/inaccessible candidate path
+    }
+  }
+  return null;
+}
+
 export function createApp() {
   const app = express();
 
@@ -300,15 +314,16 @@ export function createApp() {
       }
     }
 
+    const candidatePaths: string[] = [];
     for (const bDir of baseSearchDirs) {
       for (const vPath of variations) {
-        try {
-          const candidatePath = path.join(bDir, vPath);
-          if (fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile()) {
-            return res.sendFile(candidatePath, uploadStaticOptions);
-          }
-        } catch {}
+        candidatePaths.push(path.join(bDir, vPath));
       }
+    }
+
+    const foundLocalPath = await findFirstExistingFile(candidatePaths);
+    if (foundLocalPath) {
+      return res.sendFile(foundLocalPath, uploadStaticOptions);
     }
 
     // 2. Fallback to Supabase Postgres persistent upload storage
@@ -340,7 +355,7 @@ export function createApp() {
   app.use("/standard_fonts", express.static(path.join(clientDistDir, "standard_fonts")));
 
   // Resilient fallback handler for /uploads/tilawat-dua/:filename to stream PDF directly
-  app.get("/uploads/tilawat-dua/:filename", (req, res, next) => {
+  app.get("/uploads/tilawat-dua/:filename", async (req, res, next) => {
     const rawFilename = path.basename(req.params.filename);
     const decodedFilename = decodeURIComponent(rawFilename);
     const candidates = [
@@ -355,17 +370,16 @@ export function createApp() {
       path.join(process.cwd(), "public", "uploads", "tilawat-dua", decodedFilename),
       path.join(process.cwd(), "public", "uploads", "tilawat-dua", rawFilename),
     ];
-    for (const fileCandidate of candidates) {
-      if (fs.existsSync(fileCandidate)) {
-        res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", "inline");
-        res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
-        return res.sendFile(path.resolve(fileCandidate), (err) => {
-          if (err && !res.headersSent) {
-            next(err);
-          }
-        });
-      }
+    const foundCandidate = await findFirstExistingFile(candidates);
+    if (foundCandidate) {
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", "inline");
+      res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
+      return res.sendFile(path.resolve(foundCandidate), (err) => {
+        if (err && !res.headersSent) {
+          next(err);
+        }
+      });
     }
 
     // If default sample PDF is requested but not found on disk, dynamically generate and deliver it
@@ -437,7 +451,19 @@ export function createApp() {
     }
   });
 
-  // 7. Request Timeout Guard on API routes (30 seconds)
+  // 7. Lightweight API latency telemetry (logs slow routes >= 300ms for targeted optimization)
+  app.use("/api", (req, res, next) => {
+    const startNs = process.hrtime.bigint();
+    res.on("finish", () => {
+      const durationMs = Number(process.hrtime.bigint() - startNs) / 1_000_000;
+      if (durationMs >= 300 && !req.originalUrl.includes("/events/stream")) {
+        console.warn(`[perf:slow] ${req.method} ${req.originalUrl} ${res.statusCode} ${Math.round(durationMs)}ms`);
+      }
+    });
+    next();
+  });
+
+  // 8. Request Timeout Guard on API routes (30 seconds)
   //    Hardware scan polling legitimately talks to LAN terminals (serial device
   //    pulls), so it is exempted from the global budget and guarded by its own,
   //    longer budget below instead of returning a premature 504.
