@@ -155,6 +155,10 @@ export default function TeacherTalabatProfilesPage() {
 
   // Tab navigation inside evaluation modal
   const [activeDepartmentTab, setActiveDepartmentTab] = useState<string>("");
+  const [masoolSections, setMasoolSections] = useState<string[]>([]);
+  const [sectionFilter, setSectionFilter] = useState<string>("ALL");
+  const [pendingMyDeptOnly, setPendingMyDeptOnly] = useState<boolean>(false);
+  const [initialRemarksSnapshot, setInitialRemarksSnapshot] = useState<string>("");
 
   const fetchList = useCallback(async (silent = false) => {
     try {
@@ -167,6 +171,18 @@ export default function TeacherTalabatProfilesPage() {
         setLastSyncedAt(new Date());
         if (data.permissions) {
           setPermissions(data.permissions);
+        }
+        if (Array.isArray(data.masoolSections)) {
+          setMasoolSections(data.masoolSections);
+          if (
+            !silent &&
+            data.masoolSections.length === 1 &&
+            Array.isArray(data.permissions?.assignedTabs) &&
+            data.permissions.assignedTabs.length === 1 &&
+            data.permissions.assignedTabs[0] === "masool"
+          ) {
+            setSectionFilter(data.masoolSections[0]);
+          }
         }
       } else {
         setStudents([]);
@@ -246,6 +262,26 @@ export default function TeacherTalabatProfilesPage() {
         setRemarksCounselling(p.remarksCounselling || "");
         setCounsellingNotes(p.counsellingNotes || "");
 
+        setInitialRemarksSnapshot(
+          JSON.stringify({
+            behaviourRating: p.behaviourRating || 5,
+            communicationRating: p.communicationRating || 5,
+            dedicationRating: p.dedicationRating || 5,
+            disciplineRating: p.disciplineRating || 5,
+            remarksMasool: p.remarksMasool || p.masoolRemarks || "",
+            remarksTahfeez: p.remarksTahfeez || "",
+            remarksTaleem: p.remarksTaleem || "",
+            remarksTadeeb: p.remarksTadeeb || "",
+            remarksTanzeem: p.remarksTanzeem || "",
+            remarksSports: p.remarksSports || "",
+            remarksMaktabat: p.remarksMaktabat || "",
+            remarksSkills: p.remarksSkills || "",
+            remarksOtherExams: p.remarksOtherExams || "",
+            remarksCounselling: p.remarksCounselling || "",
+            counsellingNotes: p.counsellingNotes || "",
+          })
+        );
+
         // Initialize active department tab to first available
         if (data.permissions) {
           const userTabs = (data.permissions.assignedTabs || []) as string[];
@@ -310,31 +346,59 @@ export default function TeacherTalabatProfilesPage() {
     try {
       setSavingRemarks(true);
       setFeedbackMsg(null);
+      const allowed = new Set(permissions.assignedTabs || []);
+      const isAll = Boolean(permissions.isAllTabs);
+      const payload: Record<string, any> = {};
+      if (isAll || allowed.has("ratings")) {
+        payload.behaviourRating = behaviourRating;
+        payload.communicationRating = communicationRating;
+        payload.dedicationRating = dedicationRating;
+        payload.disciplineRating = disciplineRating;
+      }
+      if (isAll || allowed.has("masool")) {
+        payload.remarksMasool = remarksMasool;
+        payload.masoolRemarks = remarksMasool;
+      }
+      if (isAll || allowed.has("tahfeez")) payload.remarksTahfeez = remarksTahfeez;
+      if (isAll || allowed.has("taleem")) payload.remarksTaleem = remarksTaleem;
+      if (isAll || allowed.has("tadeeb")) payload.remarksTadeeb = remarksTadeeb;
+      if (isAll || allowed.has("tanzeem")) payload.remarksTanzeem = remarksTanzeem;
+      if (isAll || allowed.has("sports")) payload.remarksSports = remarksSports;
+      if (isAll || allowed.has("maktabat")) payload.remarksMaktabat = remarksMaktabat;
+      if (isAll || allowed.has("skills")) payload.remarksSkills = remarksSkills;
+      if (isAll || allowed.has("otherExams")) payload.remarksOtherExams = remarksOtherExams;
+      if (isAll || allowed.has("counselling")) {
+        payload.remarksCounselling = remarksCounselling;
+        payload.counsellingNotes = counsellingNotes;
+      }
+
       const res = await fetch(`/api/talabat-profile/remarks/${selectedStudentId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          behaviourRating,
-          communicationRating,
-          dedicationRating,
-          disciplineRating,
-          remarksMasool,
-          remarksTahfeez,
-          remarksTaleem,
-          remarksTadeeb,
-          remarksTanzeem,
-          remarksSports,
-          remarksMaktabat,
-          remarksSkills,
-          remarksOtherExams,
-          remarksCounselling,
-          counsellingNotes,
-          masoolRemarks: remarksMasool,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (data.success) {
         setFeedbackMsg({ type: "success", text: "Remarks and ratings saved successfully!" });
+        setInitialRemarksSnapshot(
+          JSON.stringify({
+            behaviourRating,
+            communicationRating,
+            dedicationRating,
+            disciplineRating,
+            remarksMasool,
+            remarksTahfeez,
+            remarksTaleem,
+            remarksTadeeb,
+            remarksTanzeem,
+            remarksSports,
+            remarksMaktabat,
+            remarksSkills,
+            remarksOtherExams,
+            remarksCounselling,
+            counsellingNotes,
+          })
+        );
         if (activeProfile) {
           setActiveProfile({
             ...activeProfile,
@@ -542,15 +606,82 @@ export default function TeacherTalabatProfilesPage() {
         (s.fatherName && s.fatherName.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (s.motherName && s.motherName.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      if (statusFilter === "ALL") return matchesSearch;
-      if (statusFilter === "SUBMITTED") return matchesSearch && s.status === "SUBMITTED";
-      if (statusFilter === "REVIEWED") return matchesSearch && s.status === "REVIEWED";
-      if (statusFilter === "PENDING") return matchesSearch && (s.status === "DRAFT" || s.status === "NOT_STARTED");
-      if (statusFilter === "MISSING_PARENT_PHOTOS") return matchesSearch && (!s.hasFatherPhoto || !s.hasMotherPhoto);
-      if (statusFilter === "PHOTOS_COMPLETE") return matchesSearch && !!(s.hasFatherPhoto && s.hasMotherPhoto && (s.hasStudentPhoto || s.avatarUrl));
-      return matchesSearch;
+      if (!matchesSearch) return false;
+
+      if (sectionFilter !== "ALL") {
+        const sec = (s.section || "").trim().toUpperCase();
+        if (sec !== sectionFilter) return false;
+      }
+
+      if (pendingMyDeptOnly && s.ratings?.hasRemarks) {
+        return false;
+      }
+
+      if (statusFilter === "ALL") return true;
+      if (statusFilter === "SUBMITTED") return s.status === "SUBMITTED";
+      if (statusFilter === "REVIEWED") return s.status === "REVIEWED";
+      if (statusFilter === "PENDING") return s.status === "DRAFT" || s.status === "NOT_STARTED";
+      if (statusFilter === "MISSING_PARENT_PHOTOS") return !s.hasFatherPhoto || !s.hasMotherPhoto;
+      if (statusFilter === "PHOTOS_COMPLETE") return !!(s.hasFatherPhoto && s.hasMotherPhoto && (s.hasStudentPhoto || s.avatarUrl));
+      return true;
     });
-  }, [students, searchQuery, statusFilter]);
+  }, [students, searchQuery, statusFilter, sectionFilter, pendingMyDeptOnly]);
+
+  const hasUnsavedRemarksChanges = useCallback(() => {
+    if (!selectedStudentId || !initialRemarksSnapshot) return false;
+    const current = JSON.stringify({
+      behaviourRating,
+      communicationRating,
+      dedicationRating,
+      disciplineRating,
+      remarksMasool,
+      remarksTahfeez,
+      remarksTaleem,
+      remarksTadeeb,
+      remarksTanzeem,
+      remarksSports,
+      remarksMaktabat,
+      remarksSkills,
+      remarksOtherExams,
+      remarksCounselling,
+      counsellingNotes,
+    });
+    return current !== initialRemarksSnapshot;
+  }, [
+    selectedStudentId,
+    initialRemarksSnapshot,
+    behaviourRating,
+    communicationRating,
+    dedicationRating,
+    disciplineRating,
+    remarksMasool,
+    remarksTahfeez,
+    remarksTaleem,
+    remarksTadeeb,
+    remarksTanzeem,
+    remarksSports,
+    remarksMaktabat,
+    remarksSkills,
+    remarksOtherExams,
+    remarksCounselling,
+    counsellingNotes,
+  ]);
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedRemarksChanges()) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsavedRemarksChanges]);
+
+  const confirmDiscardUnsaved = () => {
+    if (!hasUnsavedRemarksChanges()) return true;
+    return window.confirm("You have unsaved remarks changes for this student. Discard and continue?");
+  };
 
   const accessibleTabs = useMemo(() => {
     if (permissions.isAllTabs) return EVALUATION_TABS;
@@ -565,6 +696,7 @@ export default function TeacherTalabatProfilesPage() {
 
   const handlePrevStudent = () => {
     if (currentStudentIndex > 0) {
+      if (!confirmDiscardUnsaved()) return;
       const prevStudent = filteredStudents[currentStudentIndex - 1];
       openStudentModal(prevStudent.studentId, modalViewTab);
     }
@@ -572,6 +704,7 @@ export default function TeacherTalabatProfilesPage() {
 
   const handleNextStudent = () => {
     if (currentStudentIndex >= 0 && currentStudentIndex < filteredStudents.length - 1) {
+      if (!confirmDiscardUnsaved()) return;
       const nextStudent = filteredStudents[currentStudentIndex + 1];
       openStudentModal(nextStudent.studentId, modalViewTab);
     }
@@ -842,7 +975,48 @@ export default function TeacherTalabatProfilesPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex items-center gap-1 mr-2 pr-2 border-r border-slate-200">
+            {[
+              { key: "ALL", label: "All Sections" },
+              { key: "A", label: "4 A · Rabea Alif" },
+              { key: "B", label: "4 B · Rabea Ba" },
+            ].map((sec) => {
+              const isMasoolSec = masoolSections.includes(sec.key);
+              return (
+                <button
+                  key={sec.key}
+                  onClick={() => setSectionFilter(sec.key)}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1 ${sectionFilter === sec.key
+                    ? "bg-amber-500 text-slate-950 shadow-xs"
+                    : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"
+                    }`}
+                >
+                  <span>{sec.label}</span>
+                  {isMasoolSec && (
+                    <span className="text-[9px] px-1 py-0.2 rounded bg-slate-900 text-amber-300 font-extrabold">
+                      My Class
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={() => setPendingMyDeptOnly((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 mr-1 ${pendingMyDeptOnly
+              ? "bg-rose-600 text-white shadow-xs"
+              : "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
+              }`}
+            title="Show only students whose remarks in your assigned department are still empty"
+          >
+            <span>Pending My Dept Only</span>
+            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${pendingMyDeptOnly ? "bg-white/20 text-white" : "bg-rose-200/70 text-rose-900"}`}>
+              {students.filter((s) => !s.ratings?.hasRemarks).length}
+            </span>
+          </button>
+
           <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 shrink-0 mr-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
@@ -2330,7 +2504,7 @@ export default function TeacherTalabatProfilesPage() {
                                     value={counsellingNotes}
                                     onChange={(e) => setCounsellingNotes(e.target.value)}
                                     placeholder="Family background, sibling educational trajectory, confidential notes..."
-                                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed focus:ring-2 focus:ring-slate-800 focus:outline-none"
+                                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-slate-800 focus:outline-none"
                                   />
                                 </div>
                               </div>
@@ -2372,7 +2546,10 @@ export default function TeacherTalabatProfilesPage() {
                             <div className="flex items-center gap-2.5">
                               <button
                                 type="button"
-                                onClick={() => setSelectedStudentId(null)}
+                                onClick={() => {
+                                  if (!confirmDiscardUnsaved()) return;
+                                  setSelectedStudentId(null);
+                                }}
                                 className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                               >
                                 Close

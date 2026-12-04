@@ -545,7 +545,7 @@ router.get("/export-excel", requireRole("ADMIN", "TEACHER"), async (req, res) =>
       where,
       orderBy: [{ grade: "asc" }, { section: "asc" }, { user: { firstName: "asc" } }],
       include: {
-        user: { select: { firstName: true, lastName: true, email: true, isActive: true } },
+        user: { select: { firstName: true, lastName: true, email: true, isActive: true, avatarUrl: true } },
         talabatProfile1447: true,
         _count: { select: { attendanceRecords: true } },
       },
@@ -592,6 +592,24 @@ router.get("/export-excel", requireRole("ADMIN", "TEACHER"), async (req, res) =>
       { header: "Points", key: "points", width: 10 },
       { header: "Tier", key: "tier", width: 12 },
       { header: "1447H Profile Status", key: "profileStatus", width: 18 },
+      { header: "Student Photo", key: "studentPhotoStatus", width: 14 },
+      { header: "Father Photo", key: "fatherPhotoStatus", width: 14 },
+      { header: "Mother Photo", key: "motherPhotoStatus", width: 14 },
+      { header: "Behaviour Rating", key: "behaviourRating", width: 15 },
+      { header: "Communication Rating", key: "communicationRating", width: 18 },
+      { header: "Dedication Rating", key: "dedicationRating", width: 16 },
+      { header: "Discipline Rating", key: "disciplineRating", width: 15 },
+      { header: "Masool Remarks", key: "remarksMasool", width: 34 },
+      { header: "Tahfeez Remarks", key: "remarksTahfeez", width: 34 },
+      { header: "Taleem Remarks", key: "remarksTaleem", width: 34 },
+      { header: "Tadeeb Remarks", key: "remarksTadeeb", width: 34 },
+      { header: "Tanzeem Remarks", key: "remarksTanzeem", width: 34 },
+      { header: "Sports Remarks", key: "remarksSports", width: 34 },
+      { header: "Maktabat Remarks", key: "remarksMaktabat", width: 34 },
+      { header: "Tadreeb al fanni (Skills)", key: "remarksSkills", width: 34 },
+      { header: "External Board Exams", key: "remarksOtherExams", width: 30 },
+      { header: "Counselling Remarks", key: "remarksCounselling", width: 34 },
+      { header: "Counselling Notes", key: "counsellingNotes", width: 34 },
     ];
 
     ws.columns = columns.map((c) => ({ key: c.key, width: c.width }));
@@ -670,10 +688,28 @@ router.get("/export-excel", requireRole("ADMIN", "TEACHER"), async (req, res) =>
         points: s.currentPoints ?? 0,
         tier: s.tier || "BRONZE",
         profileStatus: p?.status || "NOT_STARTED",
+        studentPhotoStatus: (p?.studentPhotoUrl || s.user?.avatarUrl) ? "Uploaded" : "Missing",
+        fatherPhotoStatus: p?.fatherPhotoUrl ? "Uploaded" : "Missing",
+        motherPhotoStatus: p?.motherPhotoUrl ? "Uploaded" : "Missing",
+        behaviourRating: p?.behaviourRating ?? "",
+        communicationRating: p?.communicationRating ?? "",
+        dedicationRating: p?.dedicationRating ?? "",
+        disciplineRating: p?.disciplineRating ?? "",
+        remarksMasool: p?.remarksMasool || p?.masoolRemarks || "",
+        remarksTahfeez: p?.remarksTahfeez || "",
+        remarksTaleem: p?.remarksTaleem || "",
+        remarksTadeeb: p?.remarksTadeeb || "",
+        remarksTanzeem: p?.remarksTanzeem || "",
+        remarksSports: p?.remarksSports || "",
+        remarksMaktabat: p?.remarksMaktabat || "",
+        remarksSkills: p?.remarksSkills || "",
+        remarksOtherExams: p?.remarksOtherExams || "",
+        remarksCounselling: p?.remarksCounselling || "",
+        counsellingNotes: p?.counsellingNotes || "",
       };
 
       const row = ws.addRow(columns.map((c) => rowValues[c.key]));
-      row.height = 22;
+      row.height = 24;
       const isAlt = idx % 2 === 1;
       row.eachCell((cell, colNum) => {
         cell.font = { name: "Calibri", size: 10.5, color: { argb: "FF1F2937" } };
@@ -686,9 +722,18 @@ router.get("/export-excel", requireRole("ADMIN", "TEACHER"), async (req, res) =>
           left: { style: "thin", color: { argb: "FFE5E7EB" } },
           right: { style: "thin", color: { argb: "FFE5E7EB" } },
         };
+        const isCentered =
+          colNum === 1 ||
+          colNum === 4 ||
+          colNum === 6 ||
+          colNum === 7 ||
+          colNum === 13 ||
+          colNum === 30 ||
+          (colNum >= 33 && colNum <= 39);
         cell.alignment = {
           vertical: "middle",
-          horizontal: colNum === 1 || colNum === 4 || colNum === 6 || colNum === 7 || colNum === 13 || colNum === 30 ? "center" : "left",
+          horizontal: isCentered ? "center" : "left",
+          wrapText: colNum >= 40,
         };
       });
     });

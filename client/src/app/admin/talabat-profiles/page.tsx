@@ -39,6 +39,7 @@ import {
   ShieldCheck,
   Activity,
   Layers,
+  Mail,
 } from "lucide-react";
 import { TalabatProfileDocument, TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
 import { TalabatBulkDownloadModal, BulkStudentTarget } from "@/components/talabat/TalabatBulkDownloadModal";
@@ -193,6 +194,31 @@ export default function AdminTalabatProfilesPage() {
   const [facultyFilter, setFacultyFilter] = useState<"ALL" | "ENABLED" | "LOCKED">("ALL");
   const [togglingFacultyId, setTogglingFacultyId] = useState<string | null>(null);
   const [facultyMsg, setFacultyMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [initialRemarksSnapshot, setInitialRemarksSnapshot] = useState<string>("");
+
+  // Email Preview & Target Reminder Dispatch Modal State
+  const [showReminderModal, setShowReminderModal] = useState(false);
+  const [reminderTargets, setReminderTargets] = useState<Array<{
+    teacherId: string;
+    userId: string;
+    name: string;
+    email: string;
+    assignedTabs: string[];
+    departmentLabel: string;
+    sectionNote: string | null;
+    pendingCount: number;
+    totalCount: number;
+  }>>([]);
+  const [loadingReminderTargets, setLoadingReminderTargets] = useState(false);
+  const [selectedReminderTeacherIds, setSelectedReminderTeacherIds] = useState<Set<string>>(new Set());
+  const [onlyPendingReminder, setOnlyPendingReminder] = useState(true);
+  const [reminderDeptOverride, setReminderDeptOverride] = useState("");
+  const [reminderDeadline, setReminderDeadline] = useState("8 December");
+  const [reminderPreviewHtml, setReminderPreviewHtml] = useState("");
+  const [reminderPreviewSubject, setReminderPreviewSubject] = useState("");
+  const [loadingReminderPreview, setLoadingReminderPreview] = useState(false);
+  const [sendingReminders, setSendingReminders] = useState(false);
+  const [reminderMsg, setReminderMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const fetchTeachingFaculty = async () => {
     try {
@@ -472,6 +498,27 @@ export default function AdminTalabatProfilesPage() {
         setRemarksOtherExams(p.remarksOtherExams || "");
         setRemarksCounselling(p.remarksCounselling || "");
         setCounsellingNotes(p.counsellingNotes || "");
+
+        setInitialRemarksSnapshot(
+          JSON.stringify({
+            behaviourRating: p.behaviourRating || 5,
+            communicationRating: p.communicationRating || 5,
+            dedicationRating: p.dedicationRating || 5,
+            disciplineRating: p.disciplineRating || 5,
+            status: p.status || "REVIEWED",
+            remarksMasool: p.remarksMasool || p.masoolRemarks || "",
+            remarksTahfeez: p.remarksTahfeez || "",
+            remarksTaleem: p.remarksTaleem || "",
+            remarksTadeeb: p.remarksTadeeb || "",
+            remarksTanzeem: p.remarksTanzeem || "",
+            remarksSports: p.remarksSports || "",
+            remarksMaktabat: p.remarksMaktabat || "",
+            remarksSkills: p.remarksSkills || "",
+            remarksOtherExams: p.remarksOtherExams || "",
+            remarksCounselling: p.remarksCounselling || "",
+            counsellingNotes: p.counsellingNotes || "",
+          })
+        );
       }
     } catch (err) {
       console.error("Failed to fetch student profile", err);
@@ -511,6 +558,26 @@ export default function AdminTalabatProfilesPage() {
       const data = await res.json();
       if (data.success) {
         setFeedbackMsg({ type: "success", text: "Remarks, status, and ratings saved successfully!" });
+        setInitialRemarksSnapshot(
+          JSON.stringify({
+            behaviourRating,
+            communicationRating,
+            dedicationRating,
+            disciplineRating,
+            status: adminReviewStatus,
+            remarksMasool,
+            remarksTahfeez,
+            remarksTaleem,
+            remarksTadeeb,
+            remarksTanzeem,
+            remarksSports,
+            remarksMaktabat,
+            remarksSkills,
+            remarksOtherExams,
+            remarksCounselling,
+            counsellingNotes,
+          })
+        );
         if (activeProfile) {
           setActiveProfile({
             ...activeProfile,
@@ -533,6 +600,20 @@ export default function AdminTalabatProfilesPage() {
             status: adminReviewStatus,
           });
         }
+        const updatedDeptResponses = {
+          masool: Boolean(remarksMasool.trim()),
+          tahfeez: Boolean(remarksTahfeez.trim()),
+          taleem: Boolean(remarksTaleem.trim()),
+          tadeeb: Boolean(remarksTadeeb.trim()),
+          tanzeem: Boolean(remarksTanzeem.trim()),
+          sports: Boolean(remarksSports.trim()),
+          maktabat: Boolean(remarksMaktabat.trim()),
+          skills: Boolean(remarksSkills.trim()),
+          otherExams: Boolean(remarksOtherExams.trim()),
+          counselling: Boolean(remarksCounselling.trim() || counsellingNotes.trim()),
+          ratings: Boolean(behaviourRating || disciplineRating || dedicationRating || communicationRating),
+        };
+        const updatedFilledCount = Object.values(updatedDeptResponses).filter(Boolean).length;
         // Optimistic update in students list immediately for real-time KPI reflection
         setStudents((prev) =>
           prev.map((s) =>
@@ -540,6 +621,20 @@ export default function AdminTalabatProfilesPage() {
               ? {
                 ...s,
                 status: adminReviewStatus,
+                departmentResponses: updatedDeptResponses,
+                filledCount: updatedFilledCount,
+                remarksPreview: {
+                  masool: remarksMasool || null,
+                  tahfeez: remarksTahfeez || null,
+                  taleem: remarksTaleem || null,
+                  tadeeb: remarksTadeeb || null,
+                  tanzeem: remarksTanzeem || null,
+                  sports: remarksSports || null,
+                  maktabat: remarksMaktabat || null,
+                  skills: remarksSkills || null,
+                  otherExams: remarksOtherExams || null,
+                  counselling: remarksCounselling || null,
+                },
                 ratings: {
                   behaviour: behaviourRating,
                   communication: communicationRating,
@@ -711,6 +806,15 @@ export default function AdminTalabatProfilesPage() {
     if (!file || !selectedStudentId) return;
     e.target.value = "";
 
+    if (!file.type.startsWith("image/")) {
+      setFeedbackMsg({ type: "error", text: "Please select a valid image file (JPG, PNG, WebP)." });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFeedbackMsg({ type: "error", text: "Image size must be 5 MB or less." });
+      return;
+    }
+
     try {
       setUploadingAdminPhoto(photoField);
       setFeedbackMsg(null);
@@ -734,6 +838,7 @@ export default function AdminTalabatProfilesPage() {
 
         if (updateData.success) {
           setActiveProfile((prev) => (prev ? { ...prev, [photoField]: uploadData.url } : null));
+          setEditProfileForm((prev) => ({ ...prev, [photoField]: uploadData.url }));
           const label = photoField === "fatherPhotoUrl" ? "Father" : photoField === "motherPhotoUrl" ? "Mother" : "Student";
           setFeedbackMsg({ type: "success", text: `${label} photo updated and saved successfully!` });
 
@@ -769,6 +874,14 @@ export default function AdminTalabatProfilesPage() {
     photoField: "studentPhotoUrl" | "fatherPhotoUrl" | "motherPhotoUrl",
     file: File
   ) => {
+    if (!file.type.startsWith("image/")) {
+      setFeedbackMsg({ type: "error", text: "Please select a valid image file (JPG, PNG, WebP)." });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFeedbackMsg({ type: "error", text: "Image size must be 5 MB or less." });
+      return;
+    }
     try {
       setFeedbackMsg(null);
       const fd = new FormData();
@@ -918,6 +1031,134 @@ export default function AdminTalabatProfilesPage() {
     setSelectedStudentIds(new Set());
   };
 
+  const openReminderModal = async () => {
+    setShowReminderModal(true);
+    setReminderMsg(null);
+    setLoadingReminderTargets(true);
+    try {
+      const res = await fetch("/api/talabat-profile/remarks-reminder/targets");
+      const data = await res.json();
+      if (data.success && Array.isArray(data.targets)) {
+        setReminderTargets(data.targets);
+        const pendingIds = data.targets.filter((t: any) => t.pendingCount > 0).map((t: any) => t.teacherId);
+        setSelectedReminderTeacherIds(new Set(pendingIds.length > 0 ? pendingIds : data.targets.map((t: any) => t.teacherId)));
+        if (data.targets.length > 0) {
+          loadReminderPreview(data.targets[0].teacherId, "", reminderDeadline);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load reminder targets", err);
+    } finally {
+      setLoadingReminderTargets(false);
+    }
+  };
+
+  const loadReminderPreview = async (teacherId?: string, deptOverride?: string, deadline?: string) => {
+    setLoadingReminderPreview(true);
+    try {
+      const res = await fetch("/api/talabat-profile/remarks-reminder/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          teacherId,
+          departmentLabel: deptOverride || undefined,
+          deadlineText: deadline || reminderDeadline,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setReminderPreviewHtml(data.html || "");
+        setReminderPreviewSubject(data.subject || "");
+      }
+    } catch (err) {
+      console.error("Failed to load email preview", err);
+    } finally {
+      setLoadingReminderPreview(false);
+    }
+  };
+
+  const handleSendTargetReminders = async () => {
+    const ids = Array.from(selectedReminderTeacherIds);
+    if (ids.length === 0) {
+      setReminderMsg({ type: "error", text: "Please select at least one designated Janab." });
+      return;
+    }
+    setSendingReminders(true);
+    setReminderMsg(null);
+    try {
+      const res = await fetch("/api/talabat-profile/remarks-reminder/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          teacherIds: ids,
+          onlyWithPending: onlyPendingReminder,
+          departmentLabelOverride: reminderDeptOverride.trim() || undefined,
+          deadlineText: reminderDeadline.trim() || "8 December",
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setReminderMsg({ type: "success", text: data.message || `Sent ${data.sent} reminder email(s).` });
+      } else {
+        setReminderMsg({ type: "error", text: data.error || "Failed to send reminder emails." });
+      }
+    } catch (err: any) {
+      setReminderMsg({ type: "error", text: err.message || "Network error" });
+    } finally {
+      setSendingReminders(false);
+    }
+  };
+
+  const hasUnsavedRemarksChanges = () => {
+    if (!selectedStudentId || !initialRemarksSnapshot) return false;
+    const current = JSON.stringify({
+      behaviourRating,
+      communicationRating,
+      dedicationRating,
+      disciplineRating,
+      status: adminReviewStatus,
+      remarksMasool,
+      remarksTahfeez,
+      remarksTaleem,
+      remarksTadeeb,
+      remarksTanzeem,
+      remarksSports,
+      remarksMaktabat,
+      remarksSkills,
+      remarksOtherExams,
+      remarksCounselling,
+      counsellingNotes,
+    });
+    return current !== initialRemarksSnapshot;
+  };
+
+  const confirmDiscardUnsaved = () => {
+    if (!hasUnsavedRemarksChanges()) return true;
+    return window.confirm("You have unsaved remarks changes for this student. Discard and continue?");
+  };
+
+  const departmentCompletionStats = useMemo(() => {
+    const depts = [
+      { key: "masool", label: "Masool" },
+      { key: "tahfeez", label: "Tahfeez" },
+      { key: "taleem", label: "Taleem" },
+      { key: "tadeeb", label: "Tadeeb" },
+      { key: "tanzeem", label: "Tanzeem" },
+      { key: "sports", label: "Sports" },
+      { key: "maktabat", label: "Maktabat" },
+      { key: "skills", label: "Tadreeb al fanni" },
+      { key: "otherExams", label: "Other Exams" },
+      { key: "counselling", label: "Counselling" },
+      { key: "ratings", label: "Ratings" },
+    ];
+    const total = studentList.length;
+    return depts.map((d) => {
+      const filled = studentList.filter((s) => Boolean((s.departmentResponses as any)?.[d.key])).length;
+      const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+      return { ...d, filled, total, pct };
+    });
+  }, [studentList]);
+
   const downloadProfilesExcel = async (studentIds?: string[]) => {
     try {
       const params = new URLSearchParams();
@@ -980,6 +1221,24 @@ export default function AdminTalabatProfilesPage() {
         {/* Sync & Faculty Assignment Controls */}
         <div className="flex items-center gap-2.5 self-start sm:self-center flex-wrap">
           <button
+            onClick={openReminderModal}
+            className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md"
+            title="Preview email and send targeted reminders to designated Janabs"
+          >
+            <Mail className="w-4 h-4" />
+            <span>Email Preview &amp; Reminder</span>
+          </button>
+
+          <button
+            onClick={() => downloadProfilesExcel()}
+            className="flex items-center gap-2 px-3.5 py-2 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
+            title="Download all Darajah 4 profiles & remarks in Excel (.xlsx)"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
+            <span>Download Excel (All)</span>
+          </button>
+
+          <button
             onClick={openAssignFacultyModal}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-95 text-slate-950 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md"
             title="Assign remarks editing permissions to teaching faculty only"
@@ -999,6 +1258,45 @@ export default function AdminTalabatProfilesPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Department Completion Progress Bar ── */}
+      {totalStudents > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#0b2545]" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Department Completion Progress (Darajah 4)
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500">
+              Target Deadline: <strong className="text-rose-700">8 December</strong>
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {departmentCompletionStats.map((dept) => (
+              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+                  <span className="truncate">{dept.label}</span>
+                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      dept.pct === 100
+                        ? "bg-emerald-600"
+                        : dept.pct >= 50
+                          ? "bg-amber-500"
+                          : "bg-rose-500"
+                    }`}
+                    style={{ width: `${dept.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── Stat Summary Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
@@ -1088,6 +1386,45 @@ export default function AdminTalabatProfilesPage() {
         </div>
       </div>
 
+      {/* ── Department Completion Progress Bar ── */}
+      {totalStudents > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#0b2545]" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Department Completion Progress (Darajah 4)
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500">
+              Target Deadline: <strong className="text-rose-700">8 December</strong>
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {departmentCompletionStats.map((dept) => (
+              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+                  <span className="truncate">{dept.label}</span>
+                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      dept.pct === 100
+                        ? "bg-emerald-600"
+                        : dept.pct >= 50
+                          ? "bg-amber-500"
+                          : "bg-rose-500"
+                    }`}
+                    style={{ width: `${dept.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ── Live Evaluated Trait Ratings Strip ── */}
       <div className="bg-slate-900 text-white rounded-2xl p-4 mb-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 border border-amber-500/20">
         <div className="flex items-center gap-3">
@@ -1121,6 +1458,45 @@ export default function AdminTalabatProfilesPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Department Completion Progress Bar ── */}
+      {totalStudents > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#0b2545]" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Department Completion Progress (Darajah 4)
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500">
+              Target Deadline: <strong className="text-rose-700">8 December</strong>
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {departmentCompletionStats.map((dept) => (
+              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+                  <span className="truncate">{dept.label}</span>
+                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      dept.pct === 100
+                        ? "bg-emerald-600"
+                        : dept.pct >= 50
+                          ? "bg-amber-500"
+                          : "bg-rose-500"
+                    }`}
+                    style={{ width: `${dept.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── Search & Filter Controls ── */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col lg:flex-row gap-4 justify-between items-center">
@@ -1162,6 +1538,45 @@ export default function AdminTalabatProfilesPage() {
           ))}
         </div>
       </div>
+
+      {/* ── Department Completion Progress Bar ── */}
+      {totalStudents > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#0b2545]" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Department Completion Progress (Darajah 4)
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500">
+              Target Deadline: <strong className="text-rose-700">8 December</strong>
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {departmentCompletionStats.map((dept) => (
+              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+                  <span className="truncate">{dept.label}</span>
+                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      dept.pct === 100
+                        ? "bg-emerald-600"
+                        : dept.pct >= 50
+                          ? "bg-amber-500"
+                          : "bg-rose-500"
+                    }`}
+                    style={{ width: `${dept.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── Bulk Action Banner (when students are selected) ── */}
       {selectedStudentIds.size > 0 && (
@@ -1817,7 +2232,10 @@ export default function AdminTalabatProfilesPage() {
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
-                            onClick={() => setSelectedStudentId(null)}
+                            onClick={() => {
+                              if (!confirmDiscardUnsaved()) return;
+                              setSelectedStudentId(null);
+                            }}
                             className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                           >
                             Close
@@ -3458,7 +3876,7 @@ export default function AdminTalabatProfilesPage() {
                                     value={counsellingNotes}
                                     onChange={(e) => setCounsellingNotes(e.target.value)}
                                     placeholder="Family background, sibling educational trajectory, confidential notes..."
-                                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed focus:ring-2 focus:ring-slate-800 focus:outline-none"
+                                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-slate-800 focus:outline-none"
                                   />
                                 </div>
                               </div>
@@ -3517,7 +3935,10 @@ export default function AdminTalabatProfilesPage() {
 
                           <button
                             type="button"
-                            onClick={() => setSelectedStudentId(null)}
+                            onClick={() => {
+                              if (!confirmDiscardUnsaved()) return;
+                              setSelectedStudentId(null);
+                            }}
                             className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                           >
                             Close
@@ -4162,6 +4583,199 @@ export default function AdminTalabatProfilesPage() {
         selectedStudents={selectedStudentTargets}
         onClearSelection={handleClearSelection}
       />
+
+      {/* ════════════════════════════════════════════════════════════
+          EMAIL PREVIEW & TARGET REMINDER DISPATCH MODAL
+      ════════════════════════════════════════════════════════════ */}
+      {showReminderModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          onClick={() => setShowReminderModal(false)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#0b2545] text-white px-6 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Mail className="w-5 h-5 text-amber-300" />
+                <div>
+                  <h3 className="font-bold text-base">Yearly Profile Remarks — Email Preview &amp; Target Reminder</h3>
+                  <p className="text-xs text-slate-300">
+                    Preview the branded Darse Burhani email and dispatch only to selected / pending Janabs.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowReminderModal(false)}
+                className="p-1.5 rounded-lg hover:bg-white/15 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-4 p-5 bg-slate-50">
+              {/* Left: Target Recipients & Controls */}
+              <div className="lg:col-span-5 space-y-3">
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Deadline Text</label>
+                    <input
+                      type="text"
+                      value={reminderDeadline}
+                      onChange={(e) => setReminderDeadline(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Department Override (optional, for single recipient)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Tadreeb al fanni"
+                      value={reminderDeptOverride}
+                      onChange={(e) => setReminderDeptOverride(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"
+                    />
+                  </div>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={onlyPendingReminder}
+                      onChange={(e) => setOnlyPendingReminder(e.target.checked)}
+                      className="rounded border-slate-300"
+                    />
+                    <span>Target Reminder: Only send to Janabs with pending students</span>
+                  </label>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl border border-slate-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                      Designated Janabs ({reminderTargets.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => loadReminderPreview(reminderTargets[0]?.teacherId, reminderDeptOverride, reminderDeadline)}
+                      className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                    >
+                      Refresh Preview
+                    </button>
+                  </div>
+                  {loadingReminderTargets ? (
+                    <div className="text-xs text-slate-500 py-4 text-center">Loading targets...</div>
+                  ) : (
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      {reminderTargets.map((t) => {
+                        const checked = selectedReminderTeacherIds.has(t.teacherId);
+                        return (
+                          <div
+                            key={t.teacherId}
+                            className={`p-2.5 rounded-xl border text-xs flex items-start justify-between gap-2 ${
+                              checked ? "bg-emerald-50/60 border-emerald-200" : "bg-slate-50 border-slate-200"
+                            }`}
+                          >
+                            <label className="flex items-start gap-2 cursor-pointer flex-1">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  setSelectedReminderTeacherIds((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(t.teacherId)) next.delete(t.teacherId);
+                                    else next.add(t.teacherId);
+                                    return next;
+                                  });
+                                }}
+                                className="mt-0.5 rounded border-slate-300"
+                              />
+                              <div>
+                                <div className="font-bold text-slate-900">{t.name}</div>
+                                <div className="text-[11px] text-slate-500">{t.departmentLabel}</div>
+                                {t.sectionNote && (
+                                  <div className="text-[10px] font-semibold text-amber-800">{t.sectionNote}</div>
+                                )}
+                              </div>
+                            </label>
+                            <div className="flex flex-col items-end gap-1 shrink-0">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                                  t.pendingCount > 0 ? "bg-rose-100 text-rose-800" : "bg-emerald-100 text-emerald-800"
+                                }`}
+                              >
+                                {t.pendingCount}/{t.totalCount} pending
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => loadReminderPreview(t.teacherId, reminderDeptOverride, reminderDeadline)}
+                                className="text-[10px] font-bold text-[#0b2545] hover:underline cursor-pointer"
+                              >
+                                Preview
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {reminderMsg && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-semibold ${
+                      reminderMsg.type === "success"
+                        ? "bg-emerald-100 text-emerald-900 border border-emerald-200"
+                        : "bg-rose-100 text-rose-900 border border-rose-200"
+                    }`}
+                  >
+                    {reminderMsg.text}
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Live HTML Email Preview */}
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-700 truncate">
+                    Subject: {reminderPreviewSubject || "Preview"}
+                  </span>
+                  {loadingReminderPreview && <span className="text-[11px] text-slate-500">Rendering...</span>}
+                </div>
+                <iframe
+                  title="Email Preview"
+                  srcDoc={reminderPreviewHtml}
+                  className="w-full flex-1 min-h-[460px] bg-white"
+                />
+              </div>
+            </div>
+
+            <div className="px-6 py-4 bg-white border-t border-slate-200 flex items-center justify-between">
+              <span className="text-xs text-slate-500">
+                No emails are sent until you click <strong>Send Reminder Emails</strong>.
+              </span>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowReminderModal(false)}
+                  className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSendTargetReminders}
+                  disabled={sendingReminders}
+                  className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{sendingReminders ? "Sending..." : "Send Reminder Emails"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
