@@ -4,7 +4,7 @@
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v11";
+const CACHE_NAME = "darse-burhani-pwa-v12";
 const OFFLINE_URL = "/offline.html";
 
 // Essential lightweight static shell assets to pre-cache on install
@@ -231,6 +231,33 @@ self.addEventListener("message", (event) => {
   if (event.data.type === "CLEAR_CACHES") {
     event.waitUntil(
       caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n))))
+    );
+  }
+  if (event.data.type === "SYNC_NOW") {
+    event.waitUntil(
+      (async () => {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          await Promise.allSettled(
+            PRECACHE_ASSETS.map(async (url) => {
+              try {
+                const res = await fetch(url, { cache: "no-store" });
+                if (res && res.ok) {
+                  await cache.put(url, res);
+                }
+              } catch {
+                // Non-fatal: keep existing cached fallback if offline
+              }
+            })
+          );
+          const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+          for (const client of allClients) {
+            client.postMessage({ type: "SYNC_COMPLETE", cacheName: CACHE_NAME, timestamp: Date.now() });
+          }
+        } catch {
+          // Never throw out of SW message handler
+        }
+      })()
     );
   }
   if (event.data.type === "UPDATE_BADGE") {

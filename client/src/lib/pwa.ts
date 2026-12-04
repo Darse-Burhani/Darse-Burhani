@@ -27,6 +27,7 @@ let refreshing = false;
  */
 export async function clearAllCachesAndHardReload(force = false): Promise<void> {
   if (typeof window === "undefined") return;
+  if (!force && typeof navigator !== "undefined" && !navigator.onLine) return;
   if (refreshing && !force) return;
 
   try {
@@ -43,7 +44,7 @@ export async function clearAllCachesAndHardReload(force = false): Promise<void> 
   try {
     if ("caches" in window) {
       const cacheNames = await caches.keys();
-      await Promise.all(cacheNames.map((name) => caches.delete(name)));
+      await Promise.allSettled(cacheNames.map((name) => caches.delete(name)));
     }
   } catch {}
 
@@ -54,6 +55,57 @@ export async function clearAllCachesAndHardReload(force = false): Promise<void> 
   } catch {}
 
   window.location.reload();
+}
+
+let swRegistrationRef: ServiceWorkerRegistration | null = null;
+let syncInFlight: Promise<boolean> | null = null;
+
+/**
+ * Directly sync all PWA updates (Service Worker, app shell cache, build hash check,
+ * and in-memory data cache) safely without throwing errors.
+ */
+export async function syncAllPWAUpdates(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+  if (syncInFlight) return syncInFlight;
+
+  syncInFlight = (async () => {
+    try {
+      clearAllFastCache();
+
+      if ("serviceWorker" in navigator) {
+        const reg = swRegistrationRef || (await navigator.serviceWorker.getRegistration().catch(() => undefined));
+        if (reg) {
+          swRegistrationRef = reg;
+          await reg.update().catch(() => {});
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+        }
+        if (navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: "SYNC_NOW" });
+        }
+      }
+
+      await checkForAppUpdate();
+
+      window.dispatchEvent(new CustomEvent("db:pwa-sync", { detail: { timestamp: Date.now() } }));
+      if ("BroadcastChannel" in window) {
+        try {
+          const ch = new BroadcastChannel("db-pwa-sync");
+          ch.postMessage({ type: "SYNC", timestamp: Date.now() });
+          ch.close();
+        } catch {}
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      syncInFlight = null;
+    }
+  })();
+
+  return syncInFlight;
 }
 
 function getCurrentEntryScriptSrc(): string | null {
@@ -118,6 +170,7 @@ export function registerServiceWorker() {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((reg) => {
+        swRegistrationRef = reg;
         console.log("[PWA] Service Worker registered with scope:", reg.scope);
 
         // If a worker is already waiting, trigger skipWaiting immediately
@@ -143,12 +196,11 @@ export function registerServiceWorker() {
         };
 
         const runUpdateChecks = () => {
-          reg.update().catch(() => {});
-          void checkForAppUpdate();
+          void syncAllPWAUpdates();
         };
 
-        // Periodic background update check every 5 minutes
-        setInterval(runUpdateChecks, 5 * 60 * 1000);
+        // Periodic background update sync every 3 minutes
+        setInterval(runUpdateChecks, 3 * 60 * 1000);
 
         // Immediate check when mobile user brings app to foreground or regains network
         document.addEventListener("visibilitychange", () => {
@@ -159,6 +211,7 @@ export function registerServiceWorker() {
 
         window.addEventListener("focus", runUpdateChecks);
         window.addEventListener("online", runUpdateChecks);
+        window.addEventListener("db:trigger-pwa-sync", runUpdateChecks);
       })
       .catch((err) => {
         console.warn("[PWA] Service Worker registration failed:", err);
@@ -282,13 +335,85 @@ export function usePWA() {
     }
   }, []);
 
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+
+  const syncNow = useCallback(async () => {
+    setIsSyncing(true);
+    try {
+      const ok = await syncAllPWAUpdates();
+      if (ok) setLastSyncedAt(Date.now());
+      return ok;
+    } finally {
+      setIsSyncing(false);
+    }
+  }, []);
+
   return {
     canInstall: !isInstalled,
     canPromptDirectly: Boolean(deferredPrompt),
     dismissed,
     isInstalled,
     isOnline,
+    isSyncing,
+    lastSyncedAt,
+    syncNow,
     installPWA,
     dismissInstall,
   };
+}
+
+/**
+ * Automatically optimizes viewport CSS variables (--app-vh, --app-vw),
+ * display-tier attributes, orientation, and PWA standalone flags across all screens.
+ */
+export function useDisplayOptimizer() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let rafId = 0;
+    const applyDisplayMetrics = () => {
+      rafId = 0;
+      const root = document.documentElement;
+      const vw = window.visualViewport?.width || window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+
+      root.style.setProperty("--app-vw", `${vw * 0.01}px`);
+      root.style.setProperty("--app-vh", `${vh * 0.01}px`);
+
+      const tier =
+        vw <= 375
+          ? "xs-phone"
+          : vw < 768
+          ? "mobile"
+          : vw < 1024
+          ? "tablet"
+          : vw < 1440
+          ? "desktop"
+          : vw < 1920
+          ? "wide"
+          : "tv-4k";
+
+      root.setAttribute("data-display-tier", tier);
+      root.setAttribute("data-orientation", vw >= vh ? "landscape" : "portrait");
+      root.setAttribute("data-pwa-standalone", isPWAStandalone() ? "true" : "false");
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(applyDisplayMetrics);
+    };
+
+    applyDisplayMetrics();
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
+    window.visualViewport?.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("orientationchange", scheduleUpdate);
+      window.visualViewport?.removeEventListener("resize", scheduleUpdate);
+    };
+  }, []);
 }

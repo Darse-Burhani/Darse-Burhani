@@ -52,6 +52,7 @@ const ThankYouPage = safeLazy(() => import("@/app/thank-you/page"));
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 const CommandPalette = safeLazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
 import { PWAInstallBanner } from "@/components/PWAInstallBanner";
+import { useDisplayOptimizer } from "@/lib/pwa";
 import { useAutoRouteSEO } from "@/components/SEO";
 import { WaitingInterface } from "@/components/WaitingInterface";
 
@@ -245,6 +246,7 @@ function RootRedirect() {
 
 export default function App() {
   useAutoRouteSEO();
+  useDisplayOptimizer();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
