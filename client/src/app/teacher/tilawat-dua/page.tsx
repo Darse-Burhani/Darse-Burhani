@@ -151,7 +151,7 @@ export default function TeacherTilawatDuaPage() {
             No Tilawat Dua has been assigned for today yet.
           </p>
           {canManage && (
-            <Link href="/admin/tilawat-dua">
+            <Link href="/teacher/tilawat-dua/manage">
               <Button className="bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl">
                 <Plus className="w-4 h-4 mr-2" />
                 Upload Daily Dua

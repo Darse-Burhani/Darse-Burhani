@@ -440,7 +440,12 @@ export async function sendDesktopNotification(options: SystemNotificationOptions
         e.preventDefault();
         window.focus();
         if (link && window.location.pathname !== link) {
-          window.location.href = link;
+          if (link.startsWith("/") && !link.startsWith("//")) {
+            window.history.pushState({}, "", link);
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          } else {
+            window.location.href = link;
+          }
         }
         notif.close();
       };

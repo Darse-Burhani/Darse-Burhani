@@ -560,7 +560,14 @@ router.get("/", requireAuth, async (req, res) => {
           (registry && registry.source === "BIOMETRIC")
         );
 
-        const hasLeaveEntry = Boolean(
+        const isExplicitManualOverride = Boolean(
+          registry &&
+          registry.source === "MANUAL" &&
+          registry.status !== "ON_LEAVE" &&
+          registry.status !== "MEDICAL"
+        );
+
+        const hasLeaveEntry = !isExplicitManualOverride && Boolean(
           hasApprovedLeave ||
           registry?.status === "ON_LEAVE" ||
           record?.status === "ON_LEAVE" ||
@@ -580,7 +587,7 @@ router.get("/", requireAuth, async (req, res) => {
             startDate: hasApprovedLeave?.startDate ? hasApprovedLeave.startDate.toISOString() : dayStart.toISOString(),
             endDate: hasApprovedLeave?.endDate ? hasApprovedLeave.endDate.toISOString() : dayEnd.toISOString(),
           };
-        } else if (hasMedical || registry?.status === "MEDICAL" || record?.status === "MEDICAL") {
+        } else if (!isExplicitManualOverride && (hasMedical || registry?.status === "MEDICAL" || record?.status === "MEDICAL")) {
           effectiveStatus = "MEDICAL";
           effectiveSource = "MEDICAL_LEAVE";
           remarks = hasMedical?.reason || registry?.remarks || "Medical Duty Exemption";
@@ -669,13 +676,13 @@ router.get("/", requireAuth, async (req, res) => {
             windows
           );
           if (schedEval) {
-            if (schedEval.hasScan) {
+            if (schedEval.hasScan && !isManuallyRecorded) {
               effectiveStatus = schedEval.status;
               effectiveSource = schedEval.source;
               checkInTime = schedEval.checkInTime;
               checkOutTime = schedEval.checkOutTime;
               scheduleBiometricMethod = schedEval.biometricMethod;
-            } else if (!isManuallyRecorded) {
+            } else if (!schedEval.hasScan && !isManuallyRecorded) {
               effectiveStatus = schedEval.status;
               effectiveSource = schedEval.source;
               checkInTime = null;
@@ -841,13 +848,13 @@ router.get("/", requireAuth, async (req, res) => {
             windows
           );
           if (schedEval) {
-            if (schedEval.hasScan) {
+            if (schedEval.hasScan && !isTeacherManual) {
               status = schedEval.status;
               source = schedEval.source;
               checkInTime = schedEval.checkInTime;
               checkOutTime = schedEval.checkOutTime;
               scheduleBiometricMethod = schedEval.biometricMethod;
-            } else if (!isTeacherManual) {
+            } else if (!schedEval.hasScan && !isTeacherManual) {
               status = schedEval.status;
               source = schedEval.source;
               checkInTime = null;
@@ -1354,7 +1361,7 @@ router.post("/quick-mark", requireRole("ADMIN", "TEACHER"), async (req, res) => 
 
     const targetStudentId = studentId || (role === "STUDENT" ? memberId : null);
     const targetTeacherId = teacherId || (role === "FACULTY" ? memberId : null);
-    const targetDate = getStartOfDayIST(date ? new Date(date) : new Date());
+    const targetDate = getStartOfDayIST(date || new Date());
 
     const validStatus = Object.values(AttendanceStatus).includes(status);
     if (!validStatus) {
@@ -1460,7 +1467,7 @@ router.post("/override", requireRole("ADMIN", "TEACHER"), async (req, res) => {
     const session = req.auth!;
     const { studentId, teacherId, date, status, source, remarks } = req.body;
 
-    const targetDate = getStartOfDayIST(date ? new Date(date) : new Date());
+    const targetDate = getStartOfDayIST(date || new Date());
     const validStatus = Object.values(AttendanceStatus).includes(status);
 
     if (!validStatus) {
@@ -1506,6 +1513,13 @@ router.post("/override", requireRole("ADMIN", "TEACHER"), async (req, res) => {
         select: { classId: true },
       });
 
+      const recVerificationMethod =
+        mappedSource === AttendanceSource.MANUAL
+          ? "MANUAL"
+          : mappedSource === AttendanceSource.BIOMETRIC
+          ? "BIOMETRIC"
+          : "MANUAL";
+
       for (const e of enrollments) {
         await prisma.attendanceRecord.upsert({
           where: { studentId_classId_date: { studentId, classId: e.classId, date: targetDate } },
@@ -1515,12 +1529,14 @@ router.post("/override", requireRole("ADMIN", "TEACHER"), async (req, res) => {
             date: targetDate,
             status: status as AttendanceStatus,
             source: mappedSource,
+            verificationMethod: recVerificationMethod,
             justification: note,
             recordedById: session.user.id,
           },
           update: {
             status: status as AttendanceStatus,
             source: mappedSource,
+            verificationMethod: recVerificationMethod,
             justification: note,
             recordedById: session.user.id,
           },

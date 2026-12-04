@@ -281,6 +281,12 @@ export default function App() {
         <Route path="/email" element={<SmartSupportRedirect />} />
         <Route path="/inbox" element={<SmartSupportRedirect />} />
         <Route path="/it-support" element={<SmartSupportRedirect />} />
+        <Route path="/portal/student" element={<Navigate to="/talabat/attendance" replace />} />
+        <Route path="/portal/faculty" element={<Navigate to="/faculty/attendance" replace />} />
+        <Route path="/portal/parent" element={<Navigate to="/parent" replace />} />
+        <Route path="/portal/parent/profile" element={<Navigate to="/parent/settings" replace />} />
+        <Route path="/student" element={<Navigate to="/talabat" replace />} />
+        <Route path="/student/*" element={<Navigate to="/talabat" replace />} />
         <Route path="/library/tv" element={<LibraryTvPage />} />
         <Route
           path="/notifications"

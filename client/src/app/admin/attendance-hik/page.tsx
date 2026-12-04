@@ -206,10 +206,10 @@ export default function AdminAttendanceHikPage() {
 
   const handleOpenOverride = (record: AttendanceLogRecordItem) => {
     setOverrideTarget(record);
-    const initialStatus =
-      record.status === "NOT_MARKED" || record.status === "ABSENT" ? "PRESENT" : record.status;
+    const validOverrideStatuses = ["PRESENT", "LATE", "ABSENT", "MEDICAL", "ON_LEAVE"];
+    const initialStatus = validOverrideStatuses.includes(record.status) ? record.status : "PRESENT";
     setOverrideStatus(initialStatus);
-    setOverrideSource(record.source === "SCAN" || record.source === "BIOMETRIC" ? "SCAN" : "MANUAL");
+    setOverrideSource("MANUAL");
     setOverrideRemarks("");
     setOverrideModalOpen(true);
   };
@@ -2047,7 +2047,6 @@ export default function AdminAttendanceHikPage() {
                     { id: "ABSENT", label: "Absent", color: "bg-[#dc2626] text-white border-[#b91c1c] ring-2 ring-[#fca5a5]/40 shadow-xs", unselected: "bg-[#fef2f2] text-[#7f1d1d] border-[#fecaca] hover:bg-[#fee2e2]", dot: "bg-[#fca5a5]" },
                     { id: "MEDICAL", label: "Medical", color: "bg-cyan-600 text-white border-cyan-700 ring-2 ring-cyan-500/30", unselected: "bg-cyan-50 text-cyan-900 border-cyan-200 hover:bg-cyan-100", dot: "bg-cyan-400" },
                     { id: "ON_LEAVE", label: "On Leave", color: "bg-purple-600 text-white border-purple-700 ring-2 ring-purple-500/30", unselected: "bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100", dot: "bg-purple-400" },
-                    { id: "EXEMPT", label: "Exempt", color: "bg-slate-700 text-white border-slate-800 ring-2 ring-slate-500/30", unselected: "bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200", dot: "bg-slate-400" },
                   ].map((s) => (
                     <button
                       key={s.id}

@@ -315,7 +315,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
                 title: notifTitle,
                 body: `You have been marked ABSENT for ${w.name} (${timingStr}), as you have not completed your attendance scanning.`,
                 type: "ATTENDANCE_ABSENT_ALERT",
-                link: "/portal/student",
+                link: "/talabat/attendance",
               },
             });
 
@@ -432,7 +432,7 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
                 title: notifTitle,
                 body: `You have been marked ABSENT for ${w.name} (${timingStr}), as you have not completed your attendance scanning.`,
                 type: "ATTENDANCE_ABSENT_ALERT",
-                link: "/portal/faculty",
+                link: "/faculty/attendance",
               },
             });
 
@@ -600,7 +600,7 @@ export async function dispatchParentProfileUpdateReminders(): Promise<ParentProf
         title: "Profile Update Reminder",
         body: "Please complete/update your family and Talabat profile details in the Parent Portal.",
         type: "PARENT_PROFILE_REMINDER",
-        link: "/portal/parent/profile",
+        link: "/parent/settings",
       },
     });
 

@@ -522,7 +522,7 @@ router.post("/", requireRole("ADMIN"), async (req, res) => {
           title: "Welcome to Darse Burhani",
           body: `Your ${role.toLowerCase()} account has been created. Sign in to access the portal.`,
           type: "WELCOME",
-          link: `/${role.toLowerCase()}`,
+          link: role === "STUDENT" ? "/talabat" : `/${role.toLowerCase()}`,
         },
       });
     } catch {
