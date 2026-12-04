@@ -87,7 +87,8 @@ function shell(title: string, accent: string, body: string, theme: EmailHeaderTh
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e2e8e5;box-shadow:0 8px 24px rgba(15,61,46,0.06);">
             <tr>
-              <td style="background-color:${theme.headerBgSolid};background:${theme.headerBg};padding:26px 28px;">
+              <td align="center" style="background-color:${theme.headerBgSolid};background:${theme.headerBg};padding:26px 28px;text-align:center;">
+                <img src="https://www.darseburhani-galiakot.org/logo.png" alt="Darse Burhani Logo" width="68" height="68" style="display:block;margin:0 auto 12px auto;border-radius:14px;background:#ffffff;padding:6px;object-fit:contain;" />
                 <div style="font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:${theme.eyebrowColor};font-weight:700;">DARSE BURHANI • MAHAD AL-ZAHRA</div>
                 <div style="margin-top:4px;font-size:13px;letter-spacing:1px;color:${theme.subtitleColor};font-weight:700;">Maktab Tanzeem • Galiakot</div>
                 <div style="margin-top:8px;font-size:21px;line-height:1.25;font-weight:800;color:#ffffff;">${escapeHtml(title)}</div>
@@ -195,9 +196,12 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
   const approved = data.status === "APPROVED";
   const onHold = data.status === "HOLD";
   const grantedDays = data.approvedDays ?? data.requestedDays;
-  const reduced = approved && grantedDays < data.requestedDays;
-  // Approved = Green (#10b981), Partial = Orange (#f97316), Rejected = Red (#ef4444), Hold = Amber (#f59e0b)
-  const accent = onHold ? "#f59e0b" : approved ? (reduced ? "#f97316" : "#10b981") : "#ef4444";
+  const dateChanged =
+    Boolean(data.grantedStart && data.grantedStart !== data.requestedStart) ||
+    Boolean(data.grantedEnd && data.grantedEnd !== data.requestedEnd);
+  const reduced = approved && (grantedDays < data.requestedDays || dateChanged);
+  // Approved = Green (#10b981), Partial/Date Change = Blue (#3b82f6), Rejected = Red (#ef4444), Hold = Orange (#f59e0b)
+  const accent = onHold ? "#f59e0b" : approved ? (reduced ? "#3b82f6" : "#10b981") : "#ef4444";
 
   const headerTheme: EmailHeaderTheme = onHold
     ? {
@@ -217,11 +221,11 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
       }
     : reduced
     ? {
-        headerBg: "linear-gradient(135deg,#c2410c 0%,#ea580c 100%)",
-        headerBgSolid: "#c2410c",
-        eyebrowColor: "#fed7aa",
-        subtitleColor: "#ffedd5",
-        buttonBg: "#c2410c",
+        headerBg: "linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%)",
+        headerBgSolid: "#1e3a8a",
+        eyebrowColor: "#bfdbfe",
+        subtitleColor: "#dbeafe",
+        buttonBg: "#1d4ed8",
       }
     : DEFAULT_HEADER_THEME;
 
@@ -230,7 +234,7 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
     : !approved
     ? "Leave Application Not Approved"
     : reduced
-    ? "Partial Leave Approved — Reduced Days"
+    ? "Partial Leave Approved — Date Adjusted"
     : "Leave Application Approved";
 
   const intro = onHold
@@ -238,7 +242,7 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
     : !approved
     ? `The leave application for <strong>${escapeHtml(data.studentName)}</strong> has been reviewed by the school and could not be approved.`
     : reduced
-    ? `The leave application for <strong>${escapeHtml(data.studentName)}</strong> has been <strong>partially approved for ${grantedDays} of ${data.requestedDays} requested ${data.requestedDays === 1 ? "day" : "days"}</strong>.`
+    ? `The leave application for <strong>${escapeHtml(data.studentName)}</strong> has been <strong>partially approved with adjusted dates</strong> (<strong>${grantedDays} of ${data.requestedDays} requested ${data.requestedDays === 1 ? "day" : "days"}</strong> granted).`
     : `The leave application for <strong>${escapeHtml(data.studentName)}</strong> has been <strong>approved in full</strong>.`;
 
   const statusColors = onHold
@@ -246,29 +250,59 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
     : !approved
     ? { bg: "#fef2f2", border: "#fecaca", title: "#991b1b", main: "#7f1d1d" }
     : reduced
-    ? { bg: "#fff7ed", border: "#fdba74", title: "#c2410c", main: "#9a3412" }
+    ? { bg: "#eff6ff", border: "#93c5fd", title: "#1d4ed8", main: "#1e3a8a" }
     : { bg: "#ecfdf5", border: "#a7f3d0", title: "#047857", main: "#064e3b" };
 
   const datesBlock = approved
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${statusColors.bg};border:1.5px solid ${statusColors.border};border-radius:14px;padding:14px 16px;margin:0 0 16px;">
-        <tr>
-          <td style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${statusColors.title};">
-            ${reduced ? "Partial Leave Granted (Orange — Reduced Period)" : "Leave Approved (Green — Full Period)"}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding-top:6px;font-size:18px;font-weight:800;color:${statusColors.main};">
-            ${escapeHtml(data.grantedStart || data.requestedStart)} → ${escapeHtml(data.grantedEnd || data.requestedEnd)}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding-top:4px;font-size:12.5px;color:${statusColors.title};font-weight:600;">
-            ${grantedDays} ${grantedDays === 1 ? "day" : "days"} granted${
-              reduced ? ` · ${data.requestedDays} days requested` : ""
-            }
-          </td>
-        </tr>
-      </table>`
+    ? reduced
+      ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${statusColors.bg};border:1.5px solid ${statusColors.border};border-radius:14px;padding:16px 18px;margin:0 0 16px;">
+          <tr>
+            <td style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${statusColors.title};">
+              Partial Leave Granted (Blue — Precise Date Change)
+            </td>
+          </tr>
+          <tr>
+            <td style="padding-top:10px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td width="48%" valign="top" style="background:#ffffff;border:1px solid #dbeafe;border-radius:10px;padding:10px 12px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;">Originally Requested</div>
+                    <div style="margin-top:4px;font-size:14px;font-weight:700;color:#475569;text-decoration:line-through;">${escapeHtml(data.requestedStart)} &rarr; ${escapeHtml(data.requestedEnd)}</div>
+                    <div style="margin-top:2px;font-size:12px;color:#64748b;font-weight:600;">${data.requestedDays} ${data.requestedDays === 1 ? "day" : "days"} requested</div>
+                  </td>
+                  <td width="4%"></td>
+                  <td width="48%" valign="top" style="background:#dbeafe;border:1.5px solid #3b82f6;border-radius:10px;padding:10px 12px;">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:#1e40af;">Approved Dates</div>
+                    <div style="margin-top:4px;font-size:15px;font-weight:800;color:#1e3a8a;">${escapeHtml(data.grantedStart || data.requestedStart)} &rarr; ${escapeHtml(data.grantedEnd || data.requestedEnd)}</div>
+                    <div style="margin-top:2px;font-size:12px;color:#1d4ed8;font-weight:700;">${grantedDays} ${grantedDays === 1 ? "day" : "days"} granted</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding-top:10px;font-size:12.5px;color:#1e40af;font-weight:600;">
+              Note: Attendance is expected on any requested dates outside the approved range above.
+            </td>
+          </tr>
+        </table>`
+      : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${statusColors.bg};border:1.5px solid ${statusColors.border};border-radius:14px;padding:14px 16px;margin:0 0 16px;">
+          <tr>
+            <td style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${statusColors.title};">
+              Leave Approved (Green — Full Period)
+            </td>
+          </tr>
+          <tr>
+            <td style="padding-top:6px;font-size:18px;font-weight:800;color:${statusColors.main};">
+              ${escapeHtml(data.grantedStart || data.requestedStart)} &rarr; ${escapeHtml(data.grantedEnd || data.requestedEnd)}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding-top:4px;font-size:12.5px;color:${statusColors.title};font-weight:600;">
+              ${grantedDays} ${grantedDays === 1 ? "day" : "days"} granted
+            </td>
+          </tr>
+        </table>`
     : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${statusColors.bg};border:1.5px solid ${statusColors.border};border-radius:14px;padding:14px 16px;margin:0 0 16px;">
         <tr>
           <td style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${statusColors.title};">
@@ -277,7 +311,7 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
         </tr>
         <tr>
           <td style="padding-top:6px;font-size:16px;font-weight:800;color:${statusColors.main};">
-            ${escapeHtml(data.requestedStart)} → ${escapeHtml(data.requestedEnd)} (${data.requestedDays} ${data.requestedDays === 1 ? "day" : "days"})
+            ${escapeHtml(data.requestedStart)} &rarr; ${escapeHtml(data.requestedEnd)} (${data.requestedDays} ${data.requestedDays === 1 ? "day" : "days"})
           </td>
         </tr>
       </table>`;
@@ -290,16 +324,17 @@ export function leaveDecisionParentEmail(data: LeaveDecisionEmailData): string {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8faf9;border:1px solid #e5ebe8;border-radius:14px;padding:6px 16px;margin:0 0 16px;">
       ${infoRow("Student", escapeHtml(data.studentName))}
       ${infoRow("Leave Type", escapeHtml(labelType(data.type)))}
-      ${infoRow("Requested Dates", `${escapeHtml(data.requestedStart)} → ${escapeHtml(data.requestedEnd)} (${data.requestedDays} ${data.requestedDays === 1 ? "day" : "days"})`)}
-      ${infoRow("Application Status", onHold ? "Placed On Hold" : approved ? (reduced ? "Approved (Reduced Days)" : "Approved in Full") : "Not Approved")}
+      ${infoRow("Requested Dates", `${escapeHtml(data.requestedStart)} &rarr; ${escapeHtml(data.requestedEnd)} (${data.requestedDays} ${data.requestedDays === 1 ? "day" : "days"})`)}
+      ${reduced ? infoRow("Approved Dates", `${escapeHtml(data.grantedStart || data.requestedStart)} &rarr; ${escapeHtml(data.grantedEnd || data.requestedEnd)} (${grantedDays} ${grantedDays === 1 ? "day" : "days"})`) : ""}
+      ${infoRow("Application Status", onHold ? "Placed On Hold" : approved ? (reduced ? "Partial Approval (Dates Adjusted)" : "Approved in Full") : "Not Approved")}
       ${infoRow("Sanctioned By", escapeHtml(data.reviewerName || "Maktab Tanzeem • Galiakot"))}
     </table>
 
     ${
       data.reviewerNotes
-        ? `<div style="background:${onHold ? "#fffbeb" : "#f0f9ff"};border:1px solid ${onHold ? "#fde68a" : "#bae6fd"};border-radius:14px;padding:14px 16px;margin:0 0 18px;">
-            <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${onHold ? "#92400e" : "#0369a1"};margin-bottom:6px;">Remarks from Administration</div>
-            <div style="font-size:13px;line-height:1.7;color:${onHold ? "#78350f" : "#0c4a6e"};white-space:pre-wrap;">${escapeHtml(data.reviewerNotes)}</div>
+        ? `<div style="background:${onHold ? "#fffbeb" : reduced ? "#eff6ff" : "#f0f9ff"};border:1px solid ${onHold ? "#fde68a" : reduced ? "#bfdbfe" : "#bae6fd"};border-radius:14px;padding:14px 16px;margin:0 0 18px;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${onHold ? "#92400e" : reduced ? "#1d4ed8" : "#0369a1"};margin-bottom:6px;">Remarks from Administration</div>
+            <div style="font-size:13px;line-height:1.7;color:${onHold ? "#78350f" : reduced ? "#1e3a8a" : "#0c4a6e"};white-space:pre-wrap;">${escapeHtml(data.reviewerNotes)}</div>
           </div>`
         : ""
     }
