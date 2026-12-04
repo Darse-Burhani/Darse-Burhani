@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
 import {
   Users,
   Search,
@@ -41,8 +41,15 @@ import {
   Layers,
   Mail,
 } from "lucide-react";
-import { TalabatProfileDocument, TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
-import { TalabatBulkDownloadModal, BulkStudentTarget } from "@/components/talabat/TalabatBulkDownloadModal";
+import type { TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
+import type { BulkStudentTarget } from "@/components/talabat/TalabatBulkDownloadModal";
+
+const TalabatProfileDocument = React.lazy(() =>
+  import("@/components/talabat/TalabatProfileDocument").then((m) => ({ default: m.TalabatProfileDocument }))
+);
+const TalabatBulkDownloadModal = React.lazy(() =>
+  import("@/components/talabat/TalabatBulkDownloadModal").then((m) => ({ default: m.TalabatBulkDownloadModal }))
+);
 
 const normalizeImgSrc = (url?: string | null): string => {
   if (!url || typeof url !== "string") return "";
@@ -397,10 +404,10 @@ export default function AdminTalabatProfilesPage() {
   useEffect(() => {
     fetchList();
 
-    // Silent background auto-polling every 45 seconds when tab is visible
+    // Silent background auto-polling every 90 seconds when tab is visible
     const pollInterval = setInterval(() => {
       if (!document.hidden) fetchList(true);
-    }, 45000);
+    }, 90000);
 
     return () => {
       clearInterval(pollInterval);
@@ -2049,7 +2056,9 @@ export default function AdminTalabatProfilesPage() {
                 </div>
               ) : activeProfile ? (
                 modalViewTab === "document" ? (
-                  <TalabatProfileDocument data={activeProfile} showPrintButton={true} />
+                  <Suspense fallback={<div className="py-12 text-center text-xs text-slate-500">Loading document...</div>}>
+                    <TalabatProfileDocument data={activeProfile} showPrintButton={true} />
+                  </Suspense>
                 ) : modalViewTab === "counsellor" ? (
                   /* ════════════════════════════════════════════════════
                       COUNSELLOR REMARKS & CAREER GUIDANCE (DARAJEH RABEA)
@@ -4577,12 +4586,16 @@ export default function AdminTalabatProfilesPage() {
       {/* ════════════════════════════════════════════════════════════
           BULK DOWNLOAD PROFILES PDF MODAL
       ════════════════════════════════════════════════════════════ */}
-      <TalabatBulkDownloadModal
-        isOpen={isBulkDownloadOpen}
-        onClose={() => setIsBulkDownloadOpen(false)}
-        selectedStudents={selectedStudentTargets}
-        onClearSelection={handleClearSelection}
-      />
+      {isBulkDownloadOpen && (
+        <Suspense fallback={null}>
+          <TalabatBulkDownloadModal
+            isOpen={isBulkDownloadOpen}
+            onClose={() => setIsBulkDownloadOpen(false)}
+            selectedStudents={selectedStudentTargets}
+            onClearSelection={handleClearSelection}
+          />
+        </Suspense>
+      )}
 
       {/* ════════════════════════════════════════════════════════════
           EMAIL PREVIEW & TARGET REMINDER DISPATCH MODAL

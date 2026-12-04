@@ -1,6 +1,7 @@
 import { Router } from "express";
 import prisma from "../lib/prisma";
 import { requireAuth } from "../middleware";
+import { cache } from "../lib/cache";
 import { sendPushToUsers } from "../lib/push";
 import { sendEmail } from "../lib/email";
 import { buildRemarksReminderEmailHtml, TAB_DEPARTMENT_LABELS } from "../lib/yearly-profile-email";
@@ -970,157 +971,193 @@ router.get("/list", requireAuth, async (req, res) => {
     }
   }
 
-  const students = await prisma.studentProfile.findMany({
-    where: whereClause,
-    include: {
-      user: {
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          email: true,
-          avatarUrl: true,
+  const cacheKey = `talabat-profile:list:${session.user.role === "ADMIN" ? "ADMIN" : session.user.id}`;
+  const payload = await cache.getOrSet(
+    cacheKey,
+    async () => {
+      const students = await prisma.studentProfile.findMany({
+        where: whereClause,
+        include: {
+          user: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              avatarUrl: true,
+            },
+          },
+          talabatProfile1447: {
+            select: {
+              id: true,
+              status: true,
+              studentPhotoUrl: true,
+              fatherPhotoUrl: true,
+              motherPhotoUrl: true,
+              fatherName: true,
+              motherName: true,
+              behaviourRating: true,
+              communicationRating: true,
+              dedicationRating: true,
+              disciplineRating: true,
+              remarksMasool: true,
+              masoolRemarks: true,
+              remarksTahfeez: true,
+              remarksTaleem: true,
+              remarksTadeeb: true,
+              remarksTanzeem: true,
+              remarksSports: true,
+              remarksMaktabat: true,
+              remarksSkills: true,
+              remarksOtherExams: true,
+              remarksCounselling: true,
+              counsellingNotes: true,
+              updatedAt: true,
+            },
+          },
         },
-      },
-      talabatProfile1447: true,
-    },
-    orderBy: [
-      { grade: "asc" },
-      { section: "asc" },
-      { studentId: "asc" },
-      { its: "asc" },
-    ],
-  });
+        orderBy: [
+          { grade: "asc" },
+          { section: "asc" },
+          { studentId: "asc" },
+          { its: "asc" },
+        ],
+      });
 
-  const perms = await getTeacherPermissions(session.user.id, session.user.role);
+      const perms = await getTeacherPermissions(session.user.id, session.user.role);
 
-  // If teacher only has specific tabs assigned, indicate if their tab is filled
-  const allowedTabs = new Set(perms.assignedTabs || []);
-  const formatted = students.map((s) => {
-    const prof = s.talabatProfile1447;
-    let hasRemarksForTeacher = false;
-    if (prof) {
-      if (perms.isAllTabs) {
-        hasRemarksForTeacher = Boolean(
-          prof.remarksMasool ||
-          prof.masoolRemarks ||
-          prof.remarksTahfeez ||
-          prof.remarksTaleem ||
-          prof.remarksTadeeb ||
-          prof.remarksTanzeem ||
-          prof.remarksSports ||
-          prof.remarksMaktabat ||
-          prof.remarksSkills ||
-          prof.remarksOtherExams ||
-          prof.remarksCounselling
-        );
-      } else {
-        // Check only assigned tabs
-        for (const tabId of perms.assignedTabs) {
-          const fields = TAB_FIELD_MAP[tabId as YearlyProfileTabId] || [];
-          for (const f of fields) {
-            if ((prof as any)[f]) {
-              hasRemarksForTeacher = true;
-              break;
+      // If teacher only has specific tabs assigned, indicate if their tab is filled
+      const allowedTabs = new Set(perms.assignedTabs || []);
+      const formatted = students.map((s) => {
+        const prof = s.talabatProfile1447;
+        let hasRemarksForTeacher = false;
+        if (prof) {
+          if (perms.isAllTabs) {
+            hasRemarksForTeacher = Boolean(
+              prof.remarksMasool ||
+              prof.masoolRemarks ||
+              prof.remarksTahfeez ||
+              prof.remarksTaleem ||
+              prof.remarksTadeeb ||
+              prof.remarksTanzeem ||
+              prof.remarksSports ||
+              prof.remarksMaktabat ||
+              prof.remarksSkills ||
+              prof.remarksOtherExams ||
+              prof.remarksCounselling
+            );
+          } else {
+            // Check only assigned tabs
+            for (const tabId of perms.assignedTabs) {
+              const fields = TAB_FIELD_MAP[tabId as YearlyProfileTabId] || [];
+              for (const f of fields) {
+                if ((prof as any)[f]) {
+                  hasRemarksForTeacher = true;
+                  break;
+                }
+              }
+              if (hasRemarksForTeacher) break;
             }
           }
-          if (hasRemarksForTeacher) break;
         }
-      }
-    }
 
-    const showRatings = perms.isAllTabs || allowedTabs.has("ratings");
+        const showRatings = perms.isAllTabs || allowedTabs.has("ratings");
 
-    const departmentResponses = prof ? {
-      masool: Boolean(prof.remarksMasool || prof.masoolRemarks),
-      tahfeez: Boolean(prof.remarksTahfeez),
-      taleem: Boolean(prof.remarksTaleem),
-      tadeeb: Boolean(prof.remarksTadeeb),
-      tanzeem: Boolean(prof.remarksTanzeem),
-      sports: Boolean(prof.remarksSports),
-      maktabat: Boolean(prof.remarksMaktabat),
-      skills: Boolean(prof.remarksSkills),
-      otherExams: Boolean(prof.remarksOtherExams),
-      counselling: Boolean(prof.remarksCounselling || prof.counsellingNotes),
-      ratings: Boolean(prof.behaviourRating || prof.disciplineRating || prof.dedicationRating || prof.communicationRating),
-    } : {
-      masool: false,
-      tahfeez: false,
-      taleem: false,
-      tadeeb: false,
-      tanzeem: false,
-      sports: false,
-      maktabat: false,
-      skills: false,
-      otherExams: false,
-      counselling: false,
-      ratings: false,
-    };
+        const departmentResponses = prof ? {
+          masool: Boolean(prof.remarksMasool || prof.masoolRemarks),
+          tahfeez: Boolean(prof.remarksTahfeez),
+          taleem: Boolean(prof.remarksTaleem),
+          tadeeb: Boolean(prof.remarksTadeeb),
+          tanzeem: Boolean(prof.remarksTanzeem),
+          sports: Boolean(prof.remarksSports),
+          maktabat: Boolean(prof.remarksMaktabat),
+          skills: Boolean(prof.remarksSkills),
+          otherExams: Boolean(prof.remarksOtherExams),
+          counselling: Boolean(prof.remarksCounselling || prof.counsellingNotes),
+          ratings: Boolean(prof.behaviourRating || prof.disciplineRating || prof.dedicationRating || prof.communicationRating),
+        } : {
+          masool: false,
+          tahfeez: false,
+          taleem: false,
+          tadeeb: false,
+          tanzeem: false,
+          sports: false,
+          maktabat: false,
+          skills: false,
+          otherExams: false,
+          counselling: false,
+          ratings: false,
+        };
 
-    const filledCount = Object.values(departmentResponses).filter(Boolean).length;
+        const filledCount = Object.values(departmentResponses).filter(Boolean).length;
 
-    // For Admin: include preview of remarks so admin can see responses in list table & tooltips
-    const remarksPreview = session.user.role === "ADMIN" && prof ? {
-      masool: prof.remarksMasool || prof.masoolRemarks || null,
-      tahfeez: prof.remarksTahfeez || null,
-      taleem: prof.remarksTaleem || null,
-      tadeeb: prof.remarksTadeeb || null,
-      tanzeem: prof.remarksTanzeem || null,
-      sports: prof.remarksSports || null,
-      maktabat: prof.remarksMaktabat || null,
-      skills: prof.remarksSkills || null,
-      otherExams: prof.remarksOtherExams || null,
-      counselling: prof.remarksCounselling || null,
-    } : null;
+        // For Admin: include preview of remarks so admin can see responses in list table & tooltips
+        const remarksPreview = session.user.role === "ADMIN" && prof ? {
+          masool: prof.remarksMasool || prof.masoolRemarks || null,
+          tahfeez: prof.remarksTahfeez || null,
+          taleem: prof.remarksTaleem || null,
+          tadeeb: prof.remarksTadeeb || null,
+          tanzeem: prof.remarksTanzeem || null,
+          sports: prof.remarksSports || null,
+          maktabat: prof.remarksMaktabat || null,
+          skills: prof.remarksSkills || null,
+          otherExams: prof.remarksOtherExams || null,
+          counselling: prof.remarksCounselling || null,
+        } : null;
 
-    const safeThumb = (u?: string | null) => (u && !u.startsWith("data:") ? u : null);
-    const rawStudentPhoto = prof?.studentPhotoUrl || s.user.avatarUrl || null;
-    const rawFatherPhoto = prof?.fatherPhotoUrl || null;
-    const rawMotherPhoto = prof?.motherPhotoUrl || null;
+        const safeThumb = (u?: string | null) => (u && !u.startsWith("data:") ? u : null);
+        const rawStudentPhoto = prof?.studentPhotoUrl || s.user.avatarUrl || null;
+        const rawFatherPhoto = prof?.fatherPhotoUrl || null;
+        const rawMotherPhoto = prof?.motherPhotoUrl || null;
 
-    return {
-      studentId: s.id,
-      idNo: s.studentId,
-      its: s.its,
-      name: `${s.user.firstName} ${s.user.lastName}`.trim(),
-      email: s.user.email,
-      avatarUrl: safeThumb(rawStudentPhoto),
-      grade: s.grade,
-      section: s.section,
-      status: prof?.status || "NOT_STARTED",
-      hasProfile: !!prof,
-      profileId: prof?.id || null,
-      studentPhotoUrl: safeThumb(rawStudentPhoto),
-      fatherPhotoUrl: safeThumb(rawFatherPhoto),
-      motherPhotoUrl: safeThumb(rawMotherPhoto),
-      fatherName: prof?.fatherName || s.fatherName || null,
-      motherName: prof?.motherName || s.motherName || null,
-      hasStudentPhoto: !!rawStudentPhoto,
-      hasFatherPhoto: !!rawFatherPhoto,
-      hasMotherPhoto: !!rawMotherPhoto,
-      ratings: prof && showRatings ? {
-        behaviour: prof.behaviourRating,
-        communication: prof.communicationRating,
-        dedication: prof.dedicationRating,
-        discipline: prof.disciplineRating,
-        hasRemarks: hasRemarksForTeacher,
-      } : (prof ? { hasRemarks: hasRemarksForTeacher } : null),
-      departmentResponses,
-      filledCount,
-      totalDepartments: 11,
-      remarksPreview,
-      updatedAt: prof?.updatedAt || null,
-    };
-  });
+        return {
+          studentId: s.id,
+          idNo: s.studentId,
+          its: s.its,
+          name: `${s.user.firstName} ${s.user.lastName}`.trim(),
+          email: s.user.email,
+          avatarUrl: safeThumb(rawStudentPhoto),
+          grade: s.grade,
+          section: s.section,
+          status: prof?.status || "NOT_STARTED",
+          hasProfile: !!prof,
+          profileId: prof?.id || null,
+          studentPhotoUrl: safeThumb(rawStudentPhoto),
+          fatherPhotoUrl: safeThumb(rawFatherPhoto),
+          motherPhotoUrl: safeThumb(rawMotherPhoto),
+          fatherName: prof?.fatherName || s.fatherName || null,
+          motherName: prof?.motherName || s.motherName || null,
+          hasStudentPhoto: !!rawStudentPhoto,
+          hasFatherPhoto: !!rawFatherPhoto,
+          hasMotherPhoto: !!rawMotherPhoto,
+          ratings: prof && showRatings ? {
+            behaviour: prof.behaviourRating,
+            communication: prof.communicationRating,
+            dedication: prof.dedicationRating,
+            discipline: prof.disciplineRating,
+            hasRemarks: hasRemarksForTeacher,
+          } : (prof ? { hasRemarks: hasRemarksForTeacher } : null),
+          departmentResponses,
+          filledCount,
+          totalDepartments: 11,
+          remarksPreview,
+          updatedAt: prof?.updatedAt || null,
+        };
+      });
+
+      return {
+        success: true,
+        total: formatted.length,
+        students: formatted,
+        permissions: perms,
+        masoolSections,
+      };
+    },
+    { ttl: 15_000, tags: ["talabatprofile1447", "studentprofile"] }
+  );
 
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  return res.json({
-    success: true,
-    total: formatted.length,
-    students: formatted,
-    permissions: perms,
-    masoolSections,
-  });
+  return res.json(payload);
 });
 
 // ── GET /api/talabat-profile/view/:studentId ──
@@ -1566,6 +1603,7 @@ router.put("/remarks/:studentId", requireAuth, async (req, res) => {
     },
     update: updateFields,
   });
+  cache.invalidateTag("talabatprofile1447");
 
   // Notify Student and Parents of faculty remarks & performance evaluation
   const remarksStudentName = `${student.user.firstName} ${student.user.lastName}`.trim();
@@ -1662,6 +1700,7 @@ router.put("/admin/profile/:studentId", requireAuth, async (req, res) => {
     },
     update: dataToUpdate,
   });
+  cache.invalidateTag("talabatprofile1447");
 
   // Sync basic profile fields to StudentProfile
   const spUpdates: any = {};

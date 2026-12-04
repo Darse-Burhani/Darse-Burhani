@@ -202,7 +202,7 @@ export default function TeacherTalabatProfilesPage() {
     fetchList();
     const interval = setInterval(() => {
       if (!document.hidden) fetchList(true);
-    }, 45000);
+    }, 90000);
     return () => clearInterval(interval);
   }, [fetchList]);
 

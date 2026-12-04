@@ -80,6 +80,8 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
       },
     });
 
+    const safeImg = (u?: string | null) => (u && !u.startsWith("data:") ? u : null);
+
     return res.json({
       success: true,
       data: students.map((s) => ({
@@ -89,10 +91,17 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
         lastName: s.user.lastName,
         email: s.user.email,
         isActive: s.user.isActive,
-        avatarUrl: s.user.avatarUrl,
-        fatherPhotoUrl: s.talabatProfile1447?.fatherPhotoUrl || null,
-        motherPhotoUrl: s.talabatProfile1447?.motherPhotoUrl || null,
-        talabatProfile1447: s.talabatProfile1447,
+        avatarUrl: safeImg(s.user.avatarUrl),
+        fatherPhotoUrl: safeImg(s.talabatProfile1447?.fatherPhotoUrl),
+        motherPhotoUrl: safeImg(s.talabatProfile1447?.motherPhotoUrl),
+        talabatProfile1447: s.talabatProfile1447
+          ? {
+              ...s.talabatProfile1447,
+              studentPhotoUrl: safeImg(s.talabatProfile1447.studentPhotoUrl),
+              fatherPhotoUrl: safeImg(s.talabatProfile1447.fatherPhotoUrl),
+              motherPhotoUrl: safeImg(s.talabatProfile1447.motherPhotoUrl),
+            }
+          : null,
         studentId: s.studentId,
         its: s.its,
         trNo: s.trNo,
