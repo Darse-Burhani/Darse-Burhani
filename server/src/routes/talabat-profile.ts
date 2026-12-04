@@ -191,9 +191,10 @@ export async function getTeacherPermissions(userId: string, role: string) {
   for (const raw of rawTypes) {
     const tabMatch = raw.match(/^(?:tab:)?(?:yearly[-_]profile:?|yearly[-_]profile[-_]tab:?)(.+)$/);
     if (tabMatch) {
-      const tabKey = tabMatch[1].trim();
-      if (allTabs.includes(tabKey as YearlyProfileTabId)) {
-        assignedTabsSet.add(tabKey);
+      const tabKeyLower = tabMatch[1].trim().toLowerCase();
+      const canonicalTab = allTabs.find((t) => t.toLowerCase() === tabKeyLower);
+      if (canonicalTab) {
+        assignedTabsSet.add(canonicalTab);
       }
     }
   }
@@ -1233,8 +1234,12 @@ router.get("/tab-assignments", requireAuth, async (req, res) => {
       } else {
         for (const raw of activeKeys) {
           const tabMatch = raw.match(/^(?:tab:)?(?:yearly[-_]profile:?|yearly[-_]profile[-_]tab:?)(.+)$/);
-          if (tabMatch && ALL_YEARLY_PROFILE_TABS.includes(tabMatch[1] as any)) {
-            assignedTabs.push(tabMatch[1]);
+          if (tabMatch) {
+            const tabKeyLower = tabMatch[1].trim().toLowerCase();
+            const canonicalTab = ALL_YEARLY_PROFILE_TABS.find((t) => t.toLowerCase() === tabKeyLower);
+            if (canonicalTab) {
+              assignedTabs.push(canonicalTab);
+            }
           }
         }
         if (
@@ -1316,6 +1321,24 @@ router.post("/tab-assignments", requireAuth, async (req, res) => {
               },
             });
           }
+          await prisma.teacherPortalAssignment.upsert({
+            where: {
+              teacherId_portalType: {
+                teacherId: t.id,
+                portalType: "PAGE:talabat-profiles",
+              },
+            },
+            create: {
+              teacherId: t.id,
+              portalType: "PAGE:talabat-profiles",
+              isActive: true,
+              assignedById: session.user.id,
+            },
+            update: {
+              isActive: true,
+              assignedById: session.user.id,
+            },
+          });
         } else {
           // Remove this specific tab assignment
           await prisma.teacherPortalAssignment.deleteMany({
@@ -1366,6 +1389,24 @@ router.post("/tab-assignments", requireAuth, async (req, res) => {
           assignedById: session.user.id,
         },
       });
+      await prisma.teacherPortalAssignment.upsert({
+        where: {
+          teacherId_portalType: {
+            teacherId: teacher.id,
+            portalType: "PAGE:talabat-profiles",
+          },
+        },
+        create: {
+          teacherId: teacher.id,
+          portalType: "PAGE:talabat-profiles",
+          isActive: true,
+          assignedById: session.user.id,
+        },
+        update: {
+          isActive: true,
+          assignedById: session.user.id,
+        },
+      });
     } else if (Array.isArray(tabs) && tabs.length > 0) {
       const validTabs = tabs.filter((t: string) => ALL_YEARLY_PROFILE_TABS.includes(t as any));
       for (const tab of validTabs) {
@@ -1373,6 +1414,26 @@ router.post("/tab-assignments", requireAuth, async (req, res) => {
           data: {
             teacherId: teacher.id,
             portalType: `TAB:yearly-profile:${tab}`,
+            isActive: true,
+            assignedById: session.user.id,
+          },
+        });
+      }
+      if (validTabs.length > 0) {
+        await prisma.teacherPortalAssignment.upsert({
+          where: {
+            teacherId_portalType: {
+              teacherId: teacher.id,
+              portalType: "PAGE:talabat-profiles",
+            },
+          },
+          create: {
+            teacherId: teacher.id,
+            portalType: "PAGE:talabat-profiles",
+            isActive: true,
+            assignedById: session.user.id,
+          },
+          update: {
             isActive: true,
             assignedById: session.user.id,
           },
