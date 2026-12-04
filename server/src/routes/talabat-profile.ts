@@ -1073,26 +1073,31 @@ router.get("/list", requireAuth, async (req, res) => {
       counselling: prof.remarksCounselling || null,
     } : null;
 
+    const safeThumb = (u?: string | null) => (u && !u.startsWith("data:") ? u : null);
+    const rawStudentPhoto = prof?.studentPhotoUrl || s.user.avatarUrl || null;
+    const rawFatherPhoto = prof?.fatherPhotoUrl || null;
+    const rawMotherPhoto = prof?.motherPhotoUrl || null;
+
     return {
       studentId: s.id,
       idNo: s.studentId,
       its: s.its,
       name: `${s.user.firstName} ${s.user.lastName}`.trim(),
       email: s.user.email,
-      avatarUrl: prof?.studentPhotoUrl || s.user.avatarUrl,
+      avatarUrl: safeThumb(rawStudentPhoto),
       grade: s.grade,
       section: s.section,
       status: prof?.status || "NOT_STARTED",
       hasProfile: !!prof,
       profileId: prof?.id || null,
-      studentPhotoUrl: prof?.studentPhotoUrl || s.user.avatarUrl || null,
-      fatherPhotoUrl: prof?.fatherPhotoUrl || null,
-      motherPhotoUrl: prof?.motherPhotoUrl || null,
+      studentPhotoUrl: safeThumb(rawStudentPhoto),
+      fatherPhotoUrl: safeThumb(rawFatherPhoto),
+      motherPhotoUrl: safeThumb(rawMotherPhoto),
       fatherName: prof?.fatherName || s.fatherName || null,
       motherName: prof?.motherName || s.motherName || null,
-      hasStudentPhoto: !!(prof?.studentPhotoUrl || s.user.avatarUrl),
-      hasFatherPhoto: !!prof?.fatherPhotoUrl,
-      hasMotherPhoto: !!prof?.motherPhotoUrl,
+      hasStudentPhoto: !!rawStudentPhoto,
+      hasFatherPhoto: !!rawFatherPhoto,
+      hasMotherPhoto: !!rawMotherPhoto,
       ratings: prof && showRatings ? {
         behaviour: prof.behaviourRating,
         communication: prof.communicationRating,
@@ -1108,6 +1113,7 @@ router.get("/list", requireAuth, async (req, res) => {
     };
   });
 
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   return res.json({
     success: true,
     total: formatted.length,

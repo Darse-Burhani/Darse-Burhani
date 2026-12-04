@@ -199,6 +199,10 @@ export function registerServiceWorker() {
           void syncAllPWAUpdates();
         };
 
+        // Run an immediate update & build-hash check on startup so users never stay on old PWA builds
+        void reg.update().catch(() => {});
+        void checkForAppUpdate();
+
         // Periodic background update sync every 3 minutes
         setInterval(runUpdateChecks, 3 * 60 * 1000);
 

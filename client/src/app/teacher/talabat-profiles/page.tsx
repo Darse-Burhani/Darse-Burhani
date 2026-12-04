@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import {
   Users,
   Search,
   Filter,
   CheckCircle2,
   Clock,
-  Printer,
   FileSpreadsheet,
   Edit3,
   Star,
@@ -41,8 +40,11 @@ import {
   Unlock,
   ArrowUpRight,
 } from "lucide-react";
-import { TalabatProfileDocument, TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
-import { TalabatBulkDownloadModal, BulkStudentTarget } from "@/components/talabat/TalabatBulkDownloadModal";
+import type { TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
+
+const TalabatProfileDocument = React.lazy(() =>
+  import("@/components/talabat/TalabatProfileDocument").then((m) => ({ default: m.TalabatProfileDocument }))
+);
 
 const normalizeImgSrc = (url?: string | null): string => {
   if (!url || typeof url !== "string") return "";
@@ -746,14 +748,13 @@ export default function TeacherTalabatProfilesPage() {
     setSelectedStudentIds(new Set());
   };
 
-  const selectedStudentTargets: BulkStudentTarget[] = students
-    .filter((s) => selectedStudentIds.has(s.studentId))
-    .map((s) => ({
-      studentId: s.studentId,
-      name: s.name,
-      its: s.its,
-      idNo: s.idNo,
-    }));
+  const nextPendingStudent = useMemo(() => {
+    return filteredStudents.find((s) => !s.ratings?.hasRemarks) || students.find((s) => !s.ratings?.hasRemarks) || null;
+  }, [filteredStudents, students]);
+
+  const myDeptCompletedCount = useMemo(() => {
+    return filteredStudents.filter((s) => s.ratings?.hasRemarks).length;
+  }, [filteredStudents]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -923,6 +924,42 @@ export default function TeacherTalabatProfilesPage() {
         </div>
       </div>
 
+      {/* ── Dynamic Faculty Progress & Quick-Jump Strip ── */}
+      {!loading && filteredStudents.length > 0 && (
+        <div className="mb-5 p-3.5 sm:px-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="text-xs font-extrabold text-slate-800 shrink-0">
+              Your Progress:
+              <span className="ml-1.5 font-mono text-emerald-700">
+                {myDeptCompletedCount} / {filteredStudents.length}
+              </span>
+            </div>
+            <div className="flex-1 max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div
+                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                style={{
+                  width: `${filteredStudents.length > 0 ? Math.round((myDeptCompletedCount / filteredStudents.length) * 100) : 0}%`,
+                }}
+              />
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500 hidden md:inline">
+              {filteredStudents.length - myDeptCompletedCount} remaining in current view
+            </span>
+          </div>
+
+          {nextPendingStudent && (
+            <button
+              type="button"
+              onClick={() => openStudentModal(nextPendingStudent.studentId, "fill")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>Jump to Next Pending: {nextPendingStudent.name.split(" ")[0]} →</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ── Faculty Traits Live Metric Pill Strip ── */}
       {stats.reviewed > 0 && (
         <div className="mb-6 bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -1047,6 +1084,42 @@ export default function TeacherTalabatProfilesPage() {
           ))}
         </div>
       </div>
+
+      {/* ── Dynamic Faculty Progress & Quick-Jump Strip ── */}
+      {!loading && filteredStudents.length > 0 && (
+        <div className="mb-5 p-3.5 sm:px-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="text-xs font-extrabold text-slate-800 shrink-0">
+              Your Progress:
+              <span className="ml-1.5 font-mono text-emerald-700">
+                {myDeptCompletedCount} / {filteredStudents.length}
+              </span>
+            </div>
+            <div className="flex-1 max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div
+                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                style={{
+                  width: `${filteredStudents.length > 0 ? Math.round((myDeptCompletedCount / filteredStudents.length) * 100) : 0}%`,
+                }}
+              />
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500 hidden md:inline">
+              {filteredStudents.length - myDeptCompletedCount} remaining in current view
+            </span>
+          </div>
+
+          {nextPendingStudent && (
+            <button
+              type="button"
+              onClick={() => openStudentModal(nextPendingStudent.studentId, "fill")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>Jump to Next Pending: {nextPendingStudent.name.split(" ")[0]} →</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* ── Bulk Action Banner (when students are selected) ── */}
       {selectedStudentIds.size > 0 && (
@@ -1365,14 +1438,6 @@ export default function TeacherTalabatProfilesPage() {
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
-                            onClick={() => openStudentModal(s.studentId, "document")}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer"
-                            title="Print or download 1-Sheet A4 profile for this student"
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                            Print A4 Sheet
-                          </button>
-                          <button
                             onClick={() => openStudentModal(s.studentId, "fill")}
                             className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#1c1c1c] hover:bg-[#1c1c1c] text-white rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
                           >
@@ -1384,7 +1449,7 @@ export default function TeacherTalabatProfilesPage() {
                             className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-all cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                            View Document
+                            View Profile
                           </button>
                         </div>
                       </td>
@@ -1478,7 +1543,7 @@ export default function TeacherTalabatProfilesPage() {
                     className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "document" ? "bg-[#1c1c1c] text-white font-bold" : "text-slate-300 hover:text-white"
                       }`}
                   >
-                    👁️ Document &amp; Print View
+                    👁️ Profile View
                   </button>
                 </div>
 
@@ -1500,7 +1565,9 @@ export default function TeacherTalabatProfilesPage() {
                 </div>
               ) : activeProfile ? (
                 modalViewTab === "document" ? (
-                  <TalabatProfileDocument data={activeProfile} showPrintButton={true} />
+                  <Suspense fallback={<div className="py-12 text-center text-xs text-slate-500">Loading profile view...</div>}>
+                    <TalabatProfileDocument data={activeProfile} showPrintButton={false} />
+                  </Suspense>
                 ) : modalViewTab === "counsellor" ? (
                   /* ════════════════════════════════════════════════════
                       COUNSELLOR REMARKS & CAREER GUIDANCE (DARAJEH RABEA)
@@ -2616,15 +2683,6 @@ export default function TeacherTalabatProfilesPage() {
           </div>
         </div>
       )}
-      {/* ════════════════════════════════════════════════════════════
-          BULK DOWNLOAD PROFILES PDF MODAL
-      ════════════════════════════════════════════════════════════ */}
-      <TalabatBulkDownloadModal
-        isOpen={isBulkDownloadOpen}
-        onClose={() => setIsBulkDownloadOpen(false)}
-        selectedStudents={selectedStudentTargets}
-        onClearSelection={handleClearSelection}
-      />
     </div>
   );
 }

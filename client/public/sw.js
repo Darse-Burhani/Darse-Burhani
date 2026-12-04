@@ -4,13 +4,11 @@
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v12";
+const CACHE_NAME = "darse-burhani-pwa-v13-20261204";
 const OFFLINE_URL = "/offline.html";
 
-// Essential lightweight static shell assets to pre-cache on install
+// Essential lightweight static shell assets to pre-cache on install (never cache index.html here)
 const PRECACHE_ASSETS = [
-  "/",
-  "/index.html",
   "/offline.html",
   "/site.webmanifest",
   "/favicon.svg",
@@ -118,23 +116,9 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(CACHE_NAME);
 
         try {
-          const preloadResponse = await event.preloadResponse;
-          const networkResponse = preloadResponse || (await fetch(request, { cache: "no-store" }));
-          if (networkResponse && networkResponse.status === 200) {
-            const ct = networkResponse.headers.get("content-type") || "";
-            if (ct.includes("text/html")) {
-              await cache.put(request, networkResponse.clone());
-              await cache.put("/index.html", networkResponse.clone());
-            }
-          }
+          const networkResponse = await fetch(request, { cache: "no-store" });
           return networkResponse;
         } catch {
-          const cachedShell =
-            (await cache.match(request)) ||
-            (await cache.match("/index.html")) ||
-            (await cache.match("/"));
-          if (cachedShell) return cachedShell;
-
           const offlinePage = await cache.match(OFFLINE_URL);
           return (
             offlinePage ||
