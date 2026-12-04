@@ -4,7 +4,7 @@
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v13-20261204";
+const CACHE_NAME = "darse-burhani-pwa-v14-20261204";
 const OFFLINE_URL = "/offline.html";
 
 // Essential lightweight static shell assets to pre-cache on install (never cache index.html here)
@@ -109,11 +109,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Handle SPA navigation requests (HTML pages) — Network-First so new deployments never serve stale chunk hashes
+  // Handle SPA navigation requests (HTML pages) — Settle Navigation Preload first, then Network-First
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
+
+        try {
+          const preloadResponse = await event.preloadResponse;
+          if (preloadResponse) {
+            return preloadResponse;
+          }
+        } catch {
+          // Preload failed or was cancelled; fall through to standard network fetch
+        }
 
         try {
           const networkResponse = await fetch(request, { cache: "no-store" });

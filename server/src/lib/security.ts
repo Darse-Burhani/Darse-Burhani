@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import fs from "fs";
 import path from "path";
+import { getSessionUser } from "../auth";
 
 export interface AuditLogEntry {
   id: string;
@@ -330,8 +331,11 @@ export function createRateLimiter(
         return next();
       }
 
-      // 2. Identify client by authenticated user ID if present, otherwise by resolved IP
-      const userId = (req as any).auth?.user?.id || (req as any).session?.user?.id;
+      // 2. Identify client by authenticated user ID if present (including JWT/cookie before requireAuth), otherwise by resolved IP
+      const userId =
+        (req as any).auth?.user?.id ||
+        (req as any).session?.user?.id ||
+        getSessionUser(req)?.id;
       const clientIdentifier = userId ? `user_${userId}` : ip;
       const key = `${endpointKey}:${clientIdentifier}`;
       const now = Date.now();

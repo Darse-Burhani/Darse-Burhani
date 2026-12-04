@@ -1266,45 +1266,6 @@ export default function AdminTalabatProfilesPage() {
         </div>
       </div>
 
-      {/* ── Department Completion Progress Bar ── */}
-      {totalStudents > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#0b2545]" />
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                Department Completion Progress (Darajah 4)
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold text-slate-500">
-              Target Deadline: <strong className="text-rose-700">8 December</strong>
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            {departmentCompletionStats.map((dept) => (
-              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
-                  <span className="truncate">{dept.label}</span>
-                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
-                </div>
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      dept.pct === 100
-                        ? "bg-emerald-600"
-                        : dept.pct >= 50
-                          ? "bg-amber-500"
-                          : "bg-rose-500"
-                    }`}
-                    style={{ width: `${dept.pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* ── Stat Summary Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
         {/* Total Cohort */}
@@ -1466,45 +1427,6 @@ export default function AdminTalabatProfilesPage() {
         </div>
       </div>
 
-      {/* ── Department Completion Progress Bar ── */}
-      {totalStudents > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#0b2545]" />
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                Department Completion Progress (Darajah 4)
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold text-slate-500">
-              Target Deadline: <strong className="text-rose-700">8 December</strong>
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            {departmentCompletionStats.map((dept) => (
-              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
-                  <span className="truncate">{dept.label}</span>
-                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
-                </div>
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      dept.pct === 100
-                        ? "bg-emerald-600"
-                        : dept.pct >= 50
-                          ? "bg-amber-500"
-                          : "bg-rose-500"
-                    }`}
-                    style={{ width: `${dept.pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* ── Search & Filter Controls ── */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col lg:flex-row gap-4 justify-between items-center">
         <div className="relative w-full lg:w-80">
@@ -1545,45 +1467,6 @@ export default function AdminTalabatProfilesPage() {
           ))}
         </div>
       </div>
-
-      {/* ── Department Completion Progress Bar ── */}
-      {totalStudents > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#0b2545]" />
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                Department Completion Progress (Darajah 4)
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold text-slate-500">
-              Target Deadline: <strong className="text-rose-700">8 December</strong>
-            </span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            {departmentCompletionStats.map((dept) => (
-              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
-                  <span className="truncate">{dept.label}</span>
-                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
-                </div>
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      dept.pct === 100
-                        ? "bg-emerald-600"
-                        : dept.pct >= 50
-                          ? "bg-amber-500"
-                          : "bg-rose-500"
-                    }`}
-                    style={{ width: `${dept.pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* ── Bulk Action Banner (when students are selected) ── */}
       {selectedStudentIds.size > 0 && (

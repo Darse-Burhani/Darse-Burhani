@@ -201,13 +201,24 @@ router.post("/", requireAuth, (req, res) => {
 
     // Persist in Supabase Postgres so uploads survive container restarts/redeploys
     try {
-      const fileBuffer = fs.readFileSync(filePath);
-      await savePersistentUpload(req.file.filename, req.file.mimetype || "image/jpeg", fileBuffer);
+      const fileBuffer = await fs.promises.readFile(filePath);
+      const rawMime = (req.file.mimetype || "image/jpeg").toLowerCase();
+      const normalizedMime =
+        rawMime === "image/jpg" || rawMime === "image/pjpeg" || rawMime === "image/jfif"
+          ? "image/jpeg"
+          : rawMime === "image/x-png"
+            ? "image/png"
+            : rawMime;
+      await savePersistentUpload(req.file.filename, normalizedMime, fileBuffer);
     } catch (persistErr) {
       console.error("[upload] Failed to persist upload to Supabase:", persistErr);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to save uploaded image to database storage. Please try again.",
+      });
     }
 
-    res.json({ success: true, url: `/uploads/${req.file.filename}` });
+    res.json({ success: true, url: `/uploads/${req.file.filename}`, persistedInDatabase: true });
   });
 });
 

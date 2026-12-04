@@ -85,6 +85,10 @@ export function cleanAvatarUrl(url: string | null | undefined, role: string): st
     .replace(/^\/uploads\/Parents\//i, "/uploads/parents/");
 }
 
+const SESSION_VERIFY_CACHE_TTL_MS = 15_000;
+const SESSION_VERIFY_CACHE_MAX = 500;
+const sessionVerifyCache = new Map<string, { user: SessionUser; expiresAt: number }>();
+
 export function getSessionUser(req: Request): SessionUser | null {
   let token = req.cookies?.[COOKIE_NAME];
   if (!token) {
@@ -97,10 +101,20 @@ export function getSessionUser(req: Request): SessionUser | null {
     }
   }
   if (!token) return null;
+
+  const now = Date.now();
+  const cached = sessionVerifyCache.get(token);
+  if (cached) {
+    if (cached.expiresAt > now) {
+      return cached.user;
+    }
+    sessionVerifyCache.delete(token);
+  }
+
   try {
-    const payload = jwt.verify(token, getSecret()) as SessionUser;
+    const payload = jwt.verify(token, getSecret()) as SessionUser & { exp?: number };
     if (!payload || !payload.id || !payload.role) return null;
-    return {
+    const user: SessionUser = {
       id: payload.id,
       email: payload.email,
       firstName: payload.firstName,
@@ -108,6 +122,18 @@ export function getSessionUser(req: Request): SessionUser | null {
       role: payload.role,
       avatarUrl: cleanAvatarUrl(payload.avatarUrl, payload.role),
     };
+
+    const jwtExpMs = typeof payload.exp === "number" ? payload.exp * 1000 : now + SESSION_VERIFY_CACHE_TTL_MS;
+    const expiresAt = Math.min(now + SESSION_VERIFY_CACHE_TTL_MS, jwtExpMs);
+    if (expiresAt > now) {
+      if (sessionVerifyCache.size >= SESSION_VERIFY_CACHE_MAX) {
+        const oldestKey = sessionVerifyCache.keys().next().value;
+        if (oldestKey !== undefined) sessionVerifyCache.delete(oldestKey);
+      }
+      sessionVerifyCache.set(token, { user, expiresAt });
+    }
+
+    return user;
   } catch {
     return null;
   }

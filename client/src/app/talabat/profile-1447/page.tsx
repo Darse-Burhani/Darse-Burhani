@@ -86,6 +86,31 @@ export default function TalabatProfile1447Page() {
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [restoredDraftAt, setRestoredDraftAt] = useState<string | null>(null);
+  const [serverProfileSnapshot, setServerProfileSnapshot] = useState<TalabatProfileData | null>(null);
+  const draftHydratedRef = React.useRef<boolean>(false);
+
+  const getDraftStorageKey = (studentId?: string | null) =>
+    `talabat_profile_1447_draft:${studentId || "self"}`;
+
+  const authFetch = (url: string, init?: RequestInit) => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("sis_jwt_token") : null;
+    const headers = new Headers(init?.headers || {});
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    return fetch(url, {
+      credentials: "include",
+      ...init,
+      headers,
+    });
+  };
+
+  const padMinThree = (arr?: string[]) => {
+    const base = Array.isArray(arr) ? [...arr] : [];
+    while (base.length < 3) base.push("");
+    return base;
+  };
 
   const validateProfileForSubmission = (data: TalabatProfileData): string[] => {
     const missing: string[] = [];
@@ -99,7 +124,8 @@ export default function TalabatProfile1447Page() {
     if (!data.vatan?.trim()) missing.push("Vatan / Native Town");
     if (!data.nationality?.trim()) missing.push("Nationality");
     if (!data.dob?.trim()) missing.push("Date of Birth");
-    if (!data.age || String(data.age).trim() === "") missing.push("Age");
+    const parsedAge = parseInt(String(data.age ?? ""), 10);
+    if (!Number.isFinite(parsedAge) || parsedAge <= 0) missing.push("Age");
     if (!data.fatherName?.trim()) missing.push("Father Name");
     if (!data.fatherOccupation?.trim()) missing.push("Father Occupation");
     if (!data.motherName?.trim()) missing.push("Mother Name");
@@ -140,9 +166,11 @@ export default function TalabatProfile1447Page() {
   const fetchProfile = async (targetStudentId?: string) => {
     try {
       setLoading(true);
+      draftHydratedRef.current = false;
+      setRestoredDraftAt(null);
       const effectiveId = targetStudentId || selectedChildId;
       const url = effectiveId ? `/api/talabat-profile/me?studentId=${effectiveId}` : "/api/talabat-profile/me";
-      const res = await fetch(url);
+      const res = await authFetch(url);
       const data = await res.json();
 
       if (!data.success) {
@@ -160,6 +188,7 @@ export default function TalabatProfile1447Page() {
           setActiveTab("edit");
         }
       }
+      const resolvedStudentId = data.studentInfo?.id || effectiveId || "self";
       if (data.studentInfo) {
         setStudentInfo(data.studentInfo);
         if (data.studentInfo.id) setSelectedChildId(data.studentInfo.id);
@@ -167,21 +196,76 @@ export default function TalabatProfile1447Page() {
       if (data.availableChildren) setAvailableChildren(data.availableChildren);
 
       if (data.isGrade4 && data.profile) {
-        setFormData({
+        const serverData: TalabatProfileData = {
           ...data.profile,
-          strengths: Array.isArray(data.profile.strengths) && data.profile.strengths.length > 0
-            ? data.profile.strengths
-            : ["", "", ""],
-          weaknesses: Array.isArray(data.profile.weaknesses) && data.profile.weaknesses.length > 0
-            ? data.profile.weaknesses
-            : ["", "", ""],
-        });
+          strengths: padMinThree(data.profile.strengths),
+          weaknesses: padMinThree(data.profile.weaknesses),
+        };
+        setServerProfileSnapshot(serverData);
+
+        let hydrated = serverData;
+        if (typeof window !== "undefined") {
+          try {
+            const rawDraft = localStorage.getItem(getDraftStorageKey(resolvedStudentId));
+            if (rawDraft) {
+              const parsed = JSON.parse(rawDraft) as { data?: TalabatProfileData; savedAt?: string };
+              if (parsed?.data && typeof parsed.data === "object") {
+                hydrated = {
+                  ...serverData,
+                  ...parsed.data,
+                  status: serverData.status,
+                  strengths: padMinThree(parsed.data.strengths),
+                  weaknesses: padMinThree(parsed.data.weaknesses),
+                };
+                setRestoredDraftAt(parsed.savedAt || new Date().toISOString());
+                setActiveTab("edit");
+              }
+            }
+          } catch {
+            // Ignore malformed local draft
+          }
+        }
+        setFormData(hydrated);
+        draftHydratedRef.current = true;
       }
     } catch (err: any) {
       setNotification({ type: "error", text: err.message || "Failed to load profile" });
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (loading || !isGrade4 || !draftHydratedRef.current || typeof window === "undefined") return;
+    const activeStudentId = studentInfo?.id || selectedChildId || "self";
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(
+          getDraftStorageKey(activeStudentId),
+          JSON.stringify({
+            savedAt: new Date().toISOString(),
+            data: formData,
+          })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [formData, loading, isGrade4, studentInfo?.id, selectedChildId]);
+
+  const discardUnsavedDraft = () => {
+    const activeStudentId = studentInfo?.id || selectedChildId || "self";
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(getDraftStorageKey(activeStudentId));
+      } catch {}
+    }
+    if (serverProfileSnapshot) {
+      setFormData(serverProfileSnapshot);
+    }
+    setRestoredDraftAt(null);
+    setNotification({ type: "success", text: "Unsaved local draft discarded. Showing last saved server data." });
   };
 
   const renderPhotoUploadField = (
@@ -241,34 +325,6 @@ export default function TalabatProfile1447Page() {
                   (e.target as HTMLElement).style.display = "none";
                 }}
               />
-              {/* Overlay with Zoom, Change & Remove actions */}
-              <div className="absolute inset-0 bg-slate-900/65 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
-                <button
-                  type="button"
-                  onClick={() => setLightboxImg({ url: photoUrl, title: label })}
-                  className="px-3 py-1.5 bg-white/90 hover:bg-white text-slate-900 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow transition-all cursor-pointer"
-                >
-                  <ZoomIn className="w-3.5 h-3.5 text-blue-600" />
-                  Inspect Full
-                </button>
-                <div className="flex items-center gap-1.5">
-                  <label
-                    htmlFor={inputId}
-                    className="px-2.5 py-1.5 bg-white text-slate-900 rounded-lg text-xs font-bold flex items-center gap-1 shadow hover:bg-slate-100 cursor-pointer transition-all"
-                  >
-                    <Upload className="w-3 h-3 text-emerald-700" />
-                    Change
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => handleRemovePhoto(field)}
-                    className="px-2.5 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow hover:bg-rose-700 cursor-pointer transition-all"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    Remove
-                  </button>
-                </div>
-              </div>
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center select-none">
@@ -434,7 +490,7 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
       const fd = new FormData();
       fd.append("file", processedFile);
 
-      const res = await fetch("/api/upload", {
+      const res = await authFetch("/api/upload", {
         method: "POST",
         body: fd,
       });
@@ -501,7 +557,7 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
         setMissingFields([]);
       }
 
-      const res = await fetch("/api/talabat-profile/me", {
+      const res = await authFetch("/api/talabat-profile/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -513,7 +569,15 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
 
       const data = await res.json();
       if (data.success) {
-        setFormData((prev) => ({ ...prev, status: submitStatus }));
+        const updatedProfile = { ...formData, status: submitStatus };
+        setFormData(updatedProfile);
+        setServerProfileSnapshot(updatedProfile);
+        setRestoredDraftAt(null);
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem(getDraftStorageKey(studentInfo?.id || selectedChildId || "self"));
+          } catch {}
+        }
         setNotification({
           type: "success",
           text: submitStatus === "SUBMITTED"
@@ -790,6 +854,27 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
               </select>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ── Dynamic Unsaved Draft Resume Banner ── */}
+      {restoredDraftAt && (
+        <div className="mb-6 bg-amber-50 border border-amber-300 rounded-2xl p-4 text-amber-950 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs">
+            <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>
+              <strong>Unsaved work resumed automatically</strong> (saved locally at{" "}
+              {new Date(restoredDraftAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}).
+              Click &quot;Save Draft&quot; or &quot;Submit&quot; to save to the server.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={discardUnsavedDraft}
+            className="px-3 py-1.5 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs font-bold text-amber-900 cursor-pointer shrink-0"
+          >
+            Discard Unsaved
+          </button>
         </div>
       )}
 
@@ -1121,7 +1206,7 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
                     </label>
                     <input
                       type="text"
-                      value={formData.motherOccupation || "Homemaker"}
+                      value={formData.motherOccupation ?? ""}
                       onChange={(e) => setFormData({ ...formData, motherOccupation: e.target.value })}
                       placeholder="Homemaker"
                       className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-700 focus:outline-none transition-all ${
@@ -1533,12 +1618,12 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
             </div>
           )}
 
-          {/* ── Form Actions Bottom Bar ── */}
-          <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur border border-slate-300 p-4 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4">
+          {/* ── Form Actions Bottom Bar (Inline, non-overlapping) ── */}
+          <div className="bg-white border border-slate-300 p-4 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 text-xs text-slate-600">
               <div className="flex items-center gap-1.5 font-medium">
                 <Clock className="w-4 h-4 text-emerald-700" />
-                <span>All fields are mandatory, including all 3 passport photos — data is only stored when you explicitly "Save Draft" or "Submit".</span>
+                <span>All fields and all 3 passport photos are strictly required to submit. Unsaved edits auto-resume locally until saved to the server.</span>
               </div>
               {missingFields.length > 0 && (
                 <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">

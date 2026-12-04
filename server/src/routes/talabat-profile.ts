@@ -681,7 +681,8 @@ router.put("/me", requireAuth, async (req, res) => {
     if (!body.vatan?.trim()) missingFields.push("Vatan / Native Town");
     if (!body.nationality?.trim()) missingFields.push("Nationality");
     if (!body.dob?.trim()) missingFields.push("Date of Birth");
-    if (!body.age) missingFields.push("Age");
+    const parsedAge = parseInt(String(body.age ?? ""), 10);
+    if (!Number.isFinite(parsedAge) || parsedAge <= 0) missingFields.push("Age");
     if (!body.fatherName?.trim()) missingFields.push("Father Name");
     if (!body.fatherOccupation?.trim()) missingFields.push("Father Occupation");
     if (!body.motherName?.trim()) missingFields.push("Mother Name");
@@ -874,42 +875,51 @@ router.put("/me", requireAuth, async (req, res) => {
     }
   }
 
-  // If submitted, dispatch notifications to administration, student, and parents
+  // If submitted, dispatch notifications asynchronously so HTTP response returns immediately under concurrent load
   if (status === "SUBMITTED" && studentProfileId) {
-    try {
-      const studentName = body.name || "Darajah 4 Student";
-      const admins = await prisma.user.findMany({
-        where: { role: "ADMIN", isActive: true },
-        select: { id: true },
-      });
-      if (admins.length > 0) {
-        await prisma.notification.createMany({
-          data: admins.map((a) => ({
-            userId: a.id,
-            title: `📄 Talabat 1447 Profile Submitted: ${studentName}`,
-            body: `${studentName} (Darajah 4 / Rabea) has submitted their complete 1447 H profile report for review.`,
-            type: "ALERT",
-            link: "/admin/talabat-profiles",
-            priority: "HIGH",
-          })),
+    const submittedStudentId = studentProfileId;
+    const studentName = body.name || "Darajah 4 Student";
+    void (async () => {
+      try {
+        const admins = await prisma.user.findMany({
+          where: { role: "ADMIN", isActive: true },
+          select: { id: true },
         });
-        sendPushToUsers(admins.map((a) => a.id), {
-          title: `📄 Profile Submitted: ${studentName}`,
-          body: `1447 H profile submitted for Darajah 4 review.`,
-          url: "/admin/talabat-profiles",
-        }).catch(() => {});
-      }
+        if (admins.length > 0) {
+          await prisma.notification.createMany({
+            data: admins.map((a) => ({
+              userId: a.id,
+              title: `📄 Talabat 1447 Profile Submitted: ${studentName}`,
+              body: `${studentName} (Darajah 4 / Rabea) has submitted their complete 1447 H profile report for review.`,
+              type: "ALERT",
+              link: "/admin/talabat-profiles",
+              priority: "HIGH",
+            })),
+          });
+          sendPushToUsers(admins.map((a) => a.id), {
+            title: `📄 Profile Submitted: ${studentName}`,
+            body: `1447 H profile submitted for Darajah 4 review.`,
+            url: "/admin/talabat-profiles",
+          }).catch(() => {});
+        }
 
-      notifyStudentAndParents(
-        studentProfileId,
-        "📄 Profile Submitted (1447 H)",
-        `Your 1447 H profile report for ${studentName} has been submitted successfully to administration for faculty review.`,
-        "/talabat/profile-1447"
-      ).catch(() => {});
-    } catch (notifErr) {
-      console.warn("[talabat-profile] submission notification error:", notifErr);
-    }
+        await notifyStudentAndParents(
+          submittedStudentId,
+          "📄 Profile Submitted (1447 H)",
+          `Your 1447 H profile report for ${studentName} has been submitted successfully to administration for faculty review.`,
+          "/talabat/profile-1447"
+        );
+      } catch (notifErr) {
+        console.warn("[talabat-profile] submission notification error:", notifErr);
+      }
+    })();
   }
+
+  cache.invalidateTag("talabatprofile1447");
+  cache.invalidateTag("studentprofile");
+  cache.invalidateTag("talabat-dashboard");
+  cache.invalidateTag("parent-dashboard");
+  cache.invalidateTag("dashboard");
 
   return res.json({
     success: true,
@@ -1604,6 +1614,10 @@ router.put("/remarks/:studentId", requireAuth, async (req, res) => {
     update: updateFields,
   });
   cache.invalidateTag("talabatprofile1447");
+  cache.invalidateTag("studentprofile");
+  cache.invalidateTag("talabat-dashboard");
+  cache.invalidateTag("parent-dashboard");
+  cache.invalidateTag("dashboard");
 
   // Notify Student and Parents of faculty remarks & performance evaluation
   const remarksStudentName = `${student.user.firstName} ${student.user.lastName}`.trim();
@@ -1701,6 +1715,10 @@ router.put("/admin/profile/:studentId", requireAuth, async (req, res) => {
     update: dataToUpdate,
   });
   cache.invalidateTag("talabatprofile1447");
+  cache.invalidateTag("studentprofile");
+  cache.invalidateTag("talabat-dashboard");
+  cache.invalidateTag("parent-dashboard");
+  cache.invalidateTag("dashboard");
 
   // Sync basic profile fields to StudentProfile
   const spUpdates: any = {};
