@@ -35,7 +35,17 @@ export function buildRemarksReminderEmailHtml(params: RemarksReminderEmailParams
   const facultyName = escapeHtml(params.facultyName || "Faculty Member");
   const departmentLabel = escapeHtml(params.departmentLabel || "Tadreeb al fanni");
   const deadlineText = escapeHtml(params.deadlineText || "8 December");
-  const baseUrl = (params.portalUrl || process.env.CLIENT_URL || "https://darseburhani.com").replace(/\/+$/, "");
+  const rawUrl = (
+    params.portalUrl ||
+    process.env.PUBLIC_APP_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.APP_URL ||
+    "https://www.darseburhani-galiakot.org"
+  ).replace(/\/+$/, "");
+  const baseUrl =
+    rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")
+      ? "https://www.darseburhani-galiakot.org"
+      : rawUrl;
   const loginUrl = `${baseUrl}/login`;
   const targetPortalUrl = `${baseUrl}/teacher/talabat-profiles`;
   const logoSrc = params.logoUrl || `${baseUrl}/logo.png`;
