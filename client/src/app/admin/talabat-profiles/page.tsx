@@ -40,9 +40,22 @@ import {
   Activity,
   Layers,
   Mail,
+  Activity as PulseIcon,
+  Bot,
 } from "lucide-react";
 import type { TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
 import type { BulkStudentTarget } from "@/components/talabat/TalabatBulkDownloadModal";
+import {
+  ADMIN_EVALUATION_TABS,
+  normalizeImgSrc,
+  type StudentListItem,
+  type TabDelegationTeacher,
+  type TeachingFacultyMember,
+} from "@/components/admin/yearly-profile/constants";
+import { TrackingAutomationPanel } from "@/components/admin/yearly-profile/TrackingAutomationPanel";
+
+export { ADMIN_EVALUATION_TABS };
+export type { TabDelegationTeacher };
 
 const TalabatProfileDocument = React.lazy(() =>
   import("@/components/talabat/TalabatProfileDocument").then((m) => ({ default: m.TalabatProfileDocument }))
@@ -51,72 +64,8 @@ const TalabatBulkDownloadModal = React.lazy(() =>
   import("@/components/talabat/TalabatBulkDownloadModal").then((m) => ({ default: m.TalabatBulkDownloadModal }))
 );
 
-const normalizeImgSrc = (url?: string | null): string => {
-  if (!url || typeof url !== "string") return "";
-  const trimmed = url.trim();
-  if (!trimmed || trimmed === "null" || trimmed === "undefined") return "";
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("/")) {
-    return trimmed;
-  }
-  return "/" + trimmed;
-};
-
-interface StudentListItem {
-  studentId: string;
-  idNo: string;
-  its: string;
-  name: string;
-  email: string;
-  avatarUrl?: string | null;
-  grade: string;
-  section: string;
-  status: string;
-  hasProfile: boolean;
-  studentPhotoUrl?: string | null;
-  fatherPhotoUrl?: string | null;
-  motherPhotoUrl?: string | null;
-  hasStudentPhoto?: boolean;
-  hasFatherPhoto?: boolean;
-  hasMotherPhoto?: boolean;
-  ratings?: {
-    behaviour?: number | null;
-    communication?: number | null;
-    dedication?: number | null;
-    discipline?: number | null;
-    hasRemarks?: boolean;
-  } | null;
-  departmentResponses?: Record<string, boolean>;
-  filledCount?: number;
-  totalDepartments?: number;
-  remarksPreview?: Record<string, string | null> | null;
-  updatedAt?: string | null;
-}
-
-export const ADMIN_EVALUATION_TABS = [
-  { id: "masool", short: "M", label: "Class Masul", arLabel: "المسؤول عن الدرجة", icon: Award, desc: "General conduct, participation & student demeanor" },
-  { id: "tahfeez", short: "Th", label: "Tahfeez Department", arLabel: "عن التحفيظ", icon: BookOpen, desc: "Hifz al-Quran progress, sincerity and recitation" },
-  { id: "taleem", short: "Tl", label: "Ta'leem / Academic", arLabel: "عن التعليم", icon: GraduationCap, desc: "Academic level, class engagement and comprehension" },
-  { id: "tadeeb", short: "Td", label: "Ta'deeb & Akhlaaq", arLabel: "عن التأديب والرياضة", icon: ShieldCheck, desc: "Manners, morals and adherence to institutional norms" },
-  { id: "tanzeem", short: "Tz", label: "Tanzeem & Attendance", arLabel: "عن التنظيم", icon: Clock, desc: "Punctuality, prayer attendance and daily routines" },
-  { id: "sports", short: "Sp", label: "Sports & Athletics", arLabel: "عن خيمة الرياضة", icon: Activity, desc: "Physical education, sports events and athletic spirit" },
-  { id: "maktabat", short: "Mk", label: "Maktabat / Library", arLabel: "المكتبة", icon: BookOpen, desc: "Reading habits, library utilization and issued books" },
-  { id: "skills", short: "Sk", label: "Art & IT Skills", arLabel: "عن الفن والمهارة", icon: Sparkles, desc: "Special talents, computer/coding skills and hobbies" },
-  { id: "otherExams", short: "Ex", label: "External Board Exams", arLabel: "عن الامتحانات الأخرى", icon: Layers, desc: "Board exams (10th/12th), NIOS or external certifications" },
-  { id: "counselling", short: "Cn", label: "Counselling & Career", arLabel: "الإرشاد والتوجيه", icon: HeartHandshake, desc: "Confidential guidance, career trajectory and counselling" },
-  { id: "ratings", short: "★", label: "5-Star Ratings", arLabel: "التقييم العام", icon: Star, desc: "Behaviour, Communication, Dedication, Discipline" },
-];
-
-export interface TabDelegationTeacher {
-  teacherId: string;
-  userId: string;
-  name: string;
-  email: string;
-  avatarUrl?: string | null;
-  isAllTabs: boolean;
-  assignedTabs: string[];
-}
-
 export default function AdminTalabatProfilesPage() {
+  const [adminWorkspaceTab, setAdminWorkspaceTab] = useState<"COHORT" | "TRACKING">("COHORT");
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<StudentListItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -152,7 +101,7 @@ export default function AdminTalabatProfilesPage() {
   const [dedicationRating, setDedicationRating] = useState<number>(5);
   const [disciplineRating, setDisciplineRating] = useState<number>(5);
 
-  // 10 Granular Category Remarks
+  // 9 Granular Category Remarks + Ratings
   const [remarksMasool, setRemarksMasool] = useState<string>("");
   const [remarksTahfeez, setRemarksTahfeez] = useState<string>("");
   const [remarksTaleem, setRemarksTaleem] = useState<string>("");
@@ -162,12 +111,9 @@ export default function AdminTalabatProfilesPage() {
   const [remarksMaktabat, setRemarksMaktabat] = useState<string>("");
   const [remarksSkills, setRemarksSkills] = useState<string>("");
   const [remarksOtherExams, setRemarksOtherExams] = useState<string>("");
-  const [remarksCounselling, setRemarksCounselling] = useState<string>("");
-  const [counsellingNotes, setCounsellingNotes] = useState<string>("");
 
   const [savingRemarks, setSavingRemarks] = useState(false);
-  const [savingCounsellor, setSavingCounsellor] = useState(false);
-  const [modalViewTab, setModalViewTab] = useState<"fill" | "counsellor" | "edit-profile" | "document">("fill");
+  const [modalViewTab, setModalViewTab] = useState<"fill" | "edit-profile" | "document">("fill");
   const [adminReviewStatus, setAdminReviewStatus] = useState<string>("REVIEWED");
   const [showStudentDetailsAbove, setShowStudentDetailsAbove] = useState(true);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -175,24 +121,6 @@ export default function AdminTalabatProfilesPage() {
   // Full admin editing state
   const [savingAdminProfile, setSavingAdminProfile] = useState(false);
   const [editProfileForm, setEditProfileForm] = useState<Partial<TalabatProfileData>>({});
-
-  // Teaching faculty assignments state (restricted strictly to teachers assigned subjects for teaching)
-  interface TeachingFacultyMember {
-    id: string;
-    teacherProfileId: string;
-    name: string;
-    email: string;
-    employeeId: string;
-    its: string;
-    department: string;
-    avatarUrl?: string | null;
-    subjects: string[];
-    classes: string[];
-    masoolClasses: string[];
-    canEditRemarks: boolean;
-    canEditCounsellor: boolean;
-    isMasterAdmin: boolean;
-  }
 
   const [showAssignFacultyModal, setShowAssignFacultyModal] = useState(false);
   const [loadingFaculty, setLoadingFaculty] = useState(false);
@@ -339,10 +267,9 @@ export default function AdminTalabatProfilesPage() {
 
   const handleToggleFacultyPermission = async (
     teacher: TeachingFacultyMember,
-    permType: "remarks" | "counsellor"
+    permType: "remarks"
   ) => {
     const newRemarks = permType === "remarks" ? !teacher.canEditRemarks : teacher.canEditRemarks;
-    const newCounsellor = permType === "counsellor" ? !teacher.canEditCounsellor : teacher.canEditCounsellor;
 
     // Optimistic update
     setTeachingFacultyList((prev) =>
@@ -351,7 +278,6 @@ export default function AdminTalabatProfilesPage() {
           ? {
             ...t,
             canEditRemarks: newRemarks,
-            canEditCounsellor: newCounsellor,
           }
           : t
       )
@@ -366,18 +292,16 @@ export default function AdminTalabatProfilesPage() {
         body: JSON.stringify({
           teacherUserId: teacher.id,
           teacherProfileId: teacher.teacherProfileId,
-          canEditRemarks: permType === "remarks" ? newRemarks : undefined,
-          canEditCounsellor: permType === "counsellor" ? newCounsellor : undefined,
+          canEditRemarks: newRemarks,
         }),
       });
       const data = await res.json();
       if (data.success) {
         setFacultyMsg({
           type: "success",
-          text: `Permissions updated for ${teacher.name}: ${permType === "remarks"
-            ? newRemarks ? "Remarks editing granted" : "Remarks editing locked"
-            : newCounsellor ? "Counsellor access granted" : "Counsellor access restricted"
-            }`,
+          text: `Permissions updated for ${teacher.name}: ${
+            newRemarks ? "Remarks editing granted" : "Remarks editing locked"
+          }`,
         });
       } else {
         // Rollback
@@ -438,7 +362,7 @@ export default function AdminTalabatProfilesPage() {
 
   const openStudentModal = async (
     studentId: string,
-    defaultTab: "fill" | "counsellor" | "edit-profile" | "document" = "fill",
+    defaultTab: "fill" | "edit-profile" | "document" = "fill",
     focusDepartmentTab?: string
   ) => {
     setSelectedStudentId(studentId);
@@ -503,8 +427,6 @@ export default function AdminTalabatProfilesPage() {
         setRemarksMaktabat(p.remarksMaktabat || "");
         setRemarksSkills(p.remarksSkills || "");
         setRemarksOtherExams(p.remarksOtherExams || "");
-        setRemarksCounselling(p.remarksCounselling || "");
-        setCounsellingNotes(p.counsellingNotes || "");
 
         setInitialRemarksSnapshot(
           JSON.stringify({
@@ -522,8 +444,6 @@ export default function AdminTalabatProfilesPage() {
             remarksMaktabat: p.remarksMaktabat || "",
             remarksSkills: p.remarksSkills || "",
             remarksOtherExams: p.remarksOtherExams || "",
-            remarksCounselling: p.remarksCounselling || "",
-            counsellingNotes: p.counsellingNotes || "",
           })
         );
       }
@@ -557,8 +477,6 @@ export default function AdminTalabatProfilesPage() {
           remarksMaktabat,
           remarksSkills,
           remarksOtherExams,
-          remarksCounselling,
-          counsellingNotes,
           masoolRemarks: remarksMasool,
         }),
       });
@@ -581,8 +499,6 @@ export default function AdminTalabatProfilesPage() {
             remarksMaktabat,
             remarksSkills,
             remarksOtherExams,
-            remarksCounselling,
-            counsellingNotes,
           })
         );
         if (activeProfile) {
@@ -601,8 +517,6 @@ export default function AdminTalabatProfilesPage() {
             remarksMaktabat,
             remarksSkills,
             remarksOtherExams,
-            remarksCounselling,
-            counsellingNotes,
             masoolRemarks: remarksMasool,
             status: adminReviewStatus,
           });
@@ -617,7 +531,6 @@ export default function AdminTalabatProfilesPage() {
           maktabat: Boolean(remarksMaktabat.trim()),
           skills: Boolean(remarksSkills.trim()),
           otherExams: Boolean(remarksOtherExams.trim()),
-          counselling: Boolean(remarksCounselling.trim() || counsellingNotes.trim()),
           ratings: Boolean(behaviourRating || disciplineRating || dedicationRating || communicationRating),
         };
         const updatedFilledCount = Object.values(updatedDeptResponses).filter(Boolean).length;
@@ -640,7 +553,6 @@ export default function AdminTalabatProfilesPage() {
                   maktabat: remarksMaktabat || null,
                   skills: remarksSkills || null,
                   otherExams: remarksOtherExams || null,
-                  counselling: remarksCounselling || null,
                 },
                 ratings: {
                   behaviour: behaviourRating,
@@ -675,41 +587,6 @@ export default function AdminTalabatProfilesPage() {
       setFeedbackMsg({ type: "error", text: err.message || "Network error" });
     } finally {
       setSavingRemarks(false);
-    }
-  };
-
-  const handleSaveCounsellorRemarks = async () => {
-    if (!selectedStudentId) return;
-    try {
-      setSavingCounsellor(true);
-      setFeedbackMsg(null);
-      const res = await fetch(`/api/talabat-profile/remarks/${selectedStudentId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          remarksCounselling,
-          counsellingNotes,
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setFeedbackMsg({ type: "success", text: "Counsellor remarks and guidance saved & synced successfully!" });
-        if (activeProfile) {
-          setActiveProfile({
-            ...activeProfile,
-            remarksCounselling,
-            counsellingNotes,
-            status: "REVIEWED",
-          });
-        }
-        fetchList(true);
-      } else {
-        setFeedbackMsg({ type: "error", text: data.error || "Failed to save counsellor remarks" });
-      }
-    } catch (err: any) {
-      setFeedbackMsg({ type: "error", text: err.message || "Network error while saving counsellor remarks" });
-    } finally {
-      setSavingCounsellor(false);
     }
   };
 
@@ -946,8 +823,8 @@ export default function AdminTalabatProfilesPage() {
     if (statusFilter === "SUBMITTED") return matchesSearch && s.status === "SUBMITTED";
     if (statusFilter === "REVIEWED") return matchesSearch && s.status === "REVIEWED";
     if (statusFilter === "PENDING") return matchesSearch && (s.status === "DRAFT" || s.status === "NOT_STARTED");
-    if (statusFilter === "ALL_RESPONSES") return matchesSearch && (s.filledCount === 11);
-    if (statusFilter === "PARTIAL_RESPONSES") return matchesSearch && (s.filledCount !== undefined && s.filledCount > 0 && s.filledCount < 11);
+    if (statusFilter === "ALL_RESPONSES") return matchesSearch && (s.filledCount === 10);
+    if (statusFilter === "PARTIAL_RESPONSES") return matchesSearch && (s.filledCount !== undefined && s.filledCount > 0 && s.filledCount < 10);
     if (statusFilter === "NO_RESPONSES") return matchesSearch && (!s.filledCount || s.filledCount === 0);
     if (statusFilter === "MISSING_PARENT_PHOTOS") return matchesSearch && (!s.hasFatherPhoto || !s.hasMotherPhoto);
     if (statusFilter === "PHOTOS_COMPLETE") return matchesSearch && !!(s.hasFatherPhoto && s.hasMotherPhoto && s.hasStudentPhoto);
@@ -977,8 +854,8 @@ export default function AdminTalabatProfilesPage() {
   const submittedCount = studentList.filter((s) => s.status === "SUBMITTED").length;
   const reviewedCount = studentList.filter((s) => s.status === "REVIEWED").length;
   const pendingCount = studentList.filter((s) => s.status === "DRAFT" || s.status === "NOT_STARTED").length;
-  const allResponsesCount = studentList.filter((s) => s.filledCount === 11).length;
-  const partialResponsesCount = studentList.filter((s) => s.filledCount !== undefined && s.filledCount > 0 && s.filledCount < 11).length;
+  const allResponsesCount = studentList.filter((s) => s.filledCount === 10).length;
+  const partialResponsesCount = studentList.filter((s) => s.filledCount !== undefined && s.filledCount > 0 && s.filledCount < 10).length;
   const missingPhotosCount = studentList.filter((s) => !s.hasFatherPhoto || !s.hasMotherPhoto).length;
   const photosCompleteCount = studentList.filter((s) => s.hasFatherPhoto && s.hasMotherPhoto && s.hasStudentPhoto).length;
 
@@ -991,16 +868,16 @@ export default function AdminTalabatProfilesPage() {
   );
   const avgDiscipline = evaluatedStudents.length
     ? (evaluatedStudents.reduce((acc, s) => acc + (s.ratings?.discipline || 0), 0) / evaluatedStudents.length).toFixed(1)
-    : "—";
+    : "â€”";
   const avgDedication = evaluatedStudents.length
     ? (evaluatedStudents.reduce((acc, s) => acc + (s.ratings?.dedication || 0), 0) / evaluatedStudents.length).toFixed(1)
-    : "—";
+    : "â€”";
   const avgBehaviour = evaluatedStudents.length
     ? (evaluatedStudents.reduce((acc, s) => acc + (s.ratings?.behaviour || 0), 0) / evaluatedStudents.length).toFixed(1)
-    : "—";
+    : "â€”";
   const avgCommunication = evaluatedStudents.length
     ? (evaluatedStudents.reduce((acc, s) => acc + (s.ratings?.communication || 0), 0) / evaluatedStudents.length).toFixed(1)
-    : "—";
+    : "â€”";
 
   const handleToggleSelectStudent = (studentId: string) => {
     setSelectedStudentIds((prev) => {
@@ -1133,8 +1010,6 @@ export default function AdminTalabatProfilesPage() {
       remarksMaktabat,
       remarksSkills,
       remarksOtherExams,
-      remarksCounselling,
-      counsellingNotes,
     });
     return current !== initialRemarksSnapshot;
   };
@@ -1155,7 +1030,6 @@ export default function AdminTalabatProfilesPage() {
       { key: "maktabat", label: "Maktabat" },
       { key: "skills", label: "Tadreeb al fanni" },
       { key: "otherExams", label: "Other Exams" },
-      { key: "counselling", label: "Counselling" },
       { key: "ratings", label: "Ratings" },
     ];
     const total = studentList.length;
@@ -1202,148 +1076,196 @@ export default function AdminTalabatProfilesPage() {
     }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* ── Page Header ── */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-[#1c1c1c] via-[#1c1c1c] to-[#0d0d0d] border border-emerald-700/40 text-white p-6 rounded-2xl shadow-lg border border-amber-500/20">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center border border-white/20 backdrop-blur shadow-inner">
-            <GraduationCap className="w-8 h-8 text-amber-300" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full shadow-xs">
-                1447 H
-              </span>
-              <span className="text-sm text-white/90 font-alkanz" dir="rtl">توجيه الطالب</span>
+    <div className="min-h-screen bg-[#FAF7F0] pb-24 lg:pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* â”€â”€ Fatimi Page Header â”€â”€ */}
+        <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-[#18181B] text-white p-6 rounded-3xl shadow-[0_8px_28px_-4px_rgba(34,28,18,0.18)] border border-[#C59B27]/35">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 bg-[#221C12] rounded-2xl flex items-center justify-center border border-[#F3B833]/40 shadow-inner shrink-0">
+              <GraduationCap className="w-8 h-8 text-[#F3B833]" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
-              Talabat Profiles (<span className="font-alkanz" dir="rtl">توجيه الطالب</span>)
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300">
-              1447 H student profiles, parent photos, remarks, and Excel export.
-            </p>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider bg-[#F3B833] text-[#18181B] px-2.5 py-0.5 rounded-full">
+                  1447 H
+                </span>
+                <span className="text-sm text-[#F3B833]/90 font-alkanz" dir="rtl">ØªÙˆØ¬ÙŠÙ‡ Ø§Ù„Ø·Ø§Ù„Ø¨</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 text-white">
+                Yearly Profile (<span className="font-alkanz" dir="rtl">ØªÙˆØ¬ÙŠÙ‡ Ø§Ù„Ø·Ø§Ù„Ø¨</span>)
+              </h1>
+              <p className="text-xs sm:text-sm text-[#DDD5C4]/80 mt-0.5">
+                Darajah 4 cohort profiles, 10-department faculty evaluations, and automated tracking.
+              </p>
+            </div>
+          </div>
+
+          {/* Primary Admin Actions */}
+          <div className="flex items-center gap-2.5 self-start lg:self-center flex-wrap">
+            <button
+              onClick={openReminderModal}
+              className="flex items-center gap-2 px-3.5 py-2 bg-[#F3B833] hover:bg-[#C59B27] active:scale-95 text-[#18181B] rounded-xl text-xs font-extrabold transition-all cursor-pointer shadow-xs"
+              title="Preview email and send targeted reminders to designated Janabs"
+            >
+              <Mail className="w-4 h-4" />
+              <span>Email Preview &amp; Reminder</span>
+            </button>
+
+            <button
+              onClick={() => downloadProfilesExcel()}
+              className="flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
+              title="Download all Darajah 4 profiles & remarks in Excel (.xlsx)"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-[#F3B833]" />
+              <span>Download Excel (All)</span>
+            </button>
+
+            <button
+              onClick={openAssignFacultyModal}
+              className="flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 active:scale-95 border border-[#C59B27]/50 text-[#F3B833] rounded-xl text-xs font-bold transition-all cursor-pointer"
+              title="Assign remarks editing permissions to teaching faculty only"
+            >
+              <UserCheck className="w-4 h-4" />
+              <span>Assign Remarks Access</span>
+            </button>
+
+            <button
+              onClick={() => fetchList(false)}
+              disabled={loading || isRefreshing}
+              className="flex items-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/15 active:scale-95 border border-white/15 rounded-xl text-xs font-medium text-[#DDD5C4] transition-all cursor-pointer"
+              title="Refresh cohort records immediately"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing || loading ? "animate-spin text-[#F3B833]" : ""}`} />
+              <span>Synced {lastSynced.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
+            </button>
           </div>
         </div>
 
-        {/* Sync & Faculty Assignment Controls */}
-        <div className="flex items-center gap-2.5 self-start sm:self-center flex-wrap">
-          <button
-            onClick={openReminderModal}
-            className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md"
-            title="Preview email and send targeted reminders to designated Janabs"
-          >
-            <Mail className="w-4 h-4" />
-            <span>Email Preview &amp; Reminder</span>
-          </button>
+        {/* â”€â”€ Workspace Switcher (Cohort Profiles vs Tracking & Automation) â”€â”€ */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex bg-[#F4EFE5] p-1.5 rounded-2xl border border-[#DDD5C4]/80 self-start">
+            <button
+              type="button"
+              onClick={() => setAdminWorkspaceTab("COHORT")}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 ${
+                adminWorkspaceTab === "COHORT"
+                  ? "bg-[#18181B] text-[#F3B833] shadow-xs"
+                  : "text-[#6B5F4B] hover:text-[#221C12]"
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Cohort Profiles ({totalStudents})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdminWorkspaceTab("TRACKING")}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 ${
+                adminWorkspaceTab === "TRACKING"
+                  ? "bg-[#18181B] text-[#F3B833] shadow-xs"
+                  : "text-[#6B5F4B] hover:text-[#221C12]"
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>Tracking &amp; Automation (Teachers &amp; Talabat)</span>
+            </button>
+          </div>
 
-          <button
-            onClick={() => downloadProfilesExcel()}
-            className="flex items-center gap-2 px-3.5 py-2 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
-            title="Download all Darajah 4 profiles & remarks in Excel (.xlsx)"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
-            <span>Download Excel (All)</span>
-          </button>
-
-          <button
-            onClick={openAssignFacultyModal}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-95 text-slate-950 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md"
-            title="Assign remarks editing permissions to teaching faculty only"
-          >
-            <UserCheck className="w-4 h-4 text-slate-950" />
-            <span>Assign Remarks Access</span>
-          </button>
-
-          <button
-            onClick={() => fetchList(false)}
-            disabled={loading || isRefreshing}
-            className="flex items-center gap-2 px-3 py-2 bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 rounded-xl text-xs font-medium text-white transition-all cursor-pointer backdrop-blur"
-            title="Refresh cohort records immediately"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing || loading ? "animate-spin text-amber-300" : ""}`} />
-            <span>Synced {lastSynced.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>
-          </button>
+          <div className="text-xs text-[#6B5F4B] font-medium">
+            {adminWorkspaceTab === "COHORT"
+              ? `${reviewedCount}/${totalStudents} reviewed â€¢ ${allResponsesCount} full 10/10 responses`
+              : "Live completion telemetry & scheduled multi-channel reminders"}
+          </div>
         </div>
-      </div>
 
-      {/* ── Stat Summary Cards ── */}
+        {adminWorkspaceTab === "TRACKING" ? (
+          <TrackingAutomationPanel onOpenStudent={(id) => openStudentModal(id, "fill")} />
+        ) : (
+          <>
+      {/* â”€â”€ Stat Summary Cards (Fatimi Taste Standard) â”€â”€ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
         {/* Total Cohort */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Cohort</span>
-            <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5F4B]">Total Cohort</span>
+            <span className="w-7 h-7 rounded-lg bg-[#F4EFE5] text-[#221C12] flex items-center justify-center">
               <Users className="w-3.5 h-3.5" />
             </span>
           </div>
-          <div className="text-2xl font-black text-slate-900">{totalStudents}</div>
-          <div className="text-[11px] text-slate-500 mt-1 font-medium">Registered Talabat</div>
+          <div className="text-2xl font-black text-[#221C12]">{totalStudents}</div>
+          <div className="text-[11px] text-[#6B5F4B] mt-1 font-medium">Registered Talabat</div>
         </div>
 
         {/* Submitted Awaiting */}
-        <div className="bg-white p-4 rounded-2xl border border-emerald-100 shadow-xs hover:shadow-md transition-shadow bg-gradient-to-br from-white to-emerald-50/30">
+        <div className="bg-white p-4 rounded-2xl border border-[#F3B833]/40 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] bg-gradient-to-br from-white to-[#FEF7E0]/40">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Submitted</span>
-            <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">Submitted</span>
+            <span className="w-7 h-7 rounded-lg bg-[#FEF7E0] text-[#92400E] flex items-center justify-center">
               <Clock className="w-3.5 h-3.5" />
             </span>
           </div>
-          <div className="text-2xl font-black text-emerald-700">{submittedCount}</div>
-          <div className="text-[11px] text-emerald-600 mt-1 font-medium">Awaiting Remarks</div>
+          <div className="text-2xl font-black text-[#92400E]">{submittedCount}</div>
+          <div className="text-[11px] text-[#6B5F4B] mt-1 font-medium">Awaiting Remarks</div>
         </div>
 
         {/* Reviewed Complete */}
-        <div className="bg-white p-4 rounded-2xl border border-blue-100 shadow-xs hover:shadow-md transition-shadow bg-gradient-to-br from-white to-blue-50/30">
+        <div className="bg-white p-4 rounded-2xl border border-[#C59B27]/40 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-700">Reviewed</span>
-            <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#221C12]">Reviewed</span>
+            <span className="w-7 h-7 rounded-lg bg-[#18181B] text-[#F3B833] flex items-center justify-center">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-blue-700">{reviewedCount}</span>
-            <span className="text-xs font-bold text-blue-600 font-mono">({reviewedPct}%)</span>
+            <span className="text-2xl font-black text-[#221C12]">{reviewedCount}</span>
+            <span className="text-xs font-bold text-[#C59B27] font-mono">({reviewedPct}%)</span>
           </div>
-          {/* Progress bar */}
-          <div className="w-full bg-blue-100 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div className="bg-blue-600 h-full rounded-full transition-all duration-500" style={{ width: `${reviewedPct}%` }} />
+          <div className="w-full bg-[#F4EFE5] h-1.5 rounded-full mt-2 overflow-hidden">
+            <div className="bg-[#C59B27] h-full rounded-full transition-all duration-500" style={{ width: `${reviewedPct}%` }} />
           </div>
         </div>
 
         {/* Pending / Draft */}
-        <div className="bg-white p-4 rounded-2xl border border-amber-100 shadow-xs hover:shadow-md transition-shadow bg-gradient-to-br from-white to-amber-50/30">
+        <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700">Draft / Pending</span>
-            <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5F4B]">Draft / Pending</span>
+            <span className="w-7 h-7 rounded-lg bg-[#F4EFE5] text-[#92400E] flex items-center justify-center">
               <AlertCircle className="w-3.5 h-3.5" />
             </span>
           </div>
-          <div className="text-2xl font-black text-amber-700">{pendingCount}</div>
-          <div className="text-[11px] text-amber-600 mt-1 font-medium">Incomplete Profiles</div>
+          <div className="text-2xl font-black text-[#221C12]">{pendingCount}</div>
+          <div className="text-[11px] text-[#6B5F4B] mt-1 font-medium">Incomplete Profiles</div>
         </div>
 
         {/* Photos Verified */}
-        <div className="bg-white p-4 rounded-2xl border border-purple-100 shadow-xs hover:shadow-md transition-shadow bg-gradient-to-br from-white to-purple-50/30">
+        <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-700">Photos Ready</span>
-            <span className="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5F4B]">Photos Ready</span>
+            <span className="w-7 h-7 rounded-lg bg-[#F4EFE5] text-[#221C12] flex items-center justify-center">
               <Camera className="w-3.5 h-3.5" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-purple-700">{photosCompleteCount}</span>
-            <span className="text-xs font-bold text-purple-600 font-mono">({photosPct}%)</span>
+            <span className="text-2xl font-black text-[#221C12]">{photosCompleteCount}</span>
+            <span className="text-xs font-bold text-[#C59B27] font-mono">({photosPct}%)</span>
           </div>
-          <div className="text-[11px] text-purple-600 mt-1 font-medium">Both Parents + Student</div>
+          <div className="text-[11px] text-[#6B5F4B] mt-1 font-medium">Both Parents + Student</div>
         </div>
 
         {/* Missing Parent Photos */}
-        <div className={`p-4 rounded-2xl border shadow-xs hover:shadow-md transition-shadow ${missingPhotosCount > 0 ? "bg-rose-50/60 border-rose-200 text-rose-800" : "bg-emerald-50/60 border-emerald-200 text-emerald-800"
-          }`}>
+        <div
+          className={`p-4 rounded-2xl border shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] ${
+            missingPhotosCount > 0
+              ? "bg-rose-50/70 border-rose-200 text-rose-900"
+              : "bg-[#FEF7E0]/60 border-[#F3B833]/50 text-[#221C12]"
+          }`}
+        >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Missing Photos</span>
-            <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs ${missingPhotosCount > 0 ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"
-              }`}>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Missing Photos</span>
+            <span
+              className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                missingPhotosCount > 0 ? "bg-rose-100 text-rose-700" : "bg-[#F3B833] text-[#18181B]"
+              }`}
+            >
               {missingPhotosCount > 0 ? <AlertCircle className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
             </span>
           </div>
@@ -1354,34 +1276,34 @@ export default function AdminTalabatProfilesPage() {
         </div>
       </div>
 
-      {/* ── Department Completion Progress Bar ── */}
+      {/* â”€â”€ Department Completion Progress Bar (10 Departments) â”€â”€ */}
       {totalStudents > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div className="bg-white rounded-3xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] p-5 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#0b2545]" />
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                Department Completion Progress (Darajah 4)
+              <Layers className="w-4 h-4 text-[#C59B27]" />
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#221C12]">
+                Department Completion Progress (10 Departments â€¢ Darajah 4)
               </span>
             </div>
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[11px] font-semibold text-[#6B5F4B]">
               Target Deadline: <strong className="text-rose-700">8 December</strong>
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {departmentCompletionStats.map((dept) => (
-              <div key={dept.key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <div key={dept.key} className="p-3 rounded-2xl bg-[#FAF7F0] border border-[#DDD5C4]/70">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#221C12] mb-1.5">
                   <span className="truncate">{dept.label}</span>
-                  <span className="font-mono text-slate-900 ml-1">{dept.filled}/{dept.total}</span>
+                  <span className="font-mono text-[#6B5F4B] ml-1">{dept.filled}/{dept.total}</span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[#E6DEC8] rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       dept.pct === 100
-                        ? "bg-emerald-600"
+                        ? "bg-[#C59B27]"
                         : dept.pct >= 50
-                          ? "bg-amber-500"
+                          ? "bg-[#F3B833]"
                           : "bg-rose-500"
                     }`}
                     style={{ width: `${dept.pct}%` }}
@@ -1393,60 +1315,60 @@ export default function AdminTalabatProfilesPage() {
         </div>
       )}
 
-      {/* ── Live Evaluated Trait Ratings Strip ── */}
-      <div className="bg-slate-900 text-white rounded-2xl p-4 mb-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 border border-amber-500/20">
+      {/* â”€â”€ Live Evaluated Trait Ratings Strip â”€â”€ */}
+      <div className="bg-[#18181B] text-white rounded-3xl p-4 sm:p-5 mb-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 border border-[#C59B27]/30">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+          <div className="w-10 h-10 rounded-xl bg-[#F3B833]/15 border border-[#F3B833]/35 flex items-center justify-center text-[#F3B833]">
             <Award className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs uppercase font-extrabold tracking-wider text-amber-400">Cohort Trait Averages</div>
-            <div className="text-xs text-slate-300">
-              Evaluated across {evaluatedStudents.length} of {totalStudents} talabat (1–5 scale)
+            <div className="text-xs uppercase font-extrabold tracking-wider text-[#F3B833]">Cohort Trait Averages</div>
+            <div className="text-xs text-[#DDD5C4]">
+              Evaluated across {evaluatedStudents.length} of {totalStudents} talabat (1â€“5 scale)
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto">
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center min-w-[100px]">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Discipline</div>
-            <div className="text-lg font-black text-amber-300">{avgDiscipline} <span className="text-xs font-normal text-slate-400">/ 5</span></div>
+            <div className="text-[10px] uppercase font-bold text-[#DDD5C4]/70">Discipline</div>
+            <div className="text-lg font-black text-[#F3B833]">{avgDiscipline} <span className="text-xs font-normal text-[#DDD5C4]/60">/ 5</span></div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center min-w-[100px]">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Dedication</div>
-            <div className="text-lg font-black text-amber-300">{avgDedication} <span className="text-xs font-normal text-slate-400">/ 5</span></div>
+            <div className="text-[10px] uppercase font-bold text-[#DDD5C4]/70">Dedication</div>
+            <div className="text-lg font-black text-[#F3B833]">{avgDedication} <span className="text-xs font-normal text-[#DDD5C4]/60">/ 5</span></div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center min-w-[100px]">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Behaviour</div>
-            <div className="text-lg font-black text-amber-300">{avgBehaviour} <span className="text-xs font-normal text-slate-400">/ 5</span></div>
+            <div className="text-[10px] uppercase font-bold text-[#DDD5C4]/70">Behaviour</div>
+            <div className="text-lg font-black text-[#F3B833]">{avgBehaviour} <span className="text-xs font-normal text-[#DDD5C4]/60">/ 5</span></div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center min-w-[100px]">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Communication</div>
-            <div className="text-lg font-black text-amber-300">{avgCommunication} <span className="text-xs font-normal text-slate-400">/ 5</span></div>
+            <div className="text-[10px] uppercase font-bold text-[#DDD5C4]/70">Communication</div>
+            <div className="text-lg font-black text-[#F3B833]">{avgCommunication} <span className="text-xs font-normal text-[#DDD5C4]/60">/ 5</span></div>
           </div>
         </div>
       </div>
 
-      {/* ── Search & Filter Controls ── */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col lg:flex-row gap-4 justify-between items-center">
+      {/* â”€â”€ Search & Filter Controls â”€â”€ */}
+      <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-xs mb-6 flex flex-col lg:flex-row gap-4 justify-between items-center">
         <div className="relative w-full lg:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-[#6B5F4B] absolute left-3 top-3" />
           <input
             type="text"
             placeholder="Search by Name, ITS, or ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#1c1c1c] focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 bg-[#FAF7F0] border border-[#DDD5C4] rounded-xl text-sm text-[#221C12] focus:ring-2 focus:ring-[#C59B27] focus:outline-none"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
-          <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 shrink-0">
+          <span className="text-xs font-semibold text-[#6B5F4B] flex items-center gap-1 shrink-0">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
           {[
             { key: "ALL", label: `All (${totalStudents})` },
-            { key: "ALL_RESPONSES", label: `Full Responses 11/11 (${allResponsesCount})` },
+            { key: "ALL_RESPONSES", label: `Full Responses 10/10 (${allResponsesCount})` },
             { key: "PARTIAL_RESPONSES", label: `In Progress (${partialResponsesCount})` },
             { key: "SUBMITTED", label: `Submitted (${submittedCount})` },
             { key: "REVIEWED", label: `Reviewed (${reviewedCount})` },
@@ -1457,9 +1379,9 @@ export default function AdminTalabatProfilesPage() {
             <button
               key={tab.key}
               onClick={() => setStatusFilter(tab.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${statusFilter === tab.key
-                ? "bg-[#1c1c1c] text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${statusFilter === tab.key
+                ? "bg-[#18181B] text-[#F3B833] shadow-xs"
+                : "bg-[#F4EFE5] text-[#6B5F4B] hover:text-[#221C12]"
                 }`}
             >
               {tab.label}
@@ -1468,18 +1390,18 @@ export default function AdminTalabatProfilesPage() {
         </div>
       </div>
 
-      {/* ── Bulk Action Banner (when students are selected) ── */}
+      {/* â”€â”€ Bulk Action Banner (when students are selected) â”€â”€ */}
       {selectedStudentIds.size > 0 && (
-        <div className="mb-4 p-4 bg-gradient-to-r from-slate-950 via-[#1c1c1c] to-slate-900 border border-amber-500/40 text-white rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="mb-4 p-4 bg-[#18181B] border border-[#C59B27]/50 text-white rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-[#F3B833] text-[#18181B] font-black flex items-center justify-center text-sm">
               {selectedStudentIds.size}
             </div>
             <div>
-              <div className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+              <div className="text-sm font-extrabold text-[#F3B833] flex items-center gap-2">
                 <span>{selectedStudentIds.size} {selectedStudentIds.size === 1 ? "Student" : "Students"} Selected</span>
               </div>
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-[#DDD5C4]">
                 Download selected Talabat profiles in a formatted Excel workbook.
               </div>
             </div>
@@ -1488,14 +1410,14 @@ export default function AdminTalabatProfilesPage() {
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
               onClick={() => downloadProfilesExcel(Array.from(selectedStudentIds))}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#F3B833] hover:bg-[#C59B27] active:scale-95 text-[#18181B] rounded-xl text-xs font-extrabold transition-all shadow-md cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Download Excel ({selectedStudentIds.size})</span>
             </button>
             <button
               onClick={handleSelectAllFiltered}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold cursor-pointer transition-colors"
             >
               {filteredStudents.length > 0 && filteredStudents.every((s) => selectedStudentIds.has(s.studentId))
                 ? "Deselect All Filtered"
@@ -1503,7 +1425,7 @@ export default function AdminTalabatProfilesPage() {
             </button>
             <button
               onClick={handleClearSelection}
-              className="px-3 py-2 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white rounded-xl text-xs font-medium cursor-pointer transition-colors"
+              className="px-3 py-2 bg-white/5 hover:bg-white/10 text-[#DDD5C4] hover:text-white rounded-xl text-xs font-medium cursor-pointer transition-colors"
             >
               Clear Selection
             </button>
@@ -1511,7 +1433,7 @@ export default function AdminTalabatProfilesPage() {
         </div>
       )}
 
-      {/* ── Student List Table ── */}
+      {/* â”€â”€ Student List Table â”€â”€ */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-slate-500 text-sm">
@@ -1591,13 +1513,13 @@ export default function AdminTalabatProfilesPage() {
                           )}
                           <div>
                             <div className="font-bold text-slate-900">{s.name}</div>
-                            <div className="text-xs text-slate-500">ID: {s.idNo} • Class {s.grade}</div>
+                            <div className="text-xs text-slate-500">ID: {s.idNo} â€¢ Class {s.grade}</div>
                           </div>
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4 font-mono font-medium text-slate-700">
-                        {s.its || "—"}
+                        {s.its || "â€”"}
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -1656,9 +1578,9 @@ export default function AdminTalabatProfilesPage() {
                           ) : (
                             <label
                               className="relative cursor-pointer group flex items-center justify-center w-7 h-7 rounded-full bg-blue-50 border border-dashed border-blue-300 hover:bg-blue-100 transition-colors shadow-2xs"
-                              title="Father Photo Missing • Click to upload directly"
+                              title="Father Photo Missing â€¢ Click to upload directly"
                             >
-                              <span className="text-[10px]">👨</span>
+                              <span className="text-[10px]">ðŸ‘¨</span>
                               <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-amber-500" />
                               <input
                                 type="file"
@@ -1689,9 +1611,9 @@ export default function AdminTalabatProfilesPage() {
                           ) : (
                             <label
                               className="relative cursor-pointer group flex items-center justify-center w-7 h-7 rounded-full bg-rose-50 border border-dashed border-rose-300 hover:bg-rose-100 transition-colors shadow-2xs"
-                              title="Mother Photo Missing • Click to upload directly"
+                              title="Mother Photo Missing â€¢ Click to upload directly"
                             >
-                              <span className="text-[10px]">👩</span>
+                              <span className="text-[10px]">ðŸ‘©</span>
                               <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-amber-500" />
                               <input
                                 type="file"
@@ -1723,7 +1645,7 @@ export default function AdminTalabatProfilesPage() {
                         {s.ratings?.behaviour ? (
                           <div className="flex items-center gap-2 text-xs">
                             <span className="font-bold text-slate-900 flex items-center gap-0.5">
-                              ★ {(
+                              â˜… {(
                                 ((s.ratings.behaviour || 0) +
                                   (s.ratings.communication || 0) +
                                   (s.ratings.dedication || 0) +
@@ -1777,7 +1699,7 @@ export default function AdminTalabatProfilesPage() {
                                       ? `"${snippet.slice(0, 50)}..."`
                                       : "Response recorded"
                                     : "Pending response"
-                                    } • Click to view/edit`}
+                                    } â€¢ Click to view/edit`}
                                 >
                                   {tab.short}
                                 </button>
@@ -1821,10 +1743,12 @@ export default function AdminTalabatProfilesPage() {
           </div>
         )}
       </div>
+          </>
+        )}
 
-      {/* ════════════════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           STUDENT PROFILE & REMARKS MODAL
-      ════════════════════════════════════════════════════════════ */}
+      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {selectedStudentId && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
@@ -1844,14 +1768,14 @@ export default function AdminTalabatProfilesPage() {
                     )}
                   </div>
                   <div className="text-xs text-slate-400 flex items-center gap-2">
-                    <span>ITS: {activeProfile?.itsNo || "—"}</span>
-                    <span>•</span>
-                    <span>ID: {activeProfile?.idNo || "—"}</span>
-                    <span>•</span>
+                    <span>ITS: {activeProfile?.itsNo || "â€”"}</span>
+                    <span>â€¢</span>
+                    <span>ID: {activeProfile?.idNo || "â€”"}</span>
+                    <span>â€¢</span>
                     <span className="text-amber-300 font-semibold">{activeProfile?.status || "DRAFT"}</span>
                     {reviewerName && (
                       <>
-                        <span>•</span>
+                        <span>â€¢</span>
                         <span className="text-blue-300">Reviewed by: {reviewerName}</span>
                       </>
                     )}
@@ -1873,7 +1797,7 @@ export default function AdminTalabatProfilesPage() {
                     <ChevronUp className="w-4 h-4 -rotate-90" />
                   </button>
                   <span className="text-[11px] font-mono font-bold px-2 text-slate-300">
-                    {currentStudentIndex >= 0 ? `${currentStudentIndex + 1} / ${filteredStudents.length}` : "—"}
+                    {currentStudentIndex >= 0 ? `${currentStudentIndex + 1} / ${filteredStudents.length}` : "â€”"}
                   </span>
                   <button
                     type="button"
@@ -1892,29 +1816,21 @@ export default function AdminTalabatProfilesPage() {
                     className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "fill" ? "bg-amber-400 text-slate-950 font-bold" : "text-slate-300 hover:text-white"
                       }`}
                   >
-                    📝 Remarks &amp; Ratings
-                  </button>
-                  <button
-                    onClick={() => setModalViewTab("counsellor")}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${modalViewTab === "counsellor" ? "bg-purple-600 text-white font-bold" : "text-purple-300 hover:text-white"
-                      }`}
-                  >
-                    <HeartHandshake className="w-3.5 h-3.5" />
-                    <span>💬 Counsellor Remarks</span>
+                    ðŸ“ Remarks &amp; Ratings
                   </button>
                   <button
                     onClick={() => setModalViewTab("edit-profile")}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "edit-profile" ? "bg-amber-400 text-slate-950 font-bold" : "text-slate-300 hover:text-white"
+                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "edit-profile" ? "bg-[#F3B833] text-[#18181B] font-bold" : "text-slate-300 hover:text-white"
                       }`}
                   >
-                    ✏️ Edit Profile Details
+                    âœï¸ Edit Profile Details
                   </button>
                   <button
                     onClick={() => setModalViewTab("document")}
                     className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${modalViewTab === "document" ? "bg-amber-400 text-slate-950 font-bold" : "text-slate-300 hover:text-white"
                       }`}
                   >
-                    <span>👁️ Document &amp; Print</span>
+                    <span>ðŸ‘ï¸ Document &amp; Print</span>
                     <span className="text-[10px] bg-slate-900 text-amber-300 border border-slate-700 font-bold px-1.5 py-0.2 rounded-full">
                       A4 PDF
                     </span>
@@ -1942,218 +1858,6 @@ export default function AdminTalabatProfilesPage() {
                   <Suspense fallback={<div className="py-12 text-center text-xs text-slate-500">Loading document...</div>}>
                     <TalabatProfileDocument data={activeProfile} showPrintButton={true} />
                   </Suspense>
-                ) : modalViewTab === "counsellor" ? (
-                  /* ════════════════════════════════════════════════════
-                      COUNSELLOR REMARKS & CAREER GUIDANCE (DARAJEH RABEA)
-                  ════════════════════════════════════════════════════ */
-                  <div className="space-y-6 max-w-4xl mx-auto">
-                    {/* Header Card */}
-                    <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-md border border-purple-800/40 relative overflow-hidden">
-                      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner">
-                            <HeartHandshake className="w-7 h-7" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-400 text-purple-950">
-                                Darajah Rabea (Grade 4)
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-purple-200 border border-white/10">
-                                Counsellor Guidance
-                              </span>
-                            </div>
-                            <h2 className="text-xl font-black mt-1 text-white tracking-tight">
-                              Counsellor Remarks &amp; Career Trajectory
-                            </h2>
-                            <p className="text-xs text-purple-200/90 mt-0.5">
-                              Student: <strong className="text-white">{activeProfile?.name}</strong> • ITS: <strong className="text-white font-mono">{activeProfile?.itsNo}</strong>
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleSaveCounsellorRemarks}
-                            disabled={savingCounsellor}
-                            className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
-                          >
-                            {savingCounsellor ? (
-                              <>
-                                <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                                <span>Saving &amp; Syncing...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Save Counsellor Remarks &amp; Sync</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Feedback message banner if present */}
-                    {feedbackMsg && (
-                      <div
-                        className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs font-semibold ${feedbackMsg.type === "success"
-                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                          : "bg-rose-50 border-rose-200 text-rose-800"
-                          }`}
-                      >
-                        {feedbackMsg.type === "success" ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" /> : <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />}
-                        <span>{feedbackMsg.text}</span>
-                      </div>
-                    )}
-
-                    {/* Main Form Fields Container */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6">
-                      {/* Section 1: Recommended Further Studies (Counselling) */}
-                      <div className="space-y-3">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                          <div>
-                            <label className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                              <span>1. Recommended Further Studies &amp; Academic Trajectory</span>
-                              <span className="text-xs font-normal text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200 font-alkanz">
-                                توجيه الطالب (Counselling)
-                              </span>
-                            </label>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              Institutional, higher academic, or vocational recommendation after Darajah Rabea.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Dynamic Recommendation Preset Chips */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Quick Suggestions:</span>
-                          {[
-                            "Al-Jamea Advanced Hifz & Qirat",
-                            "Higher Secondary Science / Pre-Medical",
-                            "Higher Secondary Commerce & Finance",
-                            "Advanced IT & Computer Engineering",
-                            "Intensive Lisan al-Dawat & Arabic Literature",
-                            "Vocational & Entrepreneurial Guidance",
-                          ].map((suggestion) => (
-                            <button
-                              key={suggestion}
-                              type="button"
-                              onClick={() => {
-                                setRemarksCounselling((prev) => {
-                                  const trimmed = prev.trim();
-                                  return trimmed ? `${trimmed}\n• ${suggestion}` : `• ${suggestion}`;
-                                });
-                              }}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-purple-100 hover:text-purple-900 text-slate-700 rounded-lg text-[11px] font-medium border border-slate-200 hover:border-purple-300 transition-colors cursor-pointer"
-                            >
-                              + {suggestion}
-                            </button>
-                          ))}
-                        </div>
-
-                        <textarea
-                          rows={4}
-                          dir="auto"
-                          value={remarksCounselling}
-                          onChange={(e) => setRemarksCounselling(e.target.value)}
-                          placeholder="Enter career counselling recommendations, academic roadmap, suggested institutions, or specialized streams for this student..."
-                          className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm leading-relaxed font-sans focus:ring-2 focus:ring-purple-600 focus:border-purple-600 focus:outline-none transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      {/* Section 2: Sibling Details & Confidential Counsellor Notes */}
-                      <div className="space-y-3 pt-4 border-t border-slate-100">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                          <div>
-                            <label className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                              <span>2. Confidential Counsellor Notes &amp; Sibling Background</span>
-                              <span className="text-xs font-normal text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 font-alkanz">
-                                ملاحظات المرشد (Mentoring Notes)
-                              </span>
-                            </label>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              Family background, elder/younger sibling education, behavioral insights, and mentoring session notes.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Dynamic Sibling & Mentoring Preset Chips */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Quick Suggestions:</span>
-                          {[
-                            "Sibling currently enrolled at Al-Jamea",
-                            "Elder siblings in University / Degree studies",
-                            "High discipline & exemplary attitude in counselling",
-                            "Requires structured encouragement in language portion",
-                            "Parental mentoring consultation conducted",
-                            "Recommended for special leadership responsibilities",
-                          ].map((note) => (
-                            <button
-                              key={note}
-                              type="button"
-                              onClick={() => {
-                                setCounsellingNotes((prev) => {
-                                  const trimmed = prev.trim();
-                                  return trimmed ? `${trimmed}\n• ${note}` : `• ${note}`;
-                                });
-                              }}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-900 text-slate-700 rounded-lg text-[11px] font-medium border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer"
-                            >
-                              + {note}
-                            </button>
-                          ))}
-                        </div>
-
-                        <textarea
-                          rows={5}
-                          dir="auto"
-                          value={counsellingNotes}
-                          onChange={(e) => setCounsellingNotes(e.target.value)}
-                          placeholder={"Enter family/sibling educational background and counsellor guidance notes...\ne.g.\n• Elder Brother: Al-Jamea Graduate\n• Younger Sister: Class 2\n• Father's Profession: Business\n• Counsellor Notes: High potential in public speaking and memorization..."}
-                          className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm leading-relaxed font-sans focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 focus:outline-none transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      {/* Bottom Actions */}
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                        <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                          <span>Syncs instantly to Yearly Profile 1447 and official printable document.</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!confirmDiscardUnsaved()) return;
-                              setSelectedStudentId(null);
-                            }}
-                            className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
-                          >
-                            Close
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleSaveCounsellorRemarks}
-                            disabled={savingCounsellor}
-                            className="px-6 py-2.5 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
-                          >
-                            {savingCounsellor ? (
-                              <>
-                                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                <span>Saving &amp; Syncing...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Save &amp; Sync Remarks</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 ) : modalViewTab === "edit-profile" ? (
                   <div className="space-y-6 max-w-4xl mx-auto">
                     {/* Admin Profile Details Editor Header */}
@@ -2247,7 +1951,7 @@ export default function AdminTalabatProfilesPage() {
 
                         {/* Father Photo */}
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-col items-center text-center">
-                          <span className="text-xs font-bold text-blue-900 mb-2">Father / الوالد</span>
+                          <span className="text-xs font-bold text-blue-900 mb-2">Father / Ø§Ù„ÙˆØ§Ù„Ø¯</span>
                           <div
                             className="w-24 h-32 rounded-lg overflow-hidden border border-slate-300 relative bg-white flex items-center justify-center cursor-pointer mb-2"
                             onClick={() =>
@@ -2283,7 +1987,7 @@ export default function AdminTalabatProfilesPage() {
 
                         {/* Mother Photo */}
                         <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-col items-center text-center">
-                          <span className="text-xs font-bold text-purple-900 mb-2">Mother / الوالدة</span>
+                          <span className="text-xs font-bold text-purple-900 mb-2">Mother / Ø§Ù„ÙˆØ§Ù„Ø¯Ø©</span>
                           <div
                             className="w-24 h-32 rounded-lg overflow-hidden border border-slate-300 relative bg-white flex items-center justify-center cursor-pointer mb-2"
                             onClick={() =>
@@ -2599,7 +2303,7 @@ export default function AdminTalabatProfilesPage() {
                         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                           <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                             <Sparkles className="w-4 h-4 text-emerald-600" />
-                            Strengths (قوة الطالب)
+                            Strengths (Ù‚ÙˆØ© Ø§Ù„Ø·Ø§Ù„Ø¨)
                           </span>
                           <button
                             type="button"
@@ -2639,7 +2343,7 @@ export default function AdminTalabatProfilesPage() {
                         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                           <span className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
                             <Sparkles className="w-4 h-4 text-rose-600" />
-                            Weaknesses (ضعف الطالب)
+                            Weaknesses (Ø¶Ø¹Ù Ø§Ù„Ø·Ø§Ù„Ø¨)
                           </span>
                           <button
                             type="button"
@@ -2678,7 +2382,7 @@ export default function AdminTalabatProfilesPage() {
                     {/* Section 6: About Myself */}
                     <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
                       <label className="text-xs font-bold text-slate-800 block">
-                        6. Personal Statement / About Myself (عن نفسي)
+                        6. Personal Statement / About Myself (Ø¹Ù† Ù†ÙØ³ÙŠ)
                       </label>
                       <textarea
                         rows={4}
@@ -2711,9 +2415,9 @@ export default function AdminTalabatProfilesPage() {
                   </div>
                 ) : (
                   <div className="space-y-6 max-w-4xl mx-auto">
-                    {/* ════════════════════════════════════════════════════
+                    {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
                         SECTION 1: TALABAT YEARLY PROFILE (VISIBLE ABOVE)
-                    ════════════════════════════════════════════════════ */}
+                    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
                     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                       <div
                         onClick={() => setShowStudentDetailsAbove(!showStudentDetailsAbove)}
@@ -2723,7 +2427,7 @@ export default function AdminTalabatProfilesPage() {
                           <GraduationCap className="w-5 h-5 text-[#1c1c1c]" />
                           <div>
                             <span className="font-bold text-sm text-slate-900">
-                              Talabat Filled Profile – 1447 H (Student Submission Details)
+                              Talabat Filled Profile â€“ 1447 H (Student Submission Details)
                             </span>
                             <span className="block text-xs text-slate-500">
                               Review personal, academic, and self-assessment information before assigning remarks.
@@ -2739,15 +2443,15 @@ export default function AdminTalabatProfilesPage() {
 
                       {showStudentDetailsAbove && (
                         <div className="p-5 space-y-4 text-xs bg-white">
-                          {/* ── 3-Photo Identity Showcase (Student, Father, Mother) ── */}
+                          {/* â”€â”€ 3-Photo Identity Showcase (Student, Father, Mother) â”€â”€ */}
                           <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-2 border-b border-slate-200">
                               <span className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
                                 <Camera className="w-4 h-4 text-[#1c1c1c]" />
-                                Student &amp; Family Photos (صور الطالب والوالدين)
+                                Student &amp; Family Photos (ØµÙˆØ± Ø§Ù„Ø·Ø§Ù„Ø¨ ÙˆØ§Ù„ÙˆØ§Ù„Ø¯ÙŠÙ†)
                               </span>
                               <span className="text-[11px] text-slate-500">
-                                Click photo to zoom • Admin can upload or replace photos directly
+                                Click photo to zoom â€¢ Admin can upload or replace photos directly
                               </span>
                             </div>
 
@@ -2798,10 +2502,10 @@ export default function AdminTalabatProfilesPage() {
                                 </div>
 
                                 <div className="text-[11px] font-bold text-slate-900 truncate w-full">
-                                  {activeProfile.name || "—"}
+                                  {activeProfile.name || "â€”"}
                                 </div>
                                 <div className="text-[10px] text-slate-500 mb-2">
-                                  ITS: {activeProfile.itsNo || "—"}
+                                  ITS: {activeProfile.itsNo || "â€”"}
                                 </div>
 
                                 <label className="w-full py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer border border-slate-200 transition-colors flex items-center justify-center gap-1">
@@ -2825,7 +2529,7 @@ export default function AdminTalabatProfilesPage() {
                               <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center shadow-2xs">
                                 <div className="flex items-center justify-between w-full mb-2">
                                   <span className="text-[11px] font-bold text-blue-900 flex items-center gap-1">
-                                    👨 Father / الوالد
+                                    ðŸ‘¨ Father / Ø§Ù„ÙˆØ§Ù„Ø¯
                                   </span>
                                   <span
                                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${activeProfile.fatherPhotoUrl
@@ -2860,14 +2564,14 @@ export default function AdminTalabatProfilesPage() {
                                     </>
                                   ) : (
                                     <div className="text-center p-2 text-slate-400">
-                                      <span className="text-3xl block mb-1">👨</span>
+                                      <span className="text-3xl block mb-1">ðŸ‘¨</span>
                                       <span className="text-[10px] block">No Photo</span>
                                     </div>
                                   )}
                                 </div>
 
                                 <div className="text-[11px] font-bold text-slate-900 truncate w-full">
-                                  {activeProfile.fatherName || "—"}
+                                  {activeProfile.fatherName || "â€”"}
                                 </div>
                                 <div className="text-[10px] text-slate-500 mb-2 truncate w-full">
                                   {activeProfile.fatherOccupation || "Business"}
@@ -2894,7 +2598,7 @@ export default function AdminTalabatProfilesPage() {
                               <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center shadow-2xs">
                                 <div className="flex items-center justify-between w-full mb-2">
                                   <span className="text-[11px] font-bold text-purple-900 flex items-center gap-1">
-                                    👩 Mother / الوالدة
+                                    ðŸ‘© Mother / Ø§Ù„ÙˆØ§Ù„Ø¯Ø©
                                   </span>
                                   <span
                                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${activeProfile.motherPhotoUrl
@@ -2929,14 +2633,14 @@ export default function AdminTalabatProfilesPage() {
                                     </>
                                   ) : (
                                     <div className="text-center p-2 text-slate-400">
-                                      <span className="text-3xl block mb-1">👩</span>
+                                      <span className="text-3xl block mb-1">ðŸ‘©</span>
                                       <span className="text-[10px] block">No Photo</span>
                                     </div>
                                   )}
                                 </div>
 
                                 <div className="text-[11px] font-bold text-slate-900 truncate w-full">
-                                  {activeProfile.motherName || "—"}
+                                  {activeProfile.motherName || "â€”"}
                                 </div>
                                 <div className="text-[10px] text-slate-500 mb-2 truncate w-full">
                                   {activeProfile.motherOccupation || "Homemaker"}
@@ -2965,27 +2669,27 @@ export default function AdminTalabatProfilesPage() {
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-slate-50/50 rounded-xl border border-slate-100">
                             <div>
                               <span className="text-slate-500 block text-[11px]">Full Name:</span>
-                              <span className="font-bold text-slate-900">{activeProfile.name || "—"}</span>
+                              <span className="font-bold text-slate-900">{activeProfile.name || "â€”"}</span>
                             </div>
                             <div>
                               <span className="text-slate-500 block text-[11px]">ITS / ID:</span>
-                              <span className="font-mono font-bold">{activeProfile.itsNo || "—"} • ID {activeProfile.idNo || "—"}</span>
+                              <span className="font-mono font-bold">{activeProfile.itsNo || "â€”"} â€¢ ID {activeProfile.idNo || "â€”"}</span>
                             </div>
                             <div>
                               <span className="text-slate-500 block text-[11px]">Jamaat / Vatan:</span>
-                              <span className="font-semibold">{activeProfile.jamaat || "—"} / {activeProfile.vatan || "—"}</span>
+                              <span className="font-semibold">{activeProfile.jamaat || "â€”"} / {activeProfile.vatan || "â€”"}</span>
                             </div>
                             <div>
                               <span className="text-slate-500 block text-[11px]">Father:</span>
-                              <span className="font-semibold">{activeProfile.fatherName || "—"} ({activeProfile.fatherOccupation || "Business"})</span>
+                              <span className="font-semibold">{activeProfile.fatherName || "â€”"} ({activeProfile.fatherOccupation || "Business"})</span>
                             </div>
                             <div>
                               <span className="text-slate-500 block text-[11px]">Mother:</span>
-                              <span className="font-semibold">{activeProfile.motherName || "—"} ({activeProfile.motherOccupation || "Homemaker"})</span>
+                              <span className="font-semibold">{activeProfile.motherName || "â€”"} ({activeProfile.motherOccupation || "Homemaker"})</span>
                             </div>
                             <div>
                               <span className="text-slate-500 block text-[11px]">Age / DOB:</span>
-                              <span className="font-semibold">{activeProfile.age ? `${activeProfile.age} Yrs` : "—"} ({activeProfile.dob || "—"})</span>
+                              <span className="font-semibold">{activeProfile.age ? `${activeProfile.age} Yrs` : "â€”"} ({activeProfile.dob || "â€”"})</span>
                             </div>
                           </div>
 
@@ -2994,10 +2698,10 @@ export default function AdminTalabatProfilesPage() {
                             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                               <span className="font-bold text-slate-700 block mb-1">Academic Scores:</span>
                               <div className="text-[11px] space-y-0.5">
-                                <div>1444 H: <b>{activeProfile.result1444 || "—"}</b></div>
-                                <div>1445 H: <b>{activeProfile.result1445 || "—"}</b></div>
-                                <div>1446 H: <b>{activeProfile.result1446 || "—"}</b></div>
-                                <div>Hifz Year: <b>{activeProfile.hifzYear || "—"}</b> (Tabaqa: {activeProfile.hifzTabaqa || "—"})</div>
+                                <div>1444 H: <b>{activeProfile.result1444 || "â€”"}</b></div>
+                                <div>1445 H: <b>{activeProfile.result1445 || "â€”"}</b></div>
+                                <div>1446 H: <b>{activeProfile.result1446 || "â€”"}</b></div>
+                                <div>Hifz Year: <b>{activeProfile.hifzYear || "â€”"}</b> (Tabaqa: {activeProfile.hifzTabaqa || "â€”"})</div>
                               </div>
                             </div>
 
@@ -3031,9 +2735,9 @@ export default function AdminTalabatProfilesPage() {
                       )}
                     </div>
 
-                    {/* ════════════════════════════════════════════════════
+                    {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
                         SECTION 2: REMARKS & DEPARTMENT EVALUATION TABS
-                    ════════════════════════════════════════════════════ */}
+                    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
                     <div className="bg-white p-5 sm:p-7 rounded-2xl border border-slate-200 shadow-sm space-y-6">
                       <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -3065,7 +2769,7 @@ export default function AdminTalabatProfilesPage() {
                                 }`}
                             >
                               <Eye className="w-3.5 h-3.5 text-blue-600" />
-                              <span>All Responses (جميع الردود)</span>
+                              <span>All Responses (Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø±Ø¯ÙˆØ¯)</span>
                             </button>
                             <button
                               type="button"
@@ -3076,7 +2780,7 @@ export default function AdminTalabatProfilesPage() {
                                 }`}
                             >
                               <Edit3 className="w-3.5 h-3.5 text-amber-600" />
-                              <span>Edit Tabs (تعديل الأقسام)</span>
+                              <span>Edit Tabs (ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø£Ù‚Ø³Ø§Ù…)</span>
                             </button>
                           </div>
 
@@ -3094,7 +2798,7 @@ export default function AdminTalabatProfilesPage() {
                         </div>
                       )}
 
-                      {/* ── MODE A: ALL RESPONSES CONSOLIDATED OVERVIEW ── */}
+                      {/* â”€â”€ MODE A: ALL RESPONSES CONSOLIDATED OVERVIEW â”€â”€ */}
                       {evaluationViewSubMode === "OVERVIEW" && (
                         <div className="space-y-4">
                           {/* Quick Summary Pill Bar */}
@@ -3112,9 +2816,8 @@ export default function AdminTalabatProfilesPage() {
                                   Boolean(remarksMaktabat),
                                   Boolean(remarksSkills),
                                   Boolean(remarksOtherExams),
-                                  Boolean(remarksCounselling || counsellingNotes),
                                   Boolean(disciplineRating && dedicationRating),
-                                ].filter(Boolean).length} of 11 Departments Recorded
+                                ].filter(Boolean).length} of 10 Departments Recorded
                               </span>
                               <span className="text-slate-400">|</span>
                               <span className="text-slate-500">
@@ -3128,11 +2831,11 @@ export default function AdminTalabatProfilesPage() {
                               className="px-3.5 py-1.5 bg-[#1c1c1c] hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
                             >
                               <Edit3 className="w-3.5 h-3.5 text-amber-400" />
-                              <span>Switch to Tabs Editor (تعديل الأقسام)</span>
+                              <span>Switch to Tabs Editor (ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø£Ù‚Ø³Ø§Ù…)</span>
                             </button>
                           </div>
 
-                          {/* 11 Department Response Cards */}
+                          {/* 10 Department Response Cards */}
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             {ADMIN_EVALUATION_TABS.map((tab) => {
                               const TabIcon = tab.icon;
@@ -3166,9 +2869,6 @@ export default function AdminTalabatProfilesPage() {
                               } else if (tab.id === "otherExams") {
                                 isFilled = Boolean(remarksOtherExams);
                                 contentText = remarksOtherExams;
-                              } else if (tab.id === "counselling") {
-                                isFilled = Boolean(remarksCounselling || counsellingNotes);
-                                contentText = remarksCounselling || counsellingNotes;
                               } else if (tab.id === "ratings") {
                                 isFilled = Boolean(disciplineRating && dedicationRating);
                               }
@@ -3211,7 +2911,7 @@ export default function AdminTalabatProfilesPage() {
                                           : "bg-slate-200 text-slate-600"
                                           }`}
                                       >
-                                        {isFilled ? "✓ Responded" : "Pending"}
+                                        {isFilled ? "âœ“ Responded" : "Pending"}
                                       </span>
                                     </div>
 
@@ -3223,7 +2923,7 @@ export default function AdminTalabatProfilesPage() {
                                             Behaviour
                                           </span>
                                           <span className="font-black text-slate-900">
-                                            ★ {behaviourRating || "—"} / 5
+                                            â˜… {behaviourRating || "â€”"} / 5
                                           </span>
                                         </div>
                                         <div className="bg-slate-50 p-2 rounded-xl">
@@ -3231,7 +2931,7 @@ export default function AdminTalabatProfilesPage() {
                                             Communication
                                           </span>
                                           <span className="font-black text-slate-900">
-                                            ★ {communicationRating || "—"} / 5
+                                            â˜… {communicationRating || "â€”"} / 5
                                           </span>
                                         </div>
                                         <div className="bg-slate-50 p-2 rounded-xl">
@@ -3239,7 +2939,7 @@ export default function AdminTalabatProfilesPage() {
                                             Dedication
                                           </span>
                                           <span className="font-black text-slate-900">
-                                            ★ {dedicationRating || "—"} / 5
+                                            â˜… {dedicationRating || "â€”"} / 5
                                           </span>
                                         </div>
                                         <div className="bg-slate-50 p-2 rounded-xl">
@@ -3247,7 +2947,7 @@ export default function AdminTalabatProfilesPage() {
                                             Discipline
                                           </span>
                                           <span className="font-black text-slate-900">
-                                            ★ {disciplineRating || "—"} / 5
+                                            â˜… {disciplineRating || "â€”"} / 5
                                           </span>
                                         </div>
                                       </div>
@@ -3285,7 +2985,7 @@ export default function AdminTalabatProfilesPage() {
                         </div>
                       )}
 
-                      {/* ── MODE B: EDIT BY DEPARTMENT TAB ── */}
+                      {/* â”€â”€ MODE B: EDIT BY DEPARTMENT TAB â”€â”€ */}
                       {evaluationViewSubMode === "TABS" && (
                         <div className="space-y-4">
                           <div className="flex items-center justify-between pb-1">
@@ -3296,7 +2996,7 @@ export default function AdminTalabatProfilesPage() {
                               className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
-                              <span>← View All Responses Summary</span>
+                              <span>â† View All Responses Summary</span>
                             </button>
                           </div>
 
@@ -3315,7 +3015,6 @@ export default function AdminTalabatProfilesPage() {
                               else if (tab.id === "maktabat") isFilled = Boolean(remarksMaktabat);
                               else if (tab.id === "skills") isFilled = Boolean(remarksSkills);
                               else if (tab.id === "otherExams") isFilled = Boolean(remarksOtherExams);
-                              else if (tab.id === "counselling") isFilled = Boolean(remarksCounselling || counsellingNotes);
                               else if (tab.id === "ratings") isFilled = Boolean(disciplineRating && dedicationRating);
 
                               return (
@@ -3339,7 +3038,7 @@ export default function AdminTalabatProfilesPage() {
                             })}
                           </div>
 
-                          {/* ── ACTIVE TAB CONTENT ── */}
+                          {/* â”€â”€ ACTIVE TAB CONTENT â”€â”€ */}
                           <div className="space-y-4">
                             {/* TAB: RATINGS */}
                             {activeDepartmentTab === "ratings" && (
@@ -3467,10 +3166,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Class Masul Remarks</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">المسؤول عن الدرجة</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ Ø¹Ù† Ø§Ù„Ø¯Ø±Ø¬Ø©</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["طالب ما بهتر معاشرة ني خوبي چھے", "برامج علمية ما ساهمة فعالة كيدي چھے", "مواظبة وأخلاق حسنة في كل الشؤون"].map((phrase) => (
+                                  {["Ø·Ø§Ù„Ø¨ Ù…Ø§ Ø¨Ù‡ØªØ± Ù…Ø¹Ø§Ø´Ø±Ø© Ù†ÙŠ Ø®ÙˆØ¨ÙŠ Ú†Ú¾Û’", "Ø¨Ø±Ø§Ù…Ø¬ Ø¹Ù„Ù…ÙŠØ© Ù…Ø§ Ø³Ø§Ù‡Ù…Ø© ÙØ¹Ø§Ù„Ø© ÙƒÙŠØ¯ÙŠ Ú†Ú¾Û’", "Ù…ÙˆØ§Ø¸Ø¨Ø© ÙˆØ£Ø®Ù„Ø§Ù‚ Ø­Ø³Ù†Ø© ÙÙŠ ÙƒÙ„ Ø§Ù„Ø´Ø¤ÙˆÙ†"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3487,7 +3186,7 @@ export default function AdminTalabatProfilesPage() {
                                   dir="auto"
                                   value={remarksMasool}
                                   onChange={(e) => setRemarksMasool(e.target.value)}
-                                  placeholder="طالب ما بهتر معاشرة ني خوبي چھے، برامج علمية ما ساهمة فعالة كيدي چھے..."
+                                  placeholder="Ø·Ø§Ù„Ø¨ Ù…Ø§ Ø¨Ù‡ØªØ± Ù…Ø¹Ø§Ø´Ø±Ø© Ù†ÙŠ Ø®ÙˆØ¨ÙŠ Ú†Ú¾Û’ØŒ Ø¨Ø±Ø§Ù…Ø¬ Ø¹Ù„Ù…ÙŠØ© Ù…Ø§ Ø³Ø§Ù‡Ù…Ø© ÙØ¹Ø§Ù„Ø© ÙƒÙŠØ¯ÙŠ Ú†Ú¾Û’..."
                                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-[#1c1c1c] focus:outline-none"
                                 />
                               </div>
@@ -3498,10 +3197,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Tahfeez Department Remarks</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن التحفيظ</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø§Ù„ØªØ­ÙÙŠØ¸</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["حلقة ما برابر دهيان سي پرھے چھے", "حفظ القرآن الكريم ما مخلصانه ڪوشش چھے", "تلاوة حسنة وتجويد ممتاز", "مواظبة على حصص التحفيظ"].map((phrase) => (
+                                  {["Ø­Ù„Ù‚Ø© Ù…Ø§ Ø¨Ø±Ø§Ø¨Ø± Ø¯Ù‡ÙŠØ§Ù† Ø³ÙŠ Ù¾Ø±Ú¾Û’ Ú†Ú¾Û’", "Ø­ÙØ¸ Ø§Ù„Ù‚Ø±Ø¢Ù† Ø§Ù„ÙƒØ±ÙŠÙ… Ù…Ø§ Ù…Ø®Ù„ØµØ§Ù†Ù‡ ÚªÙˆØ´Ø´ Ú†Ú¾Û’", "ØªÙ„Ø§ÙˆØ© Ø­Ø³Ù†Ø© ÙˆØªØ¬ÙˆÙŠØ¯ Ù…Ù…ØªØ§Ø²", "Ù…ÙˆØ§Ø¸Ø¨Ø© Ø¹Ù„Ù‰ Ø­ØµØµ Ø§Ù„ØªØ­ÙÙŠØ¸"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3529,10 +3228,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Academic Progress &amp; Ta&apos;leem</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن التعليم</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø§Ù„ØªØ¹Ù„ÙŠÙ…</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["طالب علم نو تعليمي مستوى ممتاز چھے", "حلقة ما فعال اور مجتهد چھے", "درجات ممتازة في المواد العلمية", "استيعاب سريع واجتهاد دائم"].map((phrase) => (
+                                  {["Ø·Ø§Ù„Ø¨ Ø¹Ù„Ù… Ù†Ùˆ ØªØ¹Ù„ÙŠÙ…ÙŠ Ù…Ø³ØªÙˆÙ‰ Ù…Ù…ØªØ§Ø² Ú†Ú¾Û’", "Ø­Ù„Ù‚Ø© Ù…Ø§ ÙØ¹Ø§Ù„ Ø§ÙˆØ± Ù…Ø¬ØªÙ‡Ø¯ Ú†Ú¾Û’", "Ø¯Ø±Ø¬Ø§Øª Ù…Ù…ØªØ§Ø²Ø© ÙÙŠ Ø§Ù„Ù…ÙˆØ§Ø¯ Ø§Ù„Ø¹Ù„Ù…ÙŠØ©", "Ø§Ø³ØªÙŠØ¹Ø§Ø¨ Ø³Ø±ÙŠØ¹ ÙˆØ§Ø¬ØªÙ‡Ø§Ø¯ Ø¯Ø§Ø¦Ù…"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3549,7 +3248,7 @@ export default function AdminTalabatProfilesPage() {
                                   dir="auto"
                                   value={remarksTaleem}
                                   onChange={(e) => setRemarksTaleem(e.target.value)}
-                                  placeholder="طالب علم نو تعليمي مستوى ممتاز چھے، حلقة ما برابر دهيان سي پرھے چھے..."
+                                  placeholder="Ø·Ø§Ù„Ø¨ Ø¹Ù„Ù… Ù†Ùˆ ØªØ¹Ù„ÙŠÙ…ÙŠ Ù…Ø³ØªÙˆÙ‰ Ù…Ù…ØªØ§Ø² Ú†Ú¾Û’ØŒ Ø­Ù„Ù‚Ø© Ù…Ø§ Ø¨Ø±Ø§Ø¨Ø± Ø¯Ù‡ÙŠØ§Ù† Ø³ÙŠ Ù¾Ø±Ú¾Û’ Ú†Ú¾Û’..."
                                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-[#1c1c1c] focus:outline-none"
                                 />
                               </div>
@@ -3560,10 +3259,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Ta&apos;deeb &amp; Akhlaaq</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن التأديب والرياضة والمنازل البرهانية</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø§Ù„ØªØ£Ø¯ÙŠØ¨ ÙˆØ§Ù„Ø±ÙŠØ§Ø¶Ø© ÙˆØ§Ù„Ù…Ù†Ø§Ø²Ù„ Ø§Ù„Ø¨Ø±Ù‡Ø§Ù†ÙŠØ©</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["حسن الأخلاق والأدب مع الأساتذة والزملاء", "focused person in every aspects and always follow norms", "ملتزم بآداب وسنن المنازل البرهانية"].map((phrase) => (
+                                  {["Ø­Ø³Ù† Ø§Ù„Ø£Ø®Ù„Ø§Ù‚ ÙˆØ§Ù„Ø£Ø¯Ø¨ Ù…Ø¹ Ø§Ù„Ø£Ø³Ø§ØªØ°Ø© ÙˆØ§Ù„Ø²Ù…Ù„Ø§Ø¡", "focused person in every aspects and always follow norms", "Ù…Ù„ØªØ²Ù… Ø¨Ø¢Ø¯Ø§Ø¨ ÙˆØ³Ù†Ù† Ø§Ù„Ù…Ù†Ø§Ø²Ù„ Ø§Ù„Ø¨Ø±Ù‡Ø§Ù†ÙŠØ©"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3591,10 +3290,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Tanzeem &amp; Punctuality</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن التنظيم</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø§Ù„ØªÙ†Ø¸ÙŠÙ…</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["تلاوة الدعاء ، حلقة انے تمام برامج ما مواظبة سي حاضر تھائي چھے", "حضور منتظم وانضباط ممتاز في الوقت"].map((phrase) => (
+                                  {["ØªÙ„Ø§ÙˆØ© Ø§Ù„Ø¯Ø¹Ø§Ø¡ ØŒ Ø­Ù„Ù‚Ø© Ø§Ù†Û’ ØªÙ…Ø§Ù… Ø¨Ø±Ø§Ù…Ø¬ Ù…Ø§ Ù…ÙˆØ§Ø¸Ø¨Ø© Ø³ÙŠ Ø­Ø§Ø¶Ø± ØªÚ¾Ø§Ø¦ÙŠ Ú†Ú¾Û’", "Ø­Ø¶ÙˆØ± Ù…Ù†ØªØ¸Ù… ÙˆØ§Ù†Ø¶Ø¨Ø§Ø· Ù…Ù…ØªØ§Ø² ÙÙŠ Ø§Ù„ÙˆÙ‚Øª"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3611,7 +3310,7 @@ export default function AdminTalabatProfilesPage() {
                                   dir="auto"
                                   value={remarksTanzeem}
                                   onChange={(e) => setRemarksTanzeem(e.target.value)}
-                                  placeholder="تلاوة الدعاء ، حلقة انے تمام برامج ما مواظبة سي حاضر تھائي چھے..."
+                                  placeholder="ØªÙ„Ø§ÙˆØ© Ø§Ù„Ø¯Ø¹Ø§Ø¡ ØŒ Ø­Ù„Ù‚Ø© Ø§Ù†Û’ ØªÙ…Ø§Ù… Ø¨Ø±Ø§Ù…Ø¬ Ù…Ø§ Ù…ÙˆØ§Ø¸Ø¨Ø© Ø³ÙŠ Ø­Ø§Ø¶Ø± ØªÚ¾Ø§Ø¦ÙŠ Ú†Ú¾Û’..."
                                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-[#1c1c1c] focus:outline-none"
                                 />
                               </div>
@@ -3622,10 +3321,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Sports &amp; Athletics Activities</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن خيمة الرياضة</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø®ÙŠÙ…Ø© Ø§Ù„Ø±ÙŠØ§Ø¶Ø©</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["The student participates actively in sports and physical training.", "مشارك نشط في كافة الأنشطة الرياضية", "The student has not participated in sports activities during this academic year."].map((phrase) => (
+                                  {["The student participates actively in sports and physical training.", "Ù…Ø´Ø§Ø±Ùƒ Ù†Ø´Ø· ÙÙŠ ÙƒØ§ÙØ© Ø§Ù„Ø£Ù†Ø´Ø·Ø© Ø§Ù„Ø±ÙŠØ§Ø¶ÙŠØ©", "The student has not participated in sports activities during this academic year."].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3652,10 +3351,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Maktabat &amp; Library Utilization</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">المكتبة</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø§Ù„Ù…ÙƒØªØ¨Ø©</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["The student demonstrated consistent library usage and regular reading habits.", "Issued multiple academic and reference books during the year.", "مستفيد منتظم من المكتبة وقراءة الكتب العلمية"].map((phrase) => (
+                                  {["The student demonstrated consistent library usage and regular reading habits.", "Issued multiple academic and reference books during the year.", "Ù…Ø³ØªÙÙŠØ¯ Ù…Ù†ØªØ¸Ù… Ù…Ù† Ø§Ù„Ù…ÙƒØªØ¨Ø© ÙˆÙ‚Ø±Ø§Ø¡Ø© Ø§Ù„ÙƒØªØ¨ Ø§Ù„Ø¹Ù„Ù…ÙŠØ©"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3682,10 +3381,10 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">Art, IT &amp; Special Skills</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن الفن والمهارة</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø§Ù„ÙÙ† ÙˆØ§Ù„Ù…Ù‡Ø§Ø±Ø©</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {["IT Skills, Computer Hardware", "Graphic Design & Coding Skills", "خط عربي وفنون جميلة", "Public Speaking and Debating"].map((phrase) => (
+                                  {["IT Skills, Computer Hardware", "Graphic Design & Coding Skills", "Ø®Ø· Ø¹Ø±Ø¨ÙŠ ÙˆÙÙ†ÙˆÙ† Ø¬Ù…ÙŠÙ„Ø©", "Public Speaking and Debating"].map((phrase) => (
                                     <button
                                       key={phrase}
                                       type="button"
@@ -3712,7 +3411,7 @@ export default function AdminTalabatProfilesPage() {
                               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-slate-800">External Board Exams</span>
-                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">عن الامتحانات الأخرى</span>
+                                  <span className="font-alkanz text-sm font-bold text-[#1c1c1c]" dir="rtl">Ø¹Ù† Ø§Ù„Ø§Ù…ØªØ­Ø§Ù†Ø§Øª Ø§Ù„Ø£Ø®Ø±Ù‰</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
                                   {["10th done from Board, 12th pursuing", "Appeared for external exams with good score", "10th done, 12th not done"].map((phrase) => (
@@ -3736,48 +3435,11 @@ export default function AdminTalabatProfilesPage() {
                                 />
                               </div>
                             )}
-
-                            {/* TAB: COUNSELLING */}
-                            {activeDepartmentTab === "counselling" && (
-                              <div className="space-y-4">
-                                <div className="p-4 bg-purple-50/70 border border-purple-200 rounded-2xl space-y-3">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-purple-950 flex items-center gap-1.5">
-                                      <HeartHandshake className="w-4 h-4 text-purple-700" />
-                                      Counsellor Institutional Remarks
-                                    </span>
-                                    <span className="font-alkanz text-sm font-bold text-purple-900" dir="rtl">الإرشاد والتوجيه</span>
-                                  </div>
-                                  <textarea
-                                    rows={3}
-                                    dir="auto"
-                                    value={remarksCounselling}
-                                    onChange={(e) => setRemarksCounselling(e.target.value)}
-                                    placeholder="Career guidance trajectory, strengths, academic readiness..."
-                                    className="w-full px-3.5 py-2.5 bg-white border border-purple-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-purple-600 focus:outline-none"
-                                  />
-                                </div>
-
-                                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-                                  <span className="text-xs font-bold text-slate-800">
-                                    Confidential Counselling &amp; Sibling Notes
-                                  </span>
-                                  <textarea
-                                    rows={3}
-                                    dir="auto"
-                                    value={counsellingNotes}
-                                    onChange={(e) => setCounsellingNotes(e.target.value)}
-                                    placeholder="Family background, sibling educational trajectory, confidential notes..."
-                                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-slate-800 focus:outline-none"
-                                  />
-                                </div>
-                              </div>
-                            )}
                           </div>
                         </div>
                       )}
 
-                      {/* ── STICKY BOTTOM ACTION BAR (Save & Next Student) ── */}
+                      {/* â”€â”€ STICKY BOTTOM ACTION BAR (Save & Next Student) â”€â”€ */}
                       <div className="sticky bottom-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 -mx-5 sm:-mx-7 -mb-5 sm:-mb-7 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg z-20">
                         {/* Left: Student Carousel Nav */}
                         <div className="flex items-center gap-2">
@@ -3790,10 +3452,10 @@ export default function AdminTalabatProfilesPage() {
                               : "border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
                               }`}
                           >
-                            <span>← Prev Student</span>
+                            <span>â† Prev Student</span>
                           </button>
                           <span className="text-xs font-semibold text-slate-600 px-1 font-mono">
-                            {currentStudentIndex >= 0 ? `${currentStudentIndex + 1} of ${filteredStudents.length}` : "—"}
+                            {currentStudentIndex >= 0 ? `${currentStudentIndex + 1} of ${filteredStudents.length}` : "â€”"}
                           </span>
                           <button
                             type="button"
@@ -3804,7 +3466,7 @@ export default function AdminTalabatProfilesPage() {
                               : "border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
                               }`}
                           >
-                            <span>Next Student →</span>
+                            <span>Next Student â†’</span>
                           </button>
                         </div>
 
@@ -3853,7 +3515,7 @@ export default function AdminTalabatProfilesPage() {
                             title="Save current remarks and immediately jump to the next student"
                           >
                             <Send className="w-3.5 h-3.5" />
-                            <span>💾 Save &amp; Next Student →</span>
+                            <span>ðŸ’¾ Save &amp; Next Student â†’</span>
                           </button>
                         </div>
                       </div>
@@ -3866,10 +3528,10 @@ export default function AdminTalabatProfilesPage() {
         </div>
       )}
 
-      {/* ════════════════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           YEARLY PROFILE TAB DELEGATION & INCHARGES MODAL
           Dual Mode: By Department Tab or By Faculty Member
-      ════════════════════════════════════════════════════════════ */}
+      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {showAssignFacultyModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-hidden">
           <div className="relative w-full max-w-5xl max-h-[92vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
@@ -3885,7 +3547,7 @@ export default function AdminTalabatProfilesPage() {
                       Tab Delegation
                     </span>
                     <span className="text-xs text-slate-300">11 Department Incharges</span>
-                    <span className="text-xs font-alkanz text-amber-300" dir="rtl">تفويض الأقسام والمشرفين</span>
+                    <span className="text-xs font-alkanz text-amber-300" dir="rtl">ØªÙÙˆÙŠØ¶ Ø§Ù„Ø£Ù‚Ø³Ø§Ù… ÙˆØ§Ù„Ù…Ø´Ø±ÙÙŠÙ†</span>
                   </div>
                   <h3 className="text-lg font-bold text-white mt-1">
                     Yearly Profile Department Incharges &amp; Delegation
@@ -3916,7 +3578,7 @@ export default function AdminTalabatProfilesPage() {
                     }`}
                 >
                   <BookOpen className="w-3.5 h-3.5 text-amber-600" />
-                  <span>By Department Tab (حسب القسم)</span>
+                  <span>By Department Tab (Ø­Ø³Ø¨ Ø§Ù„Ù‚Ø³Ù…)</span>
                 </button>
                 <button
                   type="button"
@@ -3927,7 +3589,7 @@ export default function AdminTalabatProfilesPage() {
                     }`}
                 >
                   <Users className="w-3.5 h-3.5 text-blue-600" />
-                  <span>By Faculty Member (حسب الأستاذ)</span>
+                  <span>By Faculty Member (Ø­Ø³Ø¨ Ø§Ù„Ø£Ø³ØªØ§Ø°)</span>
                 </button>
               </div>
 
@@ -3972,7 +3634,7 @@ export default function AdminTalabatProfilesPage() {
               </div>
             )}
 
-            {/* ── MODE 1: BY DEPARTMENT TAB ── */}
+            {/* â”€â”€ MODE 1: BY DEPARTMENT TAB â”€â”€ */}
             {delegationViewMode === "BY_TAB" && (
               <div className="flex-1 flex flex-col min-h-0 bg-slate-50 overflow-hidden">
                 {/* 11 Department Tabs Scrollable Strip */}
@@ -4169,7 +3831,7 @@ export default function AdminTalabatProfilesPage() {
               </div>
             )}
 
-            {/* ── MODE 2: BY FACULTY MEMBER ── */}
+            {/* â”€â”€ MODE 2: BY FACULTY MEMBER â”€â”€ */}
             {delegationViewMode === "BY_TEACHER" && (
               <div className="flex-1 flex flex-col min-h-0 bg-slate-50 overflow-hidden">
                 {/* Search & Filter Header */}
@@ -4435,9 +4097,9 @@ export default function AdminTalabatProfilesPage() {
         </div>
       )}
 
-      {/* ════════════════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           IMAGE ZOOM / LIGHTBOX PREVIEW MODAL
-      ════════════════════════════════════════════════════════════ */}
+      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {lightboxImg && (
         <div
           className="fixed inset-0 z-60 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
@@ -4466,9 +4128,9 @@ export default function AdminTalabatProfilesPage() {
           </div>
         </div>
       )}
-      {/* ════════════════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           BULK DOWNLOAD PROFILES PDF MODAL
-      ════════════════════════════════════════════════════════════ */}
+      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {isBulkDownloadOpen && (
         <Suspense fallback={null}>
           <TalabatBulkDownloadModal
@@ -4480,9 +4142,9 @@ export default function AdminTalabatProfilesPage() {
         </Suspense>
       )}
 
-      {/* ════════════════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           EMAIL PREVIEW & TARGET REMINDER DISPATCH MODAL
-      ════════════════════════════════════════════════════════════ */}
+      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {showReminderModal && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
@@ -4496,7 +4158,7 @@ export default function AdminTalabatProfilesPage() {
               <div className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-amber-300" />
                 <div>
-                  <h3 className="font-bold text-base">Yearly Profile Remarks — Email Preview &amp; Target Reminder</h3>
+                  <h3 className="font-bold text-base">Yearly Profile Remarks â€” Email Preview &amp; Target Reminder</h3>
                   <p className="text-xs text-slate-300">
                     Preview the branded Darse Burhani email and dispatch only to selected / pending Janabs.
                   </p>
@@ -4672,6 +4334,7 @@ export default function AdminTalabatProfilesPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

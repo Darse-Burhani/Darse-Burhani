@@ -165,13 +165,6 @@ export const AVAILABLE_PAGES: PageDefinition[] = [
     icon: Edit3,
   },
   {
-    id: "counsellor-remarks",
-    label: "Counsellor Remarks & Guidance",
-    category: "Community",
-    description: "Access and edit Counsellor Remarks tab in Yearly Profile (Confidential)",
-    icon: HeartHandshake,
-  },
-  {
     id: "timetable",
     label: "Timetable Matrix",
     category: "Academics",

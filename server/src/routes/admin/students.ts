@@ -617,8 +617,6 @@ router.get("/export-excel", requireRole("ADMIN", "TEACHER"), async (req, res) =>
       { header: "Maktabat Remarks", key: "remarksMaktabat", width: 34 },
       { header: "Tadreeb al fanni (Skills)", key: "remarksSkills", width: 34 },
       { header: "External Board Exams", key: "remarksOtherExams", width: 30 },
-      { header: "Counselling Remarks", key: "remarksCounselling", width: 34 },
-      { header: "Counselling Notes", key: "counsellingNotes", width: 34 },
     ];
 
     ws.columns = columns.map((c) => ({ key: c.key, width: c.width }));
@@ -713,8 +711,6 @@ router.get("/export-excel", requireRole("ADMIN", "TEACHER"), async (req, res) =>
         remarksMaktabat: p?.remarksMaktabat || "",
         remarksSkills: p?.remarksSkills || "",
         remarksOtherExams: p?.remarksOtherExams || "",
-        remarksCounselling: p?.remarksCounselling || "",
-        counsellingNotes: p?.counsellingNotes || "",
       };
 
       const row = ws.addRow(columns.map((c) => rowValues[c.key]));

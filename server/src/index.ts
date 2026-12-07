@@ -4,6 +4,7 @@ import { createApp } from "./app";
 import { startMock } from "./lib/biometric";
 import { startDevicePolling } from "./lib/hikvision";
 import { startAttendanceScheduler } from "./lib/attendance-scheduler";
+import { startYearlyProfileAutomationScheduler } from "./lib/yearly-profile-automation";
 import { startScanLedgerReconciler } from "./lib/attendance-scan-reconcile";
 import { syncMasterTimetableIfEmpty } from "./lib/timetable-master-sync";
 import { loadSheetConfigFromDb } from "./lib/google-attendance-sync";
@@ -146,6 +147,7 @@ if (useClustering && cluster.isPrimary) {
     console.log("[hikvision] Cloud deployment detected: Full-time LAN polling disabled. Event-driven webhook push listening active on /api/hikvision/events.");
   }
   startAttendanceScheduler();
+  startYearlyProfileAutomationScheduler();
   // Supabase is the source of truth for punches: apply any scan still pending
   // in the ledger, whether it arrived by terminal push, LAN import or replay.
   startScanLedgerReconciler();
@@ -223,6 +225,7 @@ if (useClustering && cluster.isPrimary) {
       }
 
       startAttendanceScheduler();
+      startYearlyProfileAutomationScheduler();
       // Supabase is the source of truth for punches: apply any scan still pending
       // in the ledger, whether it arrived by terminal push, LAN import or replay.
       startScanLedgerReconciler();

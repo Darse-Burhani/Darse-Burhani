@@ -92,8 +92,6 @@ export interface TalabatProfileData {
   remarksMaktabat?: string | null;    // المكتبة
   remarksSkills?: string | null;      // عن الفن والمهارة
   remarksOtherExams?: string | null;  // عن الامتحانات الأخرى
-  remarksCounselling?: string | null; // Recommended Further Studies (Counselling)
-  counsellingNotes?: string | null;   // Sibling / Career notes
   knowingMyself?: any;                // Knowing Myself Assessment (Page 2)
 }
 
@@ -322,12 +320,6 @@ export function TalabatProfileDocument({
       labelAr: "عن الامتحانات الأخرى",
       value: data.remarksOtherExams,
     },
-    {
-      key: "remarksCounselling",
-      labelEn: "Recommended Further Studies",
-      labelAr: "توجيه الطالب (Counselling)",
-      value: data.remarksCounselling,
-    },
   ];
 
   const editedRemarks = remarkCategories.filter((cat) => isFilled(cat.value));
@@ -362,8 +354,7 @@ export function TalabatProfileDocument({
     data.dedicationRating != null ||
     data.disciplineRating != null;
 
-  const hasCounsellingNotes = isFilled(data.counsellingNotes);
-  const hasFacultyEvaluation = hasRatings || editedRemarks.length > 0 || hasCounsellingNotes;
+  const hasFacultyEvaluation = hasRatings || editedRemarks.length > 0;
 
   const hasAnyEditedData =
     hasPersonalDetails ||
@@ -1045,7 +1036,7 @@ export function TalabatProfileDocument({
                     <span className="text-[9px] text-slate-500">(Talib / Taliba Signature)</span>
                   </div>
                   <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Counsellor / Masool</span>
+                    <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Masool</span>
                     <span className="text-[9px] text-slate-500">(Review &amp; Mentorship)</span>
                   </div>
                   <div className="border-t border-slate-400 pt-1">
@@ -1184,18 +1175,6 @@ export function TalabatProfileDocument({
                     ))}
                   </div>
                 </div>
-
-                {/* Career Counselling & Guidance Notes (if present) */}
-                {hasCounsellingNotes && (
-                  <div className="border border-amber-300 bg-amber-50/50 rounded-lg p-1.5 mb-1.5">
-                    <div className="text-[9px] font-bold text-amber-950 uppercase tracking-wider mb-0.5">
-                      Mentorship &amp; Further Studies Counselling Notes:
-                    </div>
-                    <div className="text-[9.5px] text-slate-800 whitespace-pre-wrap leading-tight">
-                      {data.counsellingNotes}
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Page 3 Footer & Official Signatures */}
@@ -1658,18 +1637,6 @@ export function TalabatProfileDocument({
                             </div>
                           </div>
                         ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Sibling & Counselling Notes Box (Only if entered) */}
-                  {hasCounsellingNotes && (
-                    <div className="border border-slate-800 rounded-xs p-3 bg-white mt-3">
-                      <div className="text-[10px] font-bold text-[#1c1c1c] uppercase tracking-wider mb-1">
-                        Sibling Details &amp; Career Counselling Guidance Notes:
-                      </div>
-                      <div className="text-xs font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">
-                        {data.counsellingNotes}
                       </div>
                     </div>
                   )}

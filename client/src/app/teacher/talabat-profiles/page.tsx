@@ -95,7 +95,6 @@ export const EVALUATION_TABS = [
   { id: "maktabat", label: "Maktabat / Library", arLabel: "المكتبة", icon: BookOpen, desc: "Reading habits, library utilization and issued books" },
   { id: "skills", label: "Art & IT Skills", arLabel: "عن الفن والمهارة", icon: Sparkles, desc: "Special talents, computer/coding skills and hobbies" },
   { id: "otherExams", label: "External Board Exams", arLabel: "عن الامتحانات الأخرى", icon: Layers, desc: "Board exams (10th/12th), NIOS or external certifications" },
-  { id: "counselling", label: "Counselling & Career", arLabel: "الإرشاد والتوجيه", icon: HeartHandshake, desc: "Confidential guidance, career trajectory and counselling" },
   { id: "ratings", label: "5-Star Ratings", arLabel: "التقييم العام", icon: Star, desc: "Behaviour, Communication, Dedication, Discipline" },
 ];
 
@@ -127,7 +126,7 @@ export default function TeacherTalabatProfilesPage() {
   const [dedicationRating, setDedicationRating] = useState<number>(5);
   const [disciplineRating, setDisciplineRating] = useState<number>(5);
 
-  // 10 Granular Category Remarks
+  // 9 Granular Category Remarks + 5-Star Ratings
   const [remarksMasool, setRemarksMasool] = useState<string>("");
   const [remarksTahfeez, setRemarksTahfeez] = useState<string>("");
   const [remarksTaleem, setRemarksTaleem] = useState<string>("");
@@ -137,23 +136,18 @@ export default function TeacherTalabatProfilesPage() {
   const [remarksMaktabat, setRemarksMaktabat] = useState<string>("");
   const [remarksSkills, setRemarksSkills] = useState<string>("");
   const [remarksOtherExams, setRemarksOtherExams] = useState<string>("");
-  const [remarksCounselling, setRemarksCounselling] = useState<string>("");
-  const [counsellingNotes, setCounsellingNotes] = useState<string>("");
 
   const [savingRemarks, setSavingRemarks] = useState(false);
-  const [savingCounsellor, setSavingCounsellor] = useState(false);
-  const [modalViewTab, setModalViewTab] = useState<"fill" | "counsellor" | "document">("fill");
+  const [modalViewTab, setModalViewTab] = useState<"fill" | "document">("fill");
   const [showStudentDetailsAbove, setShowStudentDetailsAbove] = useState(true);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Dynamic Faculty Permissions & Tab Access
   const [permissions, setPermissions] = useState<{
     canEditRemarks: boolean;
-    canViewCounsellor: boolean;
-    canEditCounsellor: boolean;
     assignedTabs?: string[];
     isAllTabs?: boolean;
-  }>({ canEditRemarks: false, canViewCounsellor: false, canEditCounsellor: false, assignedTabs: [], isAllTabs: false });
+  }>({ canEditRemarks: false, assignedTabs: [], isAllTabs: false });
 
   // Tab navigation inside evaluation modal
   const [activeDepartmentTab, setActiveDepartmentTab] = useState<string>("");
@@ -206,7 +200,7 @@ export default function TeacherTalabatProfilesPage() {
     return () => clearInterval(interval);
   }, [fetchList]);
 
-  const openStudentModal = async (studentId: string, defaultTab: "fill" | "counsellor" | "document" = "fill") => {
+  const openStudentModal = async (studentId: string, defaultTab: "fill" | "document" = "fill") => {
     setSelectedStudentId(studentId);
     setModalLoading(true);
     setFeedbackMsg(null);
@@ -261,8 +255,6 @@ export default function TeacherTalabatProfilesPage() {
         setRemarksMaktabat(p.remarksMaktabat || "");
         setRemarksSkills(p.remarksSkills || "");
         setRemarksOtherExams(p.remarksOtherExams || "");
-        setRemarksCounselling(p.remarksCounselling || "");
-        setCounsellingNotes(p.counsellingNotes || "");
 
         setInitialRemarksSnapshot(
           JSON.stringify({
@@ -279,8 +271,6 @@ export default function TeacherTalabatProfilesPage() {
             remarksMaktabat: p.remarksMaktabat || "",
             remarksSkills: p.remarksSkills || "",
             remarksOtherExams: p.remarksOtherExams || "",
-            remarksCounselling: p.remarksCounselling || "",
-            counsellingNotes: p.counsellingNotes || "",
           })
         );
 
@@ -298,41 +288,6 @@ export default function TeacherTalabatProfilesPage() {
       console.error("Failed to fetch student profile", err);
     } finally {
       setModalLoading(false);
-    }
-  };
-
-  const handleSaveCounsellorRemarks = async () => {
-    if (!selectedStudentId) return;
-    try {
-      setSavingCounsellor(true);
-      setFeedbackMsg(null);
-      const res = await fetch(`/api/talabat-profile/remarks/${selectedStudentId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          remarksCounselling,
-          counsellingNotes,
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setFeedbackMsg({ type: "success", text: "Counsellor remarks and guidance saved & synced successfully!" });
-        if (activeProfile) {
-          setActiveProfile({
-            ...activeProfile,
-            remarksCounselling,
-            counsellingNotes,
-            status: "REVIEWED",
-          });
-        }
-        fetchList(true);
-      } else {
-        setFeedbackMsg({ type: "error", text: data.error || "Failed to save counsellor remarks" });
-      }
-    } catch (err: any) {
-      setFeedbackMsg({ type: "error", text: err.message || "Network error while saving counsellor remarks" });
-    } finally {
-      setSavingCounsellor(false);
     }
   };
 
@@ -369,10 +324,6 @@ export default function TeacherTalabatProfilesPage() {
       if (isAll || allowed.has("maktabat")) payload.remarksMaktabat = remarksMaktabat;
       if (isAll || allowed.has("skills")) payload.remarksSkills = remarksSkills;
       if (isAll || allowed.has("otherExams")) payload.remarksOtherExams = remarksOtherExams;
-      if (isAll || allowed.has("counselling")) {
-        payload.remarksCounselling = remarksCounselling;
-        payload.counsellingNotes = counsellingNotes;
-      }
 
       const res = await fetch(`/api/talabat-profile/remarks/${selectedStudentId}`, {
         method: "PUT",
@@ -397,8 +348,6 @@ export default function TeacherTalabatProfilesPage() {
             remarksMaktabat,
             remarksSkills,
             remarksOtherExams,
-            remarksCounselling,
-            counsellingNotes,
           })
         );
         if (activeProfile) {
@@ -417,8 +366,6 @@ export default function TeacherTalabatProfilesPage() {
             remarksMaktabat,
             remarksSkills,
             remarksOtherExams,
-            remarksCounselling,
-            counsellingNotes,
             masoolRemarks: remarksMasool,
             status: "REVIEWED",
           });
@@ -645,8 +592,6 @@ export default function TeacherTalabatProfilesPage() {
       remarksMaktabat,
       remarksSkills,
       remarksOtherExams,
-      remarksCounselling,
-      counsellingNotes,
     });
     return current !== initialRemarksSnapshot;
   }, [
@@ -665,8 +610,6 @@ export default function TeacherTalabatProfilesPage() {
     remarksMaktabat,
     remarksSkills,
     remarksOtherExams,
-    remarksCounselling,
-    counsellingNotes,
   ]);
 
   useEffect(() => {
@@ -1528,16 +1471,6 @@ export default function TeacherTalabatProfilesPage() {
                   >
                     📝 Evaluation Form
                   </button>
-                  {permissions.canViewCounsellor && (
-                    <button
-                      onClick={() => setModalViewTab("counsellor")}
-                      className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${modalViewTab === "counsellor" ? "bg-purple-600 text-white font-bold" : "text-purple-300 hover:text-white"
-                        }`}
-                    >
-                      <HeartHandshake className="w-3.5 h-3.5" />
-                      <span>💬 Counsellor Remarks</span>
-                    </button>
-                  )}
                   <button
                     onClick={() => setModalViewTab("document")}
                     className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "document" ? "bg-[#1c1c1c] text-white font-bold" : "text-slate-300 hover:text-white"
@@ -1568,215 +1501,6 @@ export default function TeacherTalabatProfilesPage() {
                   <Suspense fallback={<div className="py-12 text-center text-xs text-slate-500">Loading profile view...</div>}>
                     <TalabatProfileDocument data={activeProfile} showPrintButton={false} />
                   </Suspense>
-                ) : modalViewTab === "counsellor" ? (
-                  /* ════════════════════════════════════════════════════
-                      COUNSELLOR REMARKS & CAREER GUIDANCE (DARAJEH RABEA)
-                  ════════════════════════════════════════════════════ */
-                  <div className="space-y-6 max-w-4xl mx-auto">
-                    {/* Header Card */}
-                    <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-md border border-purple-800/40 relative overflow-hidden">
-                      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-purple-300 shadow-inner">
-                            <HeartHandshake className="w-7 h-7" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-400 text-purple-950">
-                                Darajah Rabea (Grade 4)
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-purple-200 border border-white/10">
-                                Confidential Guidance
-                              </span>
-                            </div>
-                            <h2 className="text-xl font-black mt-1 text-white tracking-tight">
-                              Counsellor Remarks &amp; Career Trajectory
-                            </h2>
-                            <p className="text-xs text-purple-200/90 mt-0.5">
-                              Student: <strong className="text-white">{activeProfile?.name}</strong> • ITS: <strong className="text-white font-mono">{activeProfile?.itsNo}</strong>
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleSaveCounsellorRemarks}
-                            disabled={savingCounsellor || !permissions.canEditCounsellor}
-                            className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
-                          >
-                            {savingCounsellor ? (
-                              <>
-                                <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                                <span>Saving &amp; Syncing...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Save Counsellor Remarks &amp; Sync</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Feedback message banner if present */}
-                    {feedbackMsg && (
-                      <div
-                        className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs font-semibold ${feedbackMsg.type === "success"
-                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                          : "bg-rose-50 border-rose-200 text-rose-800"
-                          }`}
-                      >
-                        {feedbackMsg.type === "success" ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" /> : <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />}
-                        <span>{feedbackMsg.text}</span>
-                      </div>
-                    )}
-
-                    {/* Main Form Fields Container */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6">
-                      {/* Section 1: Recommended Further Studies (Counselling) */}
-                      <div className="space-y-3">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                          <div>
-                            <label className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                              <span>1. Recommended Further Studies &amp; Academic Trajectory</span>
-                              <span className="text-xs font-normal text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200 font-alkanz">
-                                توجيه الطالب (Counselling)
-                              </span>
-                            </label>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              Institutional, higher academic, or vocational recommendation after Darajah Rabea.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Dynamic Recommendation Preset Chips */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Quick Suggestions:</span>
-                          {[
-                            "Al-Jamea Advanced Hifz & Qirat",
-                            "Higher Secondary Science / Pre-Medical",
-                            "Higher Secondary Commerce & Finance",
-                            "Advanced IT & Computer Engineering",
-                            "Intensive Lisan al-Dawat & Arabic Literature",
-                            "Vocational & Entrepreneurial Guidance",
-                          ].map((suggestion) => (
-                            <button
-                              key={suggestion}
-                              type="button"
-                              onClick={() => {
-                                setRemarksCounselling((prev) => {
-                                  const trimmed = prev.trim();
-                                  return trimmed ? `${trimmed}\n• ${suggestion}` : `• ${suggestion}`;
-                                });
-                              }}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-purple-100 hover:text-purple-900 text-slate-700 rounded-lg text-[11px] font-medium border border-slate-200 hover:border-purple-300 transition-colors cursor-pointer"
-                            >
-                              + {suggestion}
-                            </button>
-                          ))}
-                        </div>
-
-                        <textarea
-                          rows={4}
-                          dir="auto"
-                          value={remarksCounselling}
-                          onChange={(e) => setRemarksCounselling(e.target.value)}
-                          placeholder="Enter career counselling recommendations, academic roadmap, suggested institutions, or specialized streams for this student..."
-                          className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm leading-relaxed font-sans focus:ring-2 focus:ring-purple-600 focus:border-purple-600 focus:outline-none transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      {/* Section 2: Sibling Details & Confidential Counsellor Notes */}
-                      <div className="space-y-3 pt-4 border-t border-slate-100">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                          <div>
-                            <label className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                              <span>2. Confidential Counsellor Notes &amp; Sibling Background</span>
-                              <span className="text-xs font-normal text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 font-alkanz">
-                                ملاحظات المرشد (Mentoring Notes)
-                              </span>
-                            </label>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              Family background, elder/younger sibling education, behavioral insights, and mentoring session notes.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Dynamic Sibling & Mentoring Preset Chips */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Quick Suggestions:</span>
-                          {[
-                            "Sibling currently enrolled at Al-Jamea",
-                            "Elder siblings in University / Degree studies",
-                            "High discipline & exemplary attitude in counselling",
-                            "Requires structured encouragement in language portion",
-                            "Parental mentoring consultation conducted",
-                            "Recommended for special leadership responsibilities",
-                          ].map((note) => (
-                            <button
-                              key={note}
-                              type="button"
-                              onClick={() => {
-                                setCounsellingNotes((prev) => {
-                                  const trimmed = prev.trim();
-                                  return trimmed ? `${trimmed}\n• ${note}` : `• ${note}`;
-                                });
-                              }}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-900 text-slate-700 rounded-lg text-[11px] font-medium border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer"
-                            >
-                              + {note}
-                            </button>
-                          ))}
-                        </div>
-
-                        <textarea
-                          rows={5}
-                          dir="auto"
-                          value={counsellingNotes}
-                          onChange={(e) => setCounsellingNotes(e.target.value)}
-                          placeholder={"Enter family/sibling educational background and counsellor guidance notes...\ne.g.\n• Elder Brother: Al-Jamea Graduate\n• Younger Sister: Class 2\n• Father's Profession: Business\n• Counsellor Notes: High potential in public speaking and memorization..."}
-                          className="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm leading-relaxed font-sans focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 focus:outline-none transition-all shadow-2xs"
-                        />
-                      </div>
-
-                      {/* Bottom Actions */}
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                        <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                          <span>Syncs instantly to Yearly Profile 1447 and official printable document.</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedStudentId(null)}
-                            className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
-                          >
-                            Close
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleSaveCounsellorRemarks}
-                            disabled={savingCounsellor || !permissions.canEditCounsellor}
-                            className="px-6 py-2.5 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
-                          >
-                            {savingCounsellor ? (
-                              <>
-                                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                <span>Saving &amp; Syncing...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Save &amp; Sync Remarks</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 ) : (
                   <div className="space-y-6 max-w-4xl mx-auto">
                     {/* ════════════════════════════════════════════════════
@@ -2537,43 +2261,6 @@ export default function TeacherTalabatProfilesPage() {
                                   placeholder="10th done from MP Board, 12th pursuing..."
                                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-alkanz focus:ring-2 focus:ring-[#1c1c1c] focus:outline-none"
                                 />
-                              </div>
-                            )}
-
-                            {/* TAB: COUNSELLING */}
-                            {activeDepartmentTab === "counselling" && (
-                              <div className="space-y-4">
-                                <div className="p-4 bg-purple-50/70 border border-purple-200 rounded-2xl space-y-3">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-purple-950 flex items-center gap-1.5">
-                                      <HeartHandshake className="w-4 h-4 text-purple-700" />
-                                      Counsellor Institutional Remarks
-                                    </span>
-                                    <span className="font-alkanz text-sm font-bold text-purple-900" dir="rtl">الإرشاد والتوجيه</span>
-                                  </div>
-                                  <textarea
-                                    rows={3}
-                                    dir="auto"
-                                    value={remarksCounselling}
-                                    onChange={(e) => setRemarksCounselling(e.target.value)}
-                                    placeholder="Career guidance trajectory, strengths, academic readiness..."
-                                    className="w-full px-3.5 py-2.5 bg-white border border-purple-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-purple-600 focus:outline-none"
-                                  />
-                                </div>
-
-                                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-                                  <span className="text-xs font-bold text-slate-800">
-                                    Confidential Counselling &amp; Sibling Notes
-                                  </span>
-                                  <textarea
-                                    rows={3}
-                                    dir="auto"
-                                    value={counsellingNotes}
-                                    onChange={(e) => setCounsellingNotes(e.target.value)}
-                                    placeholder="Family background, sibling educational trajectory, confidential notes..."
-                                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed font-alkanz focus:ring-2 focus:ring-slate-800 focus:outline-none"
-                                  />
-                                </div>
                               </div>
                             )}
                           </div>

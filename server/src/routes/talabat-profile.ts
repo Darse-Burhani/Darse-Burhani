@@ -5,6 +5,15 @@ import { cache } from "../lib/cache";
 import { sendPushToUsers } from "../lib/push";
 import { sendEmail } from "../lib/email";
 import { buildRemarksReminderEmailHtml, TAB_DEPARTMENT_LABELS } from "../lib/yearly-profile-email";
+import {
+  getYearlyProfileTrackingSnapshot,
+  getAutomationConfig,
+  saveAutomationConfig,
+  getAutomationLogs,
+  dispatchTeacherReminders,
+  dispatchTalabatReminders,
+  runYearlyProfileAutomation,
+} from "../lib/yearly-profile-automation";
 
 const router = Router();
 
@@ -103,7 +112,7 @@ function normalizePhotoUrl(val: any): string | null {
   return "/" + trimmed;
 }
 
-// Canonical 11 Evaluation Tabs and their respective database fields
+// Canonical 10 Evaluation Tabs and their respective database fields
 export const ALL_YEARLY_PROFILE_TABS = [
   "masool",
   "tahfeez",
@@ -114,7 +123,6 @@ export const ALL_YEARLY_PROFILE_TABS = [
   "maktabat",
   "skills",
   "otherExams",
-  "counselling",
   "ratings",
 ] as const;
 
@@ -130,7 +138,6 @@ export const TAB_FIELD_MAP: Record<YearlyProfileTabId, string[]> = {
   maktabat: ["remarksMaktabat"],
   skills: ["remarksSkills"],
   otherExams: ["remarksOtherExams"],
-  counselling: ["remarksCounselling", "counsellingNotes"],
   ratings: ["behaviourRating", "communicationRating", "dedicationRating", "disciplineRating"],
 };
 
@@ -140,8 +147,6 @@ export async function getTeacherPermissions(userId: string, role: string) {
   if (role === "ADMIN") {
     return {
       canEditRemarks: true,
-      canViewCounsellor: true,
-      canEditCounsellor: true,
       assignedTabs: allTabs,
       isAllTabs: true,
     };
@@ -149,8 +154,6 @@ export async function getTeacherPermissions(userId: string, role: string) {
   if (role !== "TEACHER") {
     return {
       canEditRemarks: false,
-      canViewCounsellor: false,
-      canEditCounsellor: false,
       assignedTabs: [] as string[],
       isAllTabs: false,
     };
@@ -164,8 +167,6 @@ export async function getTeacherPermissions(userId: string, role: string) {
   if (!teacherProfile) {
     return {
       canEditRemarks: false,
-      canViewCounsellor: false,
-      canEditCounsellor: false,
       assignedTabs: [] as string[],
       isAllTabs: false,
     };
@@ -182,8 +183,6 @@ export async function getTeacherPermissions(userId: string, role: string) {
   if (isAll) {
     return {
       canEditRemarks: true,
-      canViewCounsellor: true,
-      canEditCounsellor: true,
       assignedTabs: allTabs,
       isAllTabs: true,
     };
@@ -203,15 +202,6 @@ export async function getTeacherPermissions(userId: string, role: string) {
   }
 
   const assignedKeys = new Set(rawTypes.map((t) => t.replace(/^page:/, "")));
-  if (
-    assignedKeys.has("counsellor-remarks") ||
-    assignedKeys.has("counsellor_remarks") ||
-    assignedKeys.has("counsellor") ||
-    assignedKeys.has("counselor") ||
-    assignedKeys.has("counselor-remarks")
-  ) {
-    assignedTabsSet.add("counselling");
-  }
 
   const hasLegacyRemarks =
     assignedKeys.has("talabat-profiles-remarks") ||
@@ -225,13 +215,9 @@ export async function getTeacherPermissions(userId: string, role: string) {
 
   const assignedTabs = Array.from(assignedTabsSet);
   const canEditRemarks = assignedTabs.length > 0;
-  const canViewCounsellor = assignedTabs.includes("counselling") || isAll;
-  const canEditCounsellor = assignedTabs.includes("counselling") || isAll;
 
   return {
     canEditRemarks,
-    canViewCounsellor,
-    canEditCounsellor,
     assignedTabs,
     isAllTabs: assignedTabs.length === allTabs.length,
   };
@@ -1020,8 +1006,6 @@ router.get("/list", requireAuth, async (req, res) => {
               remarksMaktabat: true,
               remarksSkills: true,
               remarksOtherExams: true,
-              remarksCounselling: true,
-              counsellingNotes: true,
               updatedAt: true,
             },
           },
@@ -1053,8 +1037,7 @@ router.get("/list", requireAuth, async (req, res) => {
               prof.remarksSports ||
               prof.remarksMaktabat ||
               prof.remarksSkills ||
-              prof.remarksOtherExams ||
-              prof.remarksCounselling
+              prof.remarksOtherExams
             );
           } else {
             // Check only assigned tabs
@@ -1083,7 +1066,6 @@ router.get("/list", requireAuth, async (req, res) => {
           maktabat: Boolean(prof.remarksMaktabat),
           skills: Boolean(prof.remarksSkills),
           otherExams: Boolean(prof.remarksOtherExams),
-          counselling: Boolean(prof.remarksCounselling || prof.counsellingNotes),
           ratings: Boolean(prof.behaviourRating || prof.disciplineRating || prof.dedicationRating || prof.communicationRating),
         } : {
           masool: false,
@@ -1095,7 +1077,6 @@ router.get("/list", requireAuth, async (req, res) => {
           maktabat: false,
           skills: false,
           otherExams: false,
-          counselling: false,
           ratings: false,
         };
 
@@ -1112,7 +1093,6 @@ router.get("/list", requireAuth, async (req, res) => {
           maktabat: prof.remarksMaktabat || null,
           skills: prof.remarksSkills || null,
           otherExams: prof.remarksOtherExams || null,
-          counselling: prof.remarksCounselling || null,
         } : null;
 
         const safeThumb = (u?: string | null) => (u && !u.startsWith("data:") ? u : null);
@@ -1149,7 +1129,7 @@ router.get("/list", requireAuth, async (req, res) => {
           } : (prof ? { hasRemarks: hasRemarksForTeacher } : null),
           departmentResponses,
           filledCount,
-          totalDepartments: 11,
+          totalDepartments: 10,
           remarksPreview,
           updatedAt: prof?.updatedAt || null,
         };
@@ -1299,12 +1279,6 @@ router.get("/tab-assignments", requireAuth, async (req, res) => {
               assignedTabs.push(canonicalTab);
             }
           }
-        }
-        if (
-          (activeKeys.some((k) => k.includes("counsellor") || k.includes("counselor"))) &&
-          !assignedTabs.includes("counselling")
-        ) {
-          assignedTabs.push("counselling");
         }
         if (
           activeKeys.some((k) => k.includes("talabat-profiles-remarks")) &&
@@ -1595,11 +1569,6 @@ router.put("/remarks/:studentId", requireAuth, async (req, res) => {
     if (body.remarksOtherExams !== undefined) updateFields.remarksOtherExams = body.remarksOtherExams;
   }
 
-  if (perms.isAllTabs || allowedTabs.has("counselling")) {
-    if (body.remarksCounselling !== undefined) updateFields.remarksCounselling = body.remarksCounselling;
-    if (body.counsellingNotes !== undefined) updateFields.counsellingNotes = body.counsellingNotes;
-  }
-
   const saved = await prisma.talabatProfile1447.upsert({
     where: { studentId: student.id },
     create: {
@@ -1867,10 +1836,6 @@ router.get("/teaching-faculty", requireAuth, async (req, res) => {
         isAll ||
         activeAssignments.includes("talabat-profiles-remarks") ||
         activeAssignments.includes("remarks-edit");
-      const canEditCounsellor =
-        isAll ||
-        activeAssignments.includes("counsellor-remarks") ||
-        activeAssignments.includes("counsellor");
 
       return {
         id: t.userId,
@@ -1886,7 +1851,6 @@ router.get("/teaching-faculty", requireAuth, async (req, res) => {
         classes: t.classes.map((c) => c.name),
         masoolClasses: t.masoolClasses.map((c) => c.name),
         canEditRemarks,
-        canEditCounsellor,
         isMasterAdmin: isAll,
       };
     })
@@ -1900,14 +1864,14 @@ router.get("/teaching-faculty", requireAuth, async (req, res) => {
 });
 
 // ── POST /api/talabat-profile/assign-faculty-remarks ──
-// For Admin: Assign or revoke remarks editing and counsellor access for teaching faculty
+// For Admin: Assign or revoke remarks editing access for teaching faculty
 router.post("/assign-faculty-remarks", requireAuth, async (req, res) => {
   const session = req.auth!;
   if (session.user.role !== "ADMIN") {
     return res.status(403).json({ success: false, error: "Access denied: Admin only" });
   }
 
-  const { teacherUserId, teacherProfileId, canEditRemarks, canEditCounsellor } = req.body || {};
+  const { teacherUserId, teacherProfileId, canEditRemarks } = req.body || {};
 
   const teacher = await prisma.teacherProfile.findFirst({
     where: {
@@ -1968,55 +1932,6 @@ router.post("/assign-faculty-remarks", requireAuth, async (req, res) => {
         where: {
           teacherId: teacher.id,
           portalType: { in: ["PAGE:talabat-profiles-remarks", "talabat-profiles-remarks", "remarks-edit"] },
-        },
-      });
-    }
-  }
-
-  // Manage counsellor-remarks
-  if (canEditCounsellor !== undefined) {
-    if (canEditCounsellor) {
-      await prisma.teacherPortalAssignment.upsert({
-        where: {
-          teacherId_portalType: {
-            teacherId: teacher.id,
-            portalType: "PAGE:counsellor-remarks",
-          },
-        },
-        create: {
-          teacherId: teacher.id,
-          portalType: "PAGE:counsellor-remarks",
-          assignedById: session.user.id,
-          isActive: true,
-        },
-        update: {
-          isActive: true,
-          assignedById: session.user.id,
-        },
-      });
-      await prisma.teacherPortalAssignment.upsert({
-        where: {
-          teacherId_portalType: {
-            teacherId: teacher.id,
-            portalType: "PAGE:talabat-profiles",
-          },
-        },
-        create: {
-          teacherId: teacher.id,
-          portalType: "PAGE:talabat-profiles",
-          assignedById: session.user.id,
-          isActive: true,
-        },
-        update: {
-          isActive: true,
-          assignedById: session.user.id,
-        },
-      });
-    } else {
-      await prisma.teacherPortalAssignment.deleteMany({
-        where: {
-          teacherId: teacher.id,
-          portalType: { in: ["PAGE:counsellor-remarks", "counsellor-remarks", "counsellor"] },
         },
       });
     }
@@ -2202,51 +2117,119 @@ router.post("/remarks-reminder/send", requireAuth, async (req, res) => {
   }
   try {
     const { teacherIds, onlyWithPending = true, departmentLabelOverride, deadlineText = "8 December" } = req.body || {};
-    const allTargets = await buildReminderTargets();
+    const config = await getAutomationConfig();
+    const result = await dispatchTeacherReminders({
+      teacherIds,
+      onlyWithPending,
+      departmentLabelOverride,
+      deadlineText,
+      respectCooldown: false,
+      channels: config.channels,
+    });
 
-    let selected = Array.isArray(teacherIds) && teacherIds.length > 0
-      ? allTargets.filter((t) => teacherIds.includes(t.teacherId))
-      : allTargets;
-
-    if (onlyWithPending) {
-      selected = selected.filter((t) => t.pendingCount > 0);
-    }
-
-    if (selected.length === 0) {
-      return res.json({ success: true, sent: 0, skipped: 0, message: "No matching pending recipients to email." });
-    }
-
-    let sent = 0;
-    const failed: string[] = [];
-
-    for (const target of selected) {
-      const dept = (departmentLabelOverride && selected.length === 1) ? departmentLabelOverride : target.departmentLabel;
-      const html = buildRemarksReminderEmailHtml({
-        facultyName: `Janab ${target.name}`,
-        departmentLabel: dept,
-        deadlineText,
-        pendingCount: target.pendingCount,
-        totalCount: target.totalCount,
-        sectionNote: target.sectionNote || undefined,
-      });
-
-      const ok = await sendEmail({
-        to: target.email,
-        subject: `Action Required (Before ${deadlineText}): Darajah 4 Yearly Profile Remarks — ${dept}`,
-        html,
-      });
-      if (ok) sent++;
-      else failed.push(target.email);
+    if (result.targeted === 0) {
+      return res.json({ success: true, sent: 0, skipped: 0, message: "No matching pending recipients to notify." });
     }
 
     return res.json({
       success: true,
-      sent,
-      failed,
-      message: `Dispatched ${sent} reminder email(s)${failed.length ? `, ${failed.length} failed` : ""}.`,
+      sent: result.sent,
+      failed: result.failed,
+      message: `Dispatched ${result.sent} reminder(s)${result.failed.length ? `, ${result.failed.length} email(s) failed` : ""}.`,
     });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message || "Failed to send reminder emails" });
+  }
+});
+
+// ── GET /api/talabat-profile/tracking (Admin only) ──
+// Live tracking & automation dashboard for both Teachers and Talabat
+router.get("/tracking", requireAuth, async (req, res) => {
+  if (req.auth!.user.role !== "ADMIN") {
+    return res.status(403).json({ success: false, error: "Admin access required" });
+  }
+  try {
+    const [snapshot, config, logs] = await Promise.all([
+      getYearlyProfileTrackingSnapshot(),
+      getAutomationConfig(),
+      getAutomationLogs(),
+    ]);
+    return res.json({
+      success: true,
+      ...snapshot,
+      config,
+      logs,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to load tracking snapshot" });
+  }
+});
+
+// ── PUT /api/talabat-profile/automation/config (Admin only) ──
+router.put("/automation/config", requireAuth, async (req, res) => {
+  if (req.auth!.user.role !== "ADMIN") {
+    return res.status(403).json({ success: false, error: "Admin access required" });
+  }
+  try {
+    const config = await saveAutomationConfig(req.body || {});
+    return res.json({ success: true, config });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to update automation config" });
+  }
+});
+
+// ── POST /api/talabat-profile/automation/run-now (Admin only) ──
+router.post("/automation/run-now", requireAuth, async (req, res) => {
+  if (req.auth!.user.role !== "ADMIN") {
+    return res.status(403).json({ success: false, error: "Admin access required" });
+  }
+  try {
+    const { audience = "BOTH", respectCooldown = true } = req.body || {};
+    const runLog = await runYearlyProfileAutomation({
+      trigger: "MANUAL",
+      audience,
+      respectCooldown: Boolean(respectCooldown),
+    });
+    const logs = await getAutomationLogs();
+    return res.json({
+      success: true,
+      runLog,
+      logs,
+      message: `Automation run complete: ${runLog.teachersNotified} teacher(s) and ${runLog.talabatNotified} talabat notified.`,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to run automation" });
+  }
+});
+
+// ── POST /api/talabat-profile/talabat-reminder/send (Admin only) ──
+router.post("/talabat-reminder/send", requireAuth, async (req, res) => {
+  if (req.auth!.user.role !== "ADMIN") {
+    return res.status(403).json({ success: false, error: "Admin access required" });
+  }
+  try {
+    const { studentIds, onlyIncomplete = true, deadlineText } = req.body || {};
+    const config = await getAutomationConfig();
+    const result = await dispatchTalabatReminders({
+      studentIds,
+      onlyIncomplete,
+      deadlineText: deadlineText || config.deadlineText,
+      respectCooldown: false,
+      channels: config.channels,
+    });
+
+    if (result.targeted === 0) {
+      return res.json({ success: true, sent: 0, message: "No matching incomplete Talabat to notify." });
+    }
+
+    return res.json({
+      success: true,
+      sent: result.sent,
+      failed: result.failed,
+      message: `Dispatched reminders to ${result.sent} Talabat/Parent account(s)${result.failed.length ? `, ${result.failed.length} email(s) failed` : ""}.`,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to send Talabat reminders" });
   }
 });
 
