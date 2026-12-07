@@ -73,7 +73,14 @@ export async function clearAllCachesAndHardReload(force = false): Promise<void> 
     }
   } catch {}
 
-  window.location.reload();
+  // Force mobile browsers & standalone PWAs to bypass HTTP disk cache for index.html
+  try {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("_v", String(Date.now()));
+    window.location.replace(nextUrl.toString());
+  } catch {
+    window.location.reload();
+  }
 }
 
 let swRegistrationRef: ServiceWorkerRegistration | null = null;
@@ -147,31 +154,33 @@ export async function checkForAppUpdate(): Promise<boolean> {
 
   checkingHtmlUpdate = true;
   try {
-    // 1. Check /version.json (works across Express, Vercel, mobile Safari, Chrome, and PWA)
-    try {
-      const vRes = await fetch(`/version.json?_=${Date.now()}`, {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache" },
-      });
-      if (vRes.ok) {
-        const vData = await vRes.json().catch(() => null);
-        const latestVersion = vData?.version ? String(vData.version) : null;
-        const latestBuildId = vData?.buildId ? String(vData.buildId) : null;
-        if (
-          (latestVersion && latestVersion !== CURRENT_APP_VERSION) ||
-          (CURRENT_BUILD_ID && latestBuildId && latestBuildId !== CURRENT_BUILD_ID)
-        ) {
-          console.log("[PWA] New version published:", latestVersion, latestBuildId);
-          notifyAppUpdateAvailable({
-            version: latestVersion || CURRENT_APP_VERSION,
-            buildId: latestBuildId,
-            reason: "version-json",
-          });
-          return true;
+    // 1. Check /version.json and /api/version (works across Express, Vercel, mobile Safari, Chrome, and PWA)
+    for (const endpoint of [`/version.json?_=${Date.now()}`, `/api/version?_=${Date.now()}`]) {
+      try {
+        const vRes = await fetch(endpoint, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache" },
+        });
+        if (vRes.ok) {
+          const vData = await vRes.json().catch(() => null);
+          const latestVersion = vData?.version ? String(vData.version) : null;
+          const latestBuildId = vData?.buildId ? String(vData.buildId) : null;
+          if (
+            (latestVersion && latestVersion !== CURRENT_APP_VERSION) ||
+            (CURRENT_BUILD_ID && latestBuildId && latestBuildId !== CURRENT_BUILD_ID)
+          ) {
+            console.log("[PWA] New version published:", latestVersion, latestBuildId);
+            notifyAppUpdateAvailable({
+              version: latestVersion || CURRENT_APP_VERSION,
+              buildId: latestBuildId,
+              reason: "version-json",
+            });
+            return true;
+          }
         }
+      } catch {
+        // Ignore transient endpoint error and try next
       }
-    } catch {
-      // Ignore transient version.json fetch error and fall through to index.html check
     }
 
     // 2. Fallback: Check /index.html main bundle hash in production

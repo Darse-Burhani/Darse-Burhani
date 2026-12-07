@@ -25,6 +25,15 @@ registerServiceWorker();
 
 // Auto-recover if a new production deployment has replaced hashed asset chunks
 if (typeof window !== "undefined") {
+  // Clean up cache-busting _v query param after a forced mobile/PWA hard refresh
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("_v")) {
+      url.searchParams.delete("_v");
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    }
+  } catch {}
+
   window.addEventListener("vite:preloadError", (event) => {
     event.preventDefault();
     void clearAllCachesAndHardReload();
