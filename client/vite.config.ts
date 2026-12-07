@@ -1,7 +1,40 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import fs from "node:fs";
 import http from "node:http";
+
+const appVersion = (() => {
+  try {
+    return fs.readFileSync(path.resolve(__dirname, "../VERSION"), "utf8").trim() || "1.7.0";
+  } catch {
+    return "1.7.0";
+  }
+})();
+const buildId = Date.now().toString(36);
+
+function emitVersionJsonPlugin() {
+  return {
+    name: "emit-version-json",
+    writeBundle(options: { dir?: string }) {
+      const outDir = options.dir || path.resolve(__dirname, "dist");
+      fs.mkdirSync(outDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(outDir, "version.json"),
+        JSON.stringify(
+          {
+            version: appVersion,
+            buildId,
+            publishedAt: new Date().toISOString(),
+          },
+          null,
+          2,
+        ),
+        "utf8",
+      );
+    },
+  };
+}
 
 // Keep-alive agent for Vite dev proxy to prevent socket drops and transient ECONNRESET
 const proxyAgent = new http.Agent({
@@ -17,7 +50,11 @@ const proxyAgent = new http.Agent({
 // - `next/*` imports are shimmed so the existing pages run unchanged
 // - `/api` and `/uploads` are proxied to the Vite-powered Express backend
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), emitVersionJsonPlugin()],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+    __BUILD_ID__: JSON.stringify(buildId),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // Darse Burhani (Nisab) — Service Worker
-// Version: 1.5.0 (Ultra-Fast Instant App Shell & Zero-Crash Auto-Refresh)
+// Version: 1.7.0 (Ultra-Fast Instant App Shell & Zero-Crash Auto-Refresh)
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v14-20261204";
+const CACHE_NAME = "darse-burhani-pwa-v15-20261207";
 const OFFLINE_URL = "/offline.html";
 
 // Essential lightweight static shell assets to pre-cache on install (never cache index.html here)
@@ -100,11 +100,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Bypass API requests, uploads, websocket HMR, or backend proxies
+  // Bypass API requests, uploads, websocket HMR, version manifest, or backend proxies
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/uploads/") ||
-    url.pathname.startsWith("/socket.io/")
+    url.pathname.startsWith("/socket.io/") ||
+    url.pathname === "/version.json"
   ) {
     return;
   }

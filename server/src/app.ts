@@ -169,6 +169,26 @@ export function createApp() {
     res.status(200).type("text/plain").send("OK");
   });
 
+  // Live App Version endpoint (never cached, used by mobile site & PWA auto-updater)
+  app.get("/api/version", (_req, res) => {
+    let version = "1.7.0";
+    let buildId: string | null = null;
+    try {
+      const versionFile = path.join(repoRoot, "VERSION");
+      if (fs.existsSync(versionFile)) {
+        version = fs.readFileSync(versionFile, "utf8").trim() || version;
+      }
+      const distVersionFile = path.join(repoRoot, "client", "dist", "version.json");
+      if (fs.existsSync(distVersionFile)) {
+        const parsed = JSON.parse(fs.readFileSync(distVersionFile, "utf8"));
+        if (parsed?.version) version = String(parsed.version);
+        if (parsed?.buildId) buildId = String(parsed.buildId);
+      }
+    } catch {}
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    return res.json({ success: true, version, buildId });
+  });
+
   // Fast readiness check on root level
   app.get("/readyz", async (_req, res) => {
     try {
@@ -620,6 +640,11 @@ export function createApp() {
       etag: true,
       maxAge: "30d",
       setHeaders: (res, filePath) => {
+        const base = path.basename(filePath);
+        if (base === "sw.js" || base === "version.json" || base === "index.html") {
+          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+          return;
+        }
         // Hashed JS/CSS in assets/ are immutable for 1 year
         if (filePath.includes(path.sep + "assets" + path.sep) || filePath.includes("/assets/")) {
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");

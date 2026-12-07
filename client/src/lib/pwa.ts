@@ -6,6 +6,25 @@
 import { useState, useEffect, useCallback } from "react";
 import { clearAllFastCache } from "@/lib/fast-cache";
 
+declare const __APP_VERSION__: string | undefined;
+declare const __BUILD_ID__: string | undefined;
+
+export const CURRENT_APP_VERSION =
+  typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "1.7.0";
+export const CURRENT_BUILD_ID =
+  typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "";
+
+export interface AppUpdateDetail {
+  version: string;
+  buildId?: string | null;
+  reason: "version-json" | "bundle-hash" | "service-worker";
+}
+
+function notifyAppUpdateAvailable(detail: AppUpdateDetail) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<AppUpdateDetail>("db:app-update-available", { detail }));
+}
+
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{
@@ -118,37 +137,92 @@ function getCurrentEntryScriptSrc(): string | null {
 let checkingHtmlUpdate = false;
 
 /**
- * Check if a new Vite build has been deployed (even if sw.js itself did not change).
- * If the main entry bundle hash in /index.html changed, clear caches and hard-reload immediately.
+ * Check if a new build/version has been published (works on both mobile site & installed PWA).
+ * Checks /version.json first (cache: no-store) and falls back to /index.html bundle hash.
+ * Dispatches "db:app-update-available" so the UI can show the update popup & auto hard-refresh.
  */
-export async function checkForAppUpdate(): Promise<void> {
-  if (typeof window === "undefined" || checkingHtmlUpdate || !navigator.onLine) return;
+export async function checkForAppUpdate(): Promise<boolean> {
+  if (typeof window === "undefined" || checkingHtmlUpdate || !navigator.onLine) return false;
   const currentEntry = getCurrentEntryScriptSrc();
-  if (!currentEntry) return; // Dev mode (no /assets/index-*.js)
 
   checkingHtmlUpdate = true;
   try {
+    // 1. Check /version.json (works across Express, Vercel, mobile Safari, Chrome, and PWA)
+    try {
+      const vRes = await fetch(`/version.json?_=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
+      if (vRes.ok) {
+        const vData = await vRes.json().catch(() => null);
+        const latestVersion = vData?.version ? String(vData.version) : null;
+        const latestBuildId = vData?.buildId ? String(vData.buildId) : null;
+        if (
+          (latestVersion && latestVersion !== CURRENT_APP_VERSION) ||
+          (CURRENT_BUILD_ID && latestBuildId && latestBuildId !== CURRENT_BUILD_ID)
+        ) {
+          console.log("[PWA] New version published:", latestVersion, latestBuildId);
+          notifyAppUpdateAvailable({
+            version: latestVersion || CURRENT_APP_VERSION,
+            buildId: latestBuildId,
+            reason: "version-json",
+          });
+          return true;
+        }
+      }
+    } catch {
+      // Ignore transient version.json fetch error and fall through to index.html check
+    }
+
+    // 2. Fallback: Check /index.html main bundle hash in production
+    if (!currentEntry) return false;
     const res = await fetch(`/index.html?_=${Date.now()}`, {
       cache: "no-store",
       headers: { "Cache-Control": "no-cache" },
     });
-    if (!res.ok) return;
+    if (!res.ok) return false;
     const html = await res.text();
     const match = html.match(/src="(\/assets\/index-[^"]+\.js)"/);
     const latestEntry = match ? match[1] : null;
     if (latestEntry && latestEntry !== currentEntry) {
-      console.log("[PWA] New build detected:", latestEntry, "(was", currentEntry, ") — hard refreshing.");
-      await clearAllCachesAndHardReload();
+      console.log("[PWA] New build detected:", latestEntry, "(was", currentEntry, ")");
+      notifyAppUpdateAvailable({
+        version: CURRENT_APP_VERSION,
+        reason: "bundle-hash",
+      });
+      return true;
     }
+    return false;
   } catch {
     // Offline or transient network error — ignore
+    return false;
   } finally {
     checkingHtmlUpdate = false;
   }
 }
 
 export function registerServiceWorker() {
-  if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  // Always schedule version checks even if Service Worker is unavailable (e.g. mobile in-app browsers)
+  const startGlobalUpdateChecks = () => {
+    const runChecks = () => {
+      void syncAllPWAUpdates();
+    };
+    void checkForAppUpdate();
+    setInterval(runChecks, 2 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") runChecks();
+    });
+    window.addEventListener("focus", runChecks);
+    window.addEventListener("online", runChecks);
+    window.addEventListener("db:trigger-pwa-sync", runChecks);
+  };
+
+  if (!("serviceWorker" in navigator)) {
+    window.addEventListener("load", startGlobalUpdateChecks);
     return;
   }
 
@@ -195,30 +269,13 @@ export function registerServiceWorker() {
           }
         };
 
-        const runUpdateChecks = () => {
-          void syncAllPWAUpdates();
-        };
-
-        // Run an immediate update & build-hash check on startup so users never stay on old PWA builds
+        // Run immediate & periodic update checks for both mobile site and PWA
         void reg.update().catch(() => {});
-        void checkForAppUpdate();
-
-        // Periodic background update sync every 3 minutes
-        setInterval(runUpdateChecks, 3 * 60 * 1000);
-
-        // Immediate check when mobile user brings app to foreground or regains network
-        document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible") {
-            runUpdateChecks();
-          }
-        });
-
-        window.addEventListener("focus", runUpdateChecks);
-        window.addEventListener("online", runUpdateChecks);
-        window.addEventListener("db:trigger-pwa-sync", runUpdateChecks);
+        startGlobalUpdateChecks();
       })
       .catch((err) => {
         console.warn("[PWA] Service Worker registration failed:", err);
+        startGlobalUpdateChecks();
       });
 
     // Listen for install prompt from browser

@@ -1,11 +1,46 @@
 import prisma from "./prisma";
-import { sendEmail } from "./email";
+import { sendEmail, isDeliverableEmail } from "./email";
 import { sendPushToUsers } from "./push";
+import { cache } from "./cache";
 import {
   buildRemarksReminderEmailHtml,
   buildTalabatProfileReminderEmailHtml,
   TAB_DEPARTMENT_LABELS,
 } from "./yearly-profile-email";
+
+interface EmailJob {
+  to: string;
+  subject: string;
+  html: string;
+}
+
+async function sendEmailWithTimeout(job: EmailJob, timeoutMs = 8000): Promise<boolean> {
+  try {
+    return await Promise.race([
+      sendEmail(job),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), timeoutMs)),
+    ]);
+  } catch {
+    return false;
+  }
+}
+
+async function runEmailBatch(jobs: EmailJob[], concurrency = 4): Promise<{ sent: number; failed: string[] }> {
+  const deliverable = jobs.filter((j) => isDeliverableEmail(j.to));
+  if (deliverable.length === 0) return { sent: 0, failed: [] };
+
+  let sent = 0;
+  const failed: string[] = [];
+  for (let i = 0; i < deliverable.length; i += concurrency) {
+    const chunk = deliverable.slice(i, i + concurrency);
+    const results = await Promise.allSettled(chunk.map((job) => sendEmailWithTimeout(job)));
+    results.forEach((res, idx) => {
+      if (res.status === "fulfilled" && res.value) sent++;
+      else failed.push(chunk[idx].to);
+    });
+  }
+  return { sent, failed };
+}
 
 const CONFIG_KEY = "yearly_profile_automation_config";
 const LOGS_KEY = "yearly_profile_automation_logs";
@@ -526,6 +561,17 @@ export async function dispatchTeacherReminders(options: {
   let skippedCooldown = 0;
   let sent = 0;
   const failed: string[] = [];
+  const emailJobs: EmailJob[] = [];
+  const notificationRows: Array<{
+    userId: string;
+    title: string;
+    body: string;
+    type: "ANNOUNCEMENT";
+    link: string;
+    priority: string;
+  }> = [];
+  const pushPromises: Array<Promise<any>> = [];
+  const nowIso = new Date().toISOString();
 
   for (const target of selected) {
     if (options.respectCooldown && isWithinCooldown(target.lastRemindedAt, options.cooldownHours || 48)) {
@@ -538,9 +584,7 @@ export async function dispatchTeacherReminders(options: {
         ? options.departmentLabelOverride
         : target.departmentLabel;
 
-    let anyDelivered = false;
-
-    if (channels.email && target.email) {
+    if (channels.email && target.email && isDeliverableEmail(target.email)) {
       const html = buildRemarksReminderEmailHtml({
         facultyName: `Janab ${target.name}`,
         departmentLabel: dept,
@@ -549,44 +593,55 @@ export async function dispatchTeacherReminders(options: {
         totalCount: target.totalCount,
         sectionNote: target.sectionNote || undefined,
       });
-      const ok = await sendEmail({
+      emailJobs.push({
         to: target.email,
         subject: `Action Required (Before ${deadlineText}): Darajah 4 Yearly Profile Remarks — ${dept}`,
         html,
       });
-      if (ok) anyDelivered = true;
-      else failed.push(target.email);
     }
 
     if (channels.inApp && target.userId) {
-      await prisma.notification
-        .create({
-          data: {
-            userId: target.userId,
-            title: `Yearly Profile Remarks Pending (${dept})`,
-            body: `${target.pendingCount} of ${target.totalCount} Darajah 4 Talabat await your ${dept} remarks before ${deadlineText}.`,
-            type: "ANNOUNCEMENT",
-            link: "/teacher/talabat-profiles",
-            priority: "HIGH",
-          },
-        })
-        .then(() => {
-          anyDelivered = true;
-        })
-        .catch(() => {});
+      notificationRows.push({
+        userId: target.userId,
+        title: `Yearly Profile Remarks Pending (${dept})`,
+        body: `${target.pendingCount} of ${target.totalCount} Darajah 4 Talabat await your ${dept} remarks before ${deadlineText}.`,
+        type: "ANNOUNCEMENT",
+        link: "/teacher/talabat-profiles",
+        priority: "HIGH",
+      });
     }
 
     if (channels.push && target.userId) {
-      sendPushToUsers([target.userId], {
-        title: `Yearly Profile Remarks Pending (${dept})`,
-        body: `${target.pendingCount} Darajah 4 Talabat await your remarks before ${deadlineText}.`,
-        url: "/teacher/talabat-profiles",
-      }).catch(() => {});
+      pushPromises.push(
+        sendPushToUsers([target.userId], {
+          title: `Yearly Profile Remarks Pending (${dept})`,
+          body: `${target.pendingCount} Darajah 4 Talabat await your remarks before ${deadlineText}.`,
+          url: "/teacher/talabat-profiles",
+        }).catch(() => {}),
+      );
     }
 
-    if (anyDelivered) {
-      sent++;
-      timestamps.teachers[target.teacherId] = new Date().toISOString();
+    sent++;
+    timestamps.teachers[target.teacherId] = nowIso;
+  }
+
+  if (notificationRows.length > 0) {
+    await prisma.notification.createMany({ data: notificationRows }).catch(() => {});
+    cache.invalidateTag("notifications");
+  }
+  if (pushPromises.length > 0) {
+    void Promise.allSettled(pushPromises);
+  }
+
+  if (emailJobs.length > 0) {
+    if (emailJobs.length <= 3) {
+      const res = await runEmailBatch(emailJobs, 3);
+      failed.push(...res.failed);
+    } else {
+      // Dispatch bulk emails in background to prevent 504 Gateway Timeout on HTTP requests
+      void runEmailBatch(emailJobs, 4).catch((err) =>
+        console.warn("[yearly-profile-automation] Background teacher email batch error:", err),
+      );
     }
   }
 
@@ -626,6 +681,17 @@ export async function dispatchTalabatReminders(options: {
   let skippedCooldown = 0;
   let sent = 0;
   const failed: string[] = [];
+  const emailJobs: EmailJob[] = [];
+  const notificationRows: Array<{
+    userId: string;
+    title: string;
+    body: string;
+    type: "ANNOUNCEMENT";
+    link: string;
+    priority: string;
+  }> = [];
+  const pushPromises: Array<Promise<any>> = [];
+  const nowIso = new Date().toISOString();
 
   for (const target of selected) {
     if (options.respectCooldown && isWithinCooldown(target.lastRemindedAt, options.cooldownHours || 48)) {
@@ -633,12 +699,11 @@ export async function dispatchTalabatReminders(options: {
       continue;
     }
 
-    let anyDelivered = false;
     const missingSummary = target.missingItems.join(", ");
 
     if (channels.email) {
       const recipients = Array.from(
-        new Set([target.email, ...target.parentEmails].filter(Boolean))
+        new Set([target.email, ...target.parentEmails].filter((e) => isDeliverableEmail(e)))
       );
       if (recipients.length > 0) {
         const html = buildTalabatProfileReminderEmailHtml({
@@ -649,13 +714,11 @@ export async function dispatchTalabatReminders(options: {
           deadlineText,
         });
         for (const to of recipients) {
-          const ok = await sendEmail({
+          emailJobs.push({
             to,
             subject: `Action Required (Before ${deadlineText}): Complete Yearly Profile 1447 H — ${target.name}`,
             html,
           });
-          if (ok) anyDelivered = true;
-          else failed.push(to);
         }
       }
     }
@@ -665,34 +728,49 @@ export async function dispatchTalabatReminders(options: {
     );
 
     if (channels.inApp && userIds.length > 0) {
-      await prisma.notification
-        .createMany({
-          data: userIds.map((uid) => ({
-            userId: uid,
-            title: "Yearly Profile (1447 H) Action Required",
-            body: `${target.name}: Pending items — ${missingSummary}. Please complete before ${deadlineText}.`,
-            type: "ANNOUNCEMENT" as const,
-            link: "/talabat/profile-1447",
-            priority: "HIGH",
-          })),
-        })
-        .then(() => {
-          anyDelivered = true;
-        })
-        .catch(() => {});
+      for (const uid of userIds) {
+        notificationRows.push({
+          userId: uid,
+          title: "Yearly Profile (1447 H) Action Required",
+          body: `${target.name}: Pending items — ${missingSummary}. Please complete before ${deadlineText}.`,
+          type: "ANNOUNCEMENT",
+          link: "/talabat/profile-1447",
+          priority: "HIGH",
+        });
+      }
     }
 
     if (channels.push && userIds.length > 0) {
-      sendPushToUsers(userIds, {
-        title: "Yearly Profile (1447 H) Pending",
-        body: `Pending: ${missingSummary}. Complete before ${deadlineText}.`,
-        url: "/talabat/profile-1447",
-      }).catch(() => {});
+      pushPromises.push(
+        sendPushToUsers(userIds, {
+          title: "Yearly Profile (1447 H) Pending",
+          body: `Pending: ${missingSummary}. Complete before ${deadlineText}.`,
+          url: "/talabat/profile-1447",
+        }).catch(() => {}),
+      );
     }
 
-    if (anyDelivered) {
-      sent++;
-      timestamps.talabat[target.studentId] = new Date().toISOString();
+    sent++;
+    timestamps.talabat[target.studentId] = nowIso;
+  }
+
+  if (notificationRows.length > 0) {
+    await prisma.notification.createMany({ data: notificationRows }).catch(() => {});
+    cache.invalidateTag("notifications");
+  }
+  if (pushPromises.length > 0) {
+    void Promise.allSettled(pushPromises);
+  }
+
+  if (emailJobs.length > 0) {
+    if (emailJobs.length <= 3) {
+      const res = await runEmailBatch(emailJobs, 3);
+      failed.push(...res.failed);
+    } else {
+      // Dispatch bulk emails in background to prevent 504 Gateway Timeout on HTTP requests
+      void runEmailBatch(emailJobs, 4).catch((err) =>
+        console.warn("[yearly-profile-automation] Background talabat email batch error:", err),
+      );
     }
   }
 

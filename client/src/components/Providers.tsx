@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toast";
 import { FatimiThemeProvider } from "@/context/FatimiThemeContext";
 import { PortalAccessProvider } from "@/context/PortalAccessContext";
 import { SecurityGuardLayout } from "@/components/security/SecurityGuardLayout";
+import { AppUpdatePrompt } from "@/components/AppUpdatePrompt";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <PortalAccessProvider>
             <SecurityGuardLayout idleTimeoutMinutes={15}>
               {children}
+              <AppUpdatePrompt />
               <Toaster />
             </SecurityGuardLayout>
           </PortalAccessProvider>
