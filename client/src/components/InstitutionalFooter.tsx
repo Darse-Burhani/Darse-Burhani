@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CURRENT_APP_VERSION } from "@/lib/pwa";
 
 interface InstitutionalFooterProps {
   variant?: "portal" | "login" | "minimal";
@@ -101,6 +102,7 @@ export function InstitutionalFooter({
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8e8574]">
           <p>© {currentYear} Darse Burhani (Nisab). Mahad al Zahra. Authorized academic access only.</p>
           <div className="flex items-center gap-4">
+            <span className="font-mono text-[11px] text-[#c59b27]">v{CURRENT_APP_VERSION}</span>
             <Link href="/privacy" className="hover:text-[#d2cec3]">Privacy</Link>
             <Link href="/terms" className="hover:text-[#d2cec3]">Terms</Link>
             <Link href="/login" className="hover:text-[#d2cec3]">Sign In</Link>

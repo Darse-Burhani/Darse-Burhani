@@ -23,6 +23,7 @@ import {
   Download,
   Menu,
   Palette,
+  RefreshCw,
 } from "lucide-react";
 import { FatimiLogo } from "@/components/FatimiLogo";
 import { FatimiPattern, FatimidRosette } from "@/components/FatimiOrnaments";
@@ -31,7 +32,7 @@ import { InstitutionalFooter } from "@/components/InstitutionalFooter";
 import { useFatimiTheme } from "@/context/FatimiThemeContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ProfilePhoto } from "@/components/ui/ProfilePhoto";
-import { usePWA, isPWAStandalone } from "@/lib/pwa";
+import { usePWA, isPWAStandalone, CURRENT_APP_VERSION, clearAllCachesAndHardReload } from "@/lib/pwa";
 import { cn, getInitials } from "@/lib/utils";
 import { formatTalabatEmail } from "@/lib/student-email";
 
@@ -1121,6 +1122,21 @@ export function PortalShell({
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign out</span>
+                      </button>
+                    </div>
+
+                    {/* App Version & Instant Hard Refresh for Mobile / PWA */}
+                    <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold text-amber-300/90">
+                        v{CURRENT_APP_VERSION} {isStandalone ? "• PWA" : "• Web"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void clearAllCachesAndHardReload(true)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white transition-colors cursor-pointer touch-manipulation"
+                      >
+                        <RefreshCw className="w-3 h-3 text-amber-300" />
+                        <span>Refresh App</span>
                       </button>
                     </div>
                   </div>

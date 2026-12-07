@@ -210,13 +210,37 @@ export async function checkForAppUpdate(): Promise<boolean> {
   }
 }
 
+export async function manualCheckForUpdates(): Promise<"update-found" | "up-to-date" | "offline"> {
+  if (typeof window === "undefined") return "up-to-date";
+  if (typeof navigator !== "undefined" && !navigator.onLine) return "offline";
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = swRegistrationRef || (await navigator.serviceWorker.getRegistration().catch(() => undefined));
+      if (reg) {
+        await reg.update().catch(() => {});
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          return "update-found";
+        }
+      }
+    }
+    const found = await checkForAppUpdate();
+    return found ? "update-found" : "up-to-date";
+  } catch {
+    return "up-to-date";
+  }
+}
+
 export function registerServiceWorker() {
   if (typeof window === "undefined") {
     return;
   }
 
   // Always schedule version checks even if Service Worker is unavailable (e.g. mobile in-app browsers)
+  let checksStarted = false;
   const startGlobalUpdateChecks = () => {
+    if (checksStarted) return;
+    checksStarted = true;
     const runChecks = () => {
       void syncAllPWAUpdates();
     };
@@ -225,13 +249,18 @@ export function registerServiceWorker() {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") runChecks();
     });
+    // Handle mobile Safari / Chrome bfcache resume where 'load' does not fire again
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) runChecks();
+    });
     window.addEventListener("focus", runChecks);
     window.addEventListener("online", runChecks);
     window.addEventListener("db:trigger-pwa-sync", runChecks);
   };
 
   if (!("serviceWorker" in navigator)) {
-    window.addEventListener("load", startGlobalUpdateChecks);
+    if (document.readyState === "complete") startGlobalUpdateChecks();
+    else window.addEventListener("load", startGlobalUpdateChecks);
     return;
   }
 
@@ -249,7 +278,7 @@ export function registerServiceWorker() {
     }
   });
 
-  window.addEventListener("load", () => {
+  const registerNow = () => {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((reg) => {
@@ -301,7 +330,13 @@ export function registerServiceWorker() {
       installListeners.forEach((listener) => listener(false));
       console.log("[PWA] Darse Burhani application successfully installed!");
     });
-  });
+  };
+
+  if (document.readyState === "complete") {
+    registerNow();
+  } else {
+    window.addEventListener("load", registerNow);
+  }
 }
 
 // Check if running in standalone PWA window
