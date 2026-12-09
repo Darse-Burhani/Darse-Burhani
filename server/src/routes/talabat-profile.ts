@@ -141,12 +141,38 @@ export const TAB_FIELD_MAP: Record<YearlyProfileTabId, string[]> = {
   ratings: ["behaviourRating", "communicationRating", "dedicationRating", "disciplineRating"],
 };
 
+const MANAGEMENT_PORTAL_KEYS = new Set([
+  "all",
+  "*",
+  "portal-assignments",
+  "talabat-profiles-management",
+  "talabat_profiles_management",
+  "yearly-profile-management",
+  "yearly-talabat-management",
+  "talabat-profile-management",
+]);
+
+export async function hasYearlyProfileManagement(userId: string, role: string): Promise<boolean> {
+  if (role === "ADMIN") return true;
+  if (role !== "TEACHER") return false;
+  const teacherProfile = await prisma.teacherProfile.findFirst({
+    where: { OR: [{ userId }, { id: userId }] },
+    include: { portalAssignments: { where: { isActive: true } } },
+  });
+  if (!teacherProfile) return false;
+  return teacherProfile.portalAssignments.some((a) => {
+    const clean = a.portalType.trim().toLowerCase().replace(/^page:/, "");
+    return MANAGEMENT_PORTAL_KEYS.has(clean);
+  });
+}
+
 export async function getTeacherPermissions(userId: string, role: string) {
   const allTabs = [...ALL_YEARLY_PROFILE_TABS];
 
   if (role === "ADMIN") {
     return {
       canEditRemarks: true,
+      canManage: true,
       assignedTabs: allTabs,
       isAllTabs: true,
     };
@@ -154,6 +180,7 @@ export async function getTeacherPermissions(userId: string, role: string) {
   if (role !== "TEACHER") {
     return {
       canEditRemarks: false,
+      canManage: false,
       assignedTabs: [] as string[],
       isAllTabs: false,
     };
@@ -167,6 +194,7 @@ export async function getTeacherPermissions(userId: string, role: string) {
   if (!teacherProfile) {
     return {
       canEditRemarks: false,
+      canManage: false,
       assignedTabs: [] as string[],
       isAllTabs: false,
     };
@@ -175,14 +203,15 @@ export async function getTeacherPermissions(userId: string, role: string) {
   const activeAssignments = teacherProfile.portalAssignments.filter((a) => a.isActive);
   const rawTypes = activeAssignments.map((a) => a.portalType.trim().toLowerCase());
 
-  const isAll = rawTypes.some((t) => {
+  const isManager = rawTypes.some((t) => {
     const clean = t.replace(/^page:/, "");
-    return clean === "all" || clean === "*" || clean === "portal-assignments";
+    return MANAGEMENT_PORTAL_KEYS.has(clean);
   });
 
-  if (isAll) {
+  if (isManager) {
     return {
       canEditRemarks: true,
+      canManage: true,
       assignedTabs: allTabs,
       isAllTabs: true,
     };
@@ -218,6 +247,7 @@ export async function getTeacherPermissions(userId: string, role: string) {
 
   return {
     canEditRemarks,
+    canManage: false,
     assignedTabs,
     isAllTabs: assignedTabs.length === allTabs.length,
   };
@@ -1082,8 +1112,8 @@ router.get("/list", requireAuth, async (req, res) => {
 
         const filledCount = Object.values(departmentResponses).filter(Boolean).length;
 
-        // For Admin: include preview of remarks so admin can see responses in list table & tooltips
-        const remarksPreview = session.user.role === "ADMIN" && prof ? {
+        // For Admin or Yearly Profile Managers: include preview of remarks so managers can see responses in list table & tooltips
+        const remarksPreview = (session.user.role === "ADMIN" || perms.canManage) && prof ? {
           masool: prof.remarksMasool || prof.masoolRemarks || null,
           tahfeez: prof.remarksTahfeez || null,
           taleem: prof.remarksTaleem || null,
@@ -1245,8 +1275,8 @@ router.get("/view/:studentId", requireAuth, async (req, res) => {
 // Get list of teachers and their tab-level delegation for Yearly Profile
 router.get("/tab-assignments", requireAuth, async (req, res) => {
   const session = req.auth!;
-  if (session.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(session.user.id, session.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
 
   try {
@@ -1313,8 +1343,8 @@ router.get("/tab-assignments", requireAuth, async (req, res) => {
 // Save tab assignments: supports either per-teacher { teacherId, tabs, isAll } or per-tab { tabKey, teacherIds }
 router.post("/tab-assignments", requireAuth, async (req, res) => {
   const session = req.auth!;
-  if (session.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(session.user.id, session.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
 
   const { teacherId, tabs, isAll, tabKey, teacherIds } = req.body || {};
@@ -1779,8 +1809,8 @@ router.put("/admin/profile/:studentId", requireAuth, async (req, res) => {
 // For Admin: Get all teachers who have assigned subjects for teaching
 router.get("/teaching-faculty", requireAuth, async (req, res) => {
   const session = req.auth!;
-  if (session.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Access denied: Admin only" });
+  if (!(await hasYearlyProfileManagement(session.user.id, session.user.role))) {
+    return res.status(403).json({ success: false, error: "Access denied: Management access required" });
   }
 
   const teachers = await prisma.teacherProfile.findMany({
@@ -1867,8 +1897,8 @@ router.get("/teaching-faculty", requireAuth, async (req, res) => {
 // For Admin: Assign or revoke remarks editing access for teaching faculty
 router.post("/assign-faculty-remarks", requireAuth, async (req, res) => {
   const session = req.auth!;
-  if (session.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Access denied: Admin only" });
+  if (!(await hasYearlyProfileManagement(session.user.id, session.user.role))) {
+    return res.status(403).json({ success: false, error: "Access denied: Management access required" });
   }
 
   const { teacherUserId, teacherProfileId, canEditRemarks } = req.body || {};
@@ -2065,8 +2095,8 @@ async function buildReminderTargets() {
 
 // ── GET /api/talabat-profile/remarks-reminder/targets (Admin only) ──
 router.get("/remarks-reminder/targets", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const targets = await buildReminderTargets();
@@ -2078,8 +2108,8 @@ router.get("/remarks-reminder/targets", requireAuth, async (req, res) => {
 
 // ── POST /api/talabat-profile/remarks-reminder/preview (Admin only) ──
 router.post("/remarks-reminder/preview", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const { teacherId, departmentLabel, deadlineText } = req.body || {};
@@ -2112,8 +2142,8 @@ router.post("/remarks-reminder/preview", requireAuth, async (req, res) => {
 // ── POST /api/talabat-profile/remarks-reminder/send (Admin only) ──
 // Target Reminder Dispatch: sends only to selected/pending designated Janabs when triggered by Admin
 router.post("/remarks-reminder/send", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const { teacherIds, onlyWithPending = true, departmentLabelOverride, deadlineText = "8 December" } = req.body || {};
@@ -2145,8 +2175,8 @@ router.post("/remarks-reminder/send", requireAuth, async (req, res) => {
 // ── GET /api/talabat-profile/tracking (Admin only) ──
 // Live tracking & automation dashboard for both Teachers and Talabat
 router.get("/tracking", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const [snapshot, config, logs] = await Promise.all([
@@ -2167,8 +2197,8 @@ router.get("/tracking", requireAuth, async (req, res) => {
 
 // ── PUT /api/talabat-profile/automation/config (Admin only) ──
 router.put("/automation/config", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const config = await saveAutomationConfig(req.body || {});
@@ -2180,8 +2210,8 @@ router.put("/automation/config", requireAuth, async (req, res) => {
 
 // ── POST /api/talabat-profile/automation/run-now (Admin only) ──
 router.post("/automation/run-now", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const { audience = "BOTH", respectCooldown = true } = req.body || {};
@@ -2204,8 +2234,8 @@ router.post("/automation/run-now", requireAuth, async (req, res) => {
 
 // ── POST /api/talabat-profile/talabat-reminder/send (Admin only) ──
 router.post("/talabat-reminder/send", requireAuth, async (req, res) => {
-  if (req.auth!.user.role !== "ADMIN") {
-    return res.status(403).json({ success: false, error: "Admin access required" });
+  if (!(await hasYearlyProfileManagement(req.auth!.user.id, req.auth!.user.role))) {
+    return res.status(403).json({ success: false, error: "Management access required" });
   }
   try {
     const { studentIds, onlyIncomplete = true, deadlineText } = req.body || {};

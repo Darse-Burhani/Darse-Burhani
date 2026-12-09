@@ -150,6 +150,7 @@ let checkingHtmlUpdate = false;
  */
 export async function checkForAppUpdate(): Promise<boolean> {
   if (typeof window === "undefined" || checkingHtmlUpdate || !navigator.onLine) return false;
+  if ((import.meta as any).env?.DEV) return false;
   const currentEntry = getCurrentEntryScriptSrc();
 
   checkingHtmlUpdate = true;

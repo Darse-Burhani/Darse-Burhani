@@ -39,8 +39,14 @@ import {
   Lock,
   Unlock,
   ArrowUpRight,
+  Bot,
+  Mail,
+  UserCheck,
 } from "lucide-react";
 import type { TalabatProfileData } from "@/components/talabat/TalabatProfileDocument";
+import { TrackingAutomationPanel } from "@/components/admin/yearly-profile/TrackingAutomationPanel";
+import { TabDelegationModal, ReminderModal } from "@/components/admin/yearly-profile/ManagementModals";
+import { ADMIN_EVALUATION_TABS } from "@/components/admin/yearly-profile/constants";
 
 const TalabatProfileDocument = React.lazy(() =>
   import("@/components/talabat/TalabatProfileDocument").then((m) => ({ default: m.TalabatProfileDocument }))
@@ -82,6 +88,10 @@ interface StudentListItem {
     discipline?: number | null;
     hasRemarks?: boolean;
   } | null;
+  departmentResponses?: Record<string, boolean>;
+  filledCount?: number;
+  totalDepartments?: number;
+  remarksPreview?: Record<string, string | null> | null;
   updatedAt?: string | null;
 }
 
@@ -145,9 +155,15 @@ export default function TeacherTalabatProfilesPage() {
   // Dynamic Faculty Permissions & Tab Access
   const [permissions, setPermissions] = useState<{
     canEditRemarks: boolean;
+    canManage?: boolean;
     assignedTabs?: string[];
     isAllTabs?: boolean;
-  }>({ canEditRemarks: false, assignedTabs: [], isAllTabs: false });
+  }>({ canEditRemarks: false, canManage: false, assignedTabs: [], isAllTabs: false });
+
+  // Management Workspace & Modals (visible when permissions.canManage is true)
+  const [workspaceTab, setWorkspaceTab] = useState<"COHORT" | "TRACKING">("COHORT");
+  const [showDelegationModal, setShowDelegationModal] = useState(false);
+  const [showReminderModal, setShowReminderModal] = useState(false);
 
   // Tab navigation inside evaluation modal
   const [activeDepartmentTab, setActiveDepartmentTab] = useState<string>("");
@@ -699,137 +715,223 @@ export default function TeacherTalabatProfilesPage() {
     return filteredStudents.filter((s) => s.ratings?.hasRemarks).length;
   }, [filteredStudents]);
 
+  const handleDownloadAllExcel = async () => {
+    try {
+      const res = await fetch("/api/admin/students/export-excel", { credentials: "include" });
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Talabat_Profiles_1447H.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Failed to download Excel file.");
+    }
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* ── Page Header Banner ── */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-[#1c1c1c] via-[#1c1c1c] to-[#0d0d0d] border border-emerald-700/40 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden border border-white/10">
+    <div className="min-h-[100dvh] bg-[#FAF7F0] pb-28 sm:pb-32 lg:pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      {/* ── Fatimi Page Header Banner ── */}
+      <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-[#18181B] text-white p-5 sm:p-6 rounded-3xl shadow-[0_8px_28px_-4px_rgba(34,28,18,0.18)] border border-[#C59B27]/35 relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-4">
-          <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center border border-white/20 backdrop-blur-md shrink-0 shadow-inner">
-            <GraduationCap className="w-9 h-9 text-amber-300" />
+          <div className="w-14 h-14 bg-[#221C12] rounded-2xl flex items-center justify-center border border-[#F3B833]/40 shrink-0 shadow-inner">
+            <GraduationCap className="w-8 h-8 text-[#F3B833]" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full shadow-xs">
-                Yearly Profile Faculty Evaluation (1447 H)
+              <span className="text-[11px] font-extrabold uppercase tracking-wider bg-[#F3B833] text-[#18181B] px-2.5 py-0.5 rounded-full">
+                1447 H
               </span>
-              <span className="text-xs text-white/90 font-alkanz font-medium">Yearly Profile – توجيه الطالب (1447 H)</span>
+              <span className="text-sm text-[#F3B833]/90 font-alkanz" dir="rtl">توجيه الطالب</span>
+              {permissions.canManage && (
+                <span className="text-[10px] font-extrabold uppercase tracking-wider bg-white/10 text-[#F3B833] border border-[#F3B833]/40 px-2.5 py-0.5 rounded-full">
+                  Management Access
+                </span>
+              )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5 flex items-center gap-2">
-              Masul &amp; Faculty Remarks Portal
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 text-white">
+              Yearly Talabat &amp; Faculty Portal
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-0.5">
-              Live evaluative dashboard for Darajah 4 talabat: real-time submission tracking, verified parent photos, trait ratings (1–5), and 10-department Arabic/English marks.
+            <p className="text-xs sm:text-sm text-[#DDD5C4]/80 max-w-2xl mt-0.5">
+              {permissions.canManage
+                ? "Darajah 4 cohort profiles, 10-department faculty evaluations, and live Talabat & Faculty remarks tracing."
+                : "Live evaluative dashboard for Darajah 4 talabat: submission tracking, verified parent photos, trait ratings (1–5), and department marks."}
             </p>
           </div>
         </div>
 
-        {/* Live Status & Fast Action Strip */}
-        <div className="relative z-10 flex flex-col sm:items-end gap-2 shrink-0">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs text-white backdrop-blur-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="font-semibold">Live Realtime Sync Active</span>
-            <span className="text-white/60">•</span>
-            <span className="text-white/80 font-mono text-[11px]">
-              {lastSyncedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-            </span>
-          </div>
+        {/* Live Status & Actions */}
+        <div className="relative z-10 flex items-center gap-2 self-start lg:self-center flex-wrap">
+          {permissions.canManage && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowReminderModal(true)}
+                className="flex items-center gap-2 px-3.5 py-2 bg-[#F3B833] hover:bg-[#C59B27] active:scale-95 text-[#18181B] rounded-xl text-xs font-extrabold transition-all cursor-pointer touch-manipulation"
+              >
+                <Mail className="w-4 h-4" />
+                <span>Email Preview &amp; Reminder</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadAllExcel}
+                className="flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white rounded-xl text-xs font-bold transition-all cursor-pointer touch-manipulation"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-[#F3B833]" />
+                <span>Download Excel (All)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowDelegationModal(true)}
+                className="flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 active:scale-95 border border-[#C59B27]/50 text-[#F3B833] rounded-xl text-xs font-bold transition-all cursor-pointer touch-manipulation"
+              >
+                <UserCheck className="w-4 h-4" />
+                <span>Assign Remarks Access</span>
+              </button>
+            </>
+          )}
 
           <button
+            type="button"
             onClick={() => fetchList(true)}
             disabled={refreshing || loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-xl text-xs font-semibold border border-white/20 transition-all cursor-pointer backdrop-blur-xs"
+            className="inline-flex items-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/15 active:scale-95 text-[#DDD5C4] rounded-xl text-xs font-medium border border-white/15 transition-all cursor-pointer touch-manipulation"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-amber-300" : ""}`} />
-            <span>{refreshing ? "Syncing..." : "Sync Realtime Data"}</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#F3B833]" : ""}`} />
+            <span>
+              {refreshing
+                ? "Syncing..."
+                : `Synced ${lastSyncedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
+            </span>
           </button>
         </div>
 
-        {/* Decorative Fatimi Gold Hairline */}
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent opacity-80" />
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C59B27] to-transparent opacity-80" />
       </div>
 
-      {/* ── Realtime KPI Stats Overview (6 Responsive Cards) ── */}
+      {/* ── Management Workspace Switcher (Cohort Profiles vs Tracking & Automation) ── */}
+      {permissions.canManage && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex bg-[#F4EFE5] p-1.5 rounded-2xl border border-[#DDD5C4]/80 self-start">
+            <button
+              type="button"
+              onClick={() => setWorkspaceTab("COHORT")}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 touch-manipulation ${
+                workspaceTab === "COHORT"
+                  ? "bg-[#18181B] text-[#F3B833] shadow-xs"
+                  : "text-[#6B5F4B] hover:text-[#221C12]"
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Cohort Profiles ({stats.total})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setWorkspaceTab("TRACKING")}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 touch-manipulation ${
+                workspaceTab === "TRACKING"
+                  ? "bg-[#18181B] text-[#F3B833] shadow-xs"
+                  : "text-[#6B5F4B] hover:text-[#221C12]"
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>Tracking &amp; Remarks Trace (Faculty &amp; Talabat)</span>
+            </button>
+          </div>
+
+          <div className="text-xs text-[#6B5F4B] font-medium">
+            {workspaceTab === "COHORT"
+              ? `${stats.reviewed}/${stats.total} reviewed • 10-department tracing active`
+              : "Live completion telemetry & remarks tracing for Faculty and Talabat"}
+          </div>
+        </div>
+      )}
+
+      {permissions.canManage && workspaceTab === "TRACKING" ? (
+        <TrackingAutomationPanel onOpenStudent={(id) => openStudentModal(id, "fill")} />
+      ) : (
+        <>
+      {/* ── Realtime KPI Stats Overview (Fatimi Taste Standard) ── */}
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5 mb-6">
-        {/* Card 1: Total Talabat */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Cohort</span>
-            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5F4B]">Total Cohort</span>
+            <div className="w-8 h-8 rounded-xl bg-[#F4EFE5] text-[#221C12] flex items-center justify-center">
               <GraduationCap className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
+            <div className="text-2xl sm:text-3xl font-black text-[#221C12] tracking-tight font-mono">
               {stats.total}
             </div>
-            <div className="text-[11px] font-semibold text-slate-500 mt-0.5">
-              Grade 4 Talabat
+            <div className="text-[11px] font-semibold text-[#6B5F4B] mt-0.5">
+              Darajah 4 Talabat
             </div>
           </div>
         </div>
 
-        {/* Card 2: Submitted (Awaiting Faculty) */}
-        <div className="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-white p-4 rounded-2xl border border-[#F3B833]/50 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] bg-gradient-to-br from-white to-[#FEF7E0]/45 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">Submitted</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">Submitted</span>
+            <div className="w-8 h-8 rounded-xl bg-[#FEF7E0] text-[#92400E] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight font-mono">
+            <div className="text-2xl sm:text-3xl font-black text-[#92400E] tracking-tight font-mono">
               {stats.submitted}
             </div>
-            <div className="text-[11px] font-semibold text-emerald-600 mt-0.5 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div className="text-[11px] font-semibold text-[#92400E]/80 mt-0.5 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F3B833] animate-pulse"></span>
               Awaiting Remarks
             </div>
           </div>
         </div>
 
-        {/* Card 3: Reviewed Complete */}
-        <div className="bg-white p-4 rounded-2xl border border-blue-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#C59B27]/40 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-800">Reviewed</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#221C12]">Reviewed</span>
+            <div className="w-8 h-8 rounded-xl bg-[#FEF7E0] text-[#C59B27] flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-blue-700 tracking-tight font-mono">
+            <div className="text-2xl sm:text-3xl font-black text-[#221C12] tracking-tight font-mono">
               {stats.reviewed}
             </div>
-            <div className="text-[11px] font-semibold text-blue-600 mt-0.5">
+            <div className="text-[11px] font-semibold text-[#6B5F4B] mt-0.5">
               {stats.reviewPercent}% Cohort Complete
             </div>
           </div>
         </div>
 
-        {/* Card 4: Draft / Pending */}
-        <div className="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Draft / Pending</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5F4B]">Draft / Pending</span>
+            <div className="w-8 h-8 rounded-xl bg-[#F4EFE5] text-[#6B5F4B] flex items-center justify-center">
               <Edit3 className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-amber-700 tracking-tight font-mono">
+            <div className="text-2xl sm:text-3xl font-black text-[#221C12] tracking-tight font-mono">
               {stats.pending}
             </div>
-            <div className="text-[11px] font-semibold text-amber-600 mt-0.5">
+            <div className="text-[11px] font-semibold text-[#6B5F4B] mt-0.5">
               Awaiting Student Save
             </div>
           </div>
         </div>
 
-        {/* Card 5: Parents Photos Verified */}
-        <div className="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-rose-200/80 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-800">Family Photos</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-800">Family Photos</span>
             <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
               <Heart className="w-4 h-4" />
             </div>
@@ -847,108 +949,71 @@ export default function TeacherTalabatProfilesPage() {
           </div>
         </div>
 
-        {/* Card 6: Cohort Trait Score */}
-        <div className="bg-white p-4 rounded-2xl border border-indigo-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-800">Trait Average</span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-              <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B5F4B]">Trait Average</span>
+            <div className="w-8 h-8 rounded-xl bg-[#FEF7E0] text-[#C59B27] flex items-center justify-center">
+              <Star className="w-4 h-4 fill-[#F3B833] text-[#C59B27]" />
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-indigo-900 tracking-tight font-mono flex items-center gap-1">
+            <div className="text-2xl sm:text-3xl font-black text-[#221C12] tracking-tight font-mono flex items-center gap-1">
               <span>{stats.overallAvg > 0 ? stats.overallAvg : "—"}</span>
-              <span className="text-xs font-bold text-slate-400">/ 5.0</span>
+              <span className="text-xs font-bold text-[#6B5F4B]">/ 5.0</span>
             </div>
-            <div className="text-[11px] font-semibold text-indigo-600 mt-0.5">
+            <div className="text-[11px] font-semibold text-[#6B5F4B] mt-0.5">
               {stats.reviewed > 0 ? `Across ${stats.reviewed} Reviewed` : "Pending Reviews"}
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── Dynamic Faculty Progress & Quick-Jump Strip ── */}
-      {!loading && filteredStudents.length > 0 && (
-        <div className="mb-5 p-3.5 sm:px-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="text-xs font-extrabold text-slate-800 shrink-0">
-              Your Progress:
-              <span className="ml-1.5 font-mono text-emerald-700">
-                {myDeptCompletedCount} / {filteredStudents.length}
-              </span>
-            </div>
-            <div className="flex-1 max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-              <div
-                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
-                style={{
-                  width: `${filteredStudents.length > 0 ? Math.round((myDeptCompletedCount / filteredStudents.length) * 100) : 0}%`,
-                }}
-              />
-            </div>
-            <span className="text-[11px] font-semibold text-slate-500 hidden md:inline">
-              {filteredStudents.length - myDeptCompletedCount} remaining in current view
-            </span>
-          </div>
-
-          {nextPendingStudent && (
-            <button
-              type="button"
-              onClick={() => openStudentModal(nextPendingStudent.studentId, "fill")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Jump to Next Pending: {nextPendingStudent.name.split(" ")[0]} →</span>
-            </button>
-          )}
-        </div>
-      )}
-
       {/* ── Faculty Traits Live Metric Pill Strip ── */}
       {stats.reviewed > 0 && (
-        <div className="mb-6 bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="mb-6 bg-[#18181B] text-white rounded-2xl p-4 shadow-sm border border-[#C59B27]/30 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-amber-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
+            <Activity className="w-4 h-4 text-[#F3B833]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#DDD5C4]">
               Live Evaluated Trait Ratings (1–5 Scale):
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full sm:w-auto">
             <div className="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 border border-white/10">
-              <span className="text-xs text-slate-300">Discipline</span>
-              <span className="font-mono font-bold text-amber-300 text-xs">★ {stats.avgDiscipline}</span>
+              <span className="text-xs text-[#DDD5C4]">Discipline</span>
+              <span className="font-mono font-bold text-[#F3B833] text-xs">{stats.avgDiscipline} ★</span>
             </div>
             <div className="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 border border-white/10">
-              <span className="text-xs text-slate-300">Dedication</span>
-              <span className="font-mono font-bold text-amber-300 text-xs">★ {stats.avgDedication}</span>
+              <span className="text-xs text-[#DDD5C4]">Dedication</span>
+              <span className="font-mono font-bold text-[#F3B833] text-xs">{stats.avgDedication} ★</span>
             </div>
             <div className="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 border border-white/10">
-              <span className="text-xs text-slate-300">Behaviour</span>
-              <span className="font-mono font-bold text-amber-300 text-xs">★ {stats.avgBehaviour}</span>
+              <span className="text-xs text-[#DDD5C4]">Behaviour</span>
+              <span className="font-mono font-bold text-[#F3B833] text-xs">{stats.avgBehaviour} ★</span>
             </div>
             <div className="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 border border-white/10">
-              <span className="text-xs text-slate-300">Communication</span>
-              <span className="font-mono font-bold text-amber-300 text-xs">★ {stats.avgCommunication}</span>
+              <span className="text-xs text-[#DDD5C4]">Communication</span>
+              <span className="font-mono font-bold text-[#F3B833] text-xs">{stats.avgCommunication} ★</span>
             </div>
           </div>
         </div>
       )}
 
       {/* ── Search & Filter Controls ── */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center">
+      <div className="bg-white p-4 rounded-2xl border border-[#DDD5C4]/70 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center">
         <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-[#6B5F4B] absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search by Student Name, ITS, ID, Father, or Mother..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-[#1c1c1c] focus:outline-none shadow-xs transition-all"
+            className="w-full pl-9 pr-3 py-2 bg-[#FAF7F0] border border-[#DDD5C4] rounded-xl text-base sm:text-sm text-[#221C12] focus:ring-2 focus:ring-[#C59B27] focus:outline-none transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs"
+              className="absolute right-3 top-2.5 text-[#6B5F4B] hover:text-[#221C12] text-xs font-semibold cursor-pointer"
             >
               Clear
             </button>
@@ -956,7 +1021,7 @@ export default function TeacherTalabatProfilesPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-          <div className="flex items-center gap-1 mr-2 pr-2 border-r border-slate-200">
+          <div className="flex items-center gap-1 mr-2 pr-2 border-r border-[#DDD5C4]">
             {[
               { key: "ALL", label: "All Sections" },
               { key: "A", label: "4 A · Rabea Alif" },
@@ -967,14 +1032,14 @@ export default function TeacherTalabatProfilesPage() {
                 <button
                   key={sec.key}
                   onClick={() => setSectionFilter(sec.key)}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1 ${sectionFilter === sec.key
-                    ? "bg-amber-500 text-slate-950 shadow-xs"
-                    : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1 touch-manipulation ${sectionFilter === sec.key
+                    ? "bg-[#F3B833] text-[#18181B] shadow-xs"
+                    : "bg-[#FEF7E0]/60 text-[#92400E] hover:bg-[#FEF7E0] border border-[#F3B833]/40"
                     }`}
                 >
                   <span>{sec.label}</span>
                   {isMasoolSec && (
-                    <span className="text-[9px] px-1 py-0.2 rounded bg-slate-900 text-amber-300 font-extrabold">
+                    <span className="text-[9px] px-1 py-0.2 rounded bg-[#18181B] text-[#F3B833] font-extrabold">
                       My Class
                     </span>
                   )}
@@ -985,7 +1050,7 @@ export default function TeacherTalabatProfilesPage() {
 
           <button
             onClick={() => setPendingMyDeptOnly((prev) => !prev)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 mr-1 ${pendingMyDeptOnly
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 mr-1 touch-manipulation ${pendingMyDeptOnly
               ? "bg-rose-600 text-white shadow-xs"
               : "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
               }`}
@@ -997,7 +1062,7 @@ export default function TeacherTalabatProfilesPage() {
             </span>
           </button>
 
-          <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 shrink-0 mr-1">
+          <span className="text-xs font-semibold text-[#6B5F4B] flex items-center gap-1 shrink-0 mr-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
           {[
@@ -1005,20 +1070,20 @@ export default function TeacherTalabatProfilesPage() {
             { key: "SUBMITTED", label: "Submitted", count: stats.submitted },
             { key: "REVIEWED", label: "Reviewed", count: stats.reviewed },
             { key: "PENDING", label: "Pending", count: stats.pending },
-            { key: "MISSING_PARENT_PHOTOS", label: "Missing Parent Photos", count: stats.missingPhotos },
+            { key: "MISSING_PARENT_PHOTOS", label: "Missing Photos", count: stats.missingPhotos },
             { key: "PHOTOS_COMPLETE", label: "Complete Photos", count: stats.bothParents },
           ].map((tab) => (
             <button
               key={tab.key}
               onClick={() => setStatusFilter(tab.key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${statusFilter === tab.key
-                ? "bg-[#1c1c1c] text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 touch-manipulation ${statusFilter === tab.key
+                ? "bg-[#18181B] text-[#F3B833] shadow-xs"
+                : "bg-[#F4EFE5] text-[#6B5F4B] hover:text-[#221C12]"
                 }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${statusFilter === tab.key ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${statusFilter === tab.key ? "bg-white/15 text-[#F3B833]" : "bg-white text-[#221C12]"
                   }`}
               >
                 {tab.count}
@@ -1030,23 +1095,23 @@ export default function TeacherTalabatProfilesPage() {
 
       {/* ── Dynamic Faculty Progress & Quick-Jump Strip ── */}
       {!loading && filteredStudents.length > 0 && (
-        <div className="mb-5 p-3.5 sm:px-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mb-5 p-3.5 sm:px-5 bg-white rounded-2xl border border-[#DDD5C4]/70 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="text-xs font-extrabold text-slate-800 shrink-0">
+            <div className="text-xs font-extrabold text-[#221C12] shrink-0">
               Your Progress:
-              <span className="ml-1.5 font-mono text-emerald-700">
+              <span className="ml-1.5 font-mono text-[#92400E]">
                 {myDeptCompletedCount} / {filteredStudents.length}
               </span>
             </div>
-            <div className="flex-1 max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div className="flex-1 max-w-xs h-2 bg-[#F4EFE5] rounded-full overflow-hidden border border-[#DDD5C4]">
               <div
-                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                className="h-full bg-[#C59B27] rounded-full transition-all duration-300"
                 style={{
                   width: `${filteredStudents.length > 0 ? Math.round((myDeptCompletedCount / filteredStudents.length) * 100) : 0}%`,
                 }}
               />
             </div>
-            <span className="text-[11px] font-semibold text-slate-500 hidden md:inline">
+            <span className="text-[11px] font-semibold text-[#6B5F4B] hidden md:inline">
               {filteredStudents.length - myDeptCompletedCount} remaining in current view
             </span>
           </div>
@@ -1055,10 +1120,10 @@ export default function TeacherTalabatProfilesPage() {
             <button
               type="button"
               onClick={() => openStudentModal(nextPendingStudent.studentId, "fill")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F3B833] hover:bg-[#C59B27] active:scale-95 text-[#18181B] rounded-xl text-xs font-extrabold shadow-xs transition-all cursor-pointer shrink-0 touch-manipulation"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>Jump to Next Pending: {nextPendingStudent.name.split(" ")[0]} →</span>
+              <span>Jump to Next Pending: {nextPendingStudent.name.split(" ")[0]}</span>
             </button>
           )}
         </div>
@@ -1066,19 +1131,19 @@ export default function TeacherTalabatProfilesPage() {
 
       {/* ── Bulk Action Banner (when students are selected) ── */}
       {selectedStudentIds.size > 0 && (
-        <div className="mb-4 p-4 bg-gradient-to-r from-slate-950 via-[#1c1c1c] to-slate-900 border border-amber-500/40 text-white rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="mb-4 p-4 bg-[#18181B] border border-[#C59B27]/50 text-white rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-[#F3B833] text-[#18181B] font-black flex items-center justify-center text-sm shadow-md">
               {selectedStudentIds.size}
             </div>
             <div>
-              <div className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+              <div className="text-sm font-extrabold text-[#F3B833] flex items-center gap-2">
                 <span>{selectedStudentIds.size} {selectedStudentIds.size === 1 ? "Student" : "Students"} Selected</span>
-                <span className="text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/30">
+                <span className="text-[11px] font-semibold bg-white/10 text-[#DDD5C4] px-2 py-0.5 rounded-full border border-white/15">
                   {selectedStudentIds.size * 2} Pages Output
                 </span>
               </div>
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-[#DDD5C4]/80">
                 Download selected Talabat profiles in Excel.
               </div>
             </div>
@@ -1104,14 +1169,14 @@ export default function TeacherTalabatProfilesPage() {
                   alert("Failed to download Excel file.");
                 }
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#F3B833] hover:bg-[#C59B27] active:scale-95 text-[#18181B] rounded-xl text-xs font-extrabold transition-all shadow-md cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Download Excel ({selectedStudentIds.size})</span>
             </button>
             <button
               onClick={handleSelectAllFiltered}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-slate-200 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-[#DDD5C4] rounded-xl text-xs font-semibold cursor-pointer transition-colors"
             >
               {filteredStudents.length > 0 && filteredStudents.every((s) => selectedStudentIds.has(s.studentId))
                 ? "Deselect All Filtered"
@@ -1119,7 +1184,7 @@ export default function TeacherTalabatProfilesPage() {
             </button>
             <button
               onClick={handleClearSelection}
-              className="px-3 py-2 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white rounded-xl text-xs font-medium cursor-pointer transition-colors"
+              className="px-3 py-2 bg-white/5 hover:bg-white/10 text-[#DDD5C4]/70 hover:text-white rounded-xl text-xs font-medium cursor-pointer transition-colors"
             >
               Clear Selection
             </button>
@@ -1128,20 +1193,20 @@ export default function TeacherTalabatProfilesPage() {
       )}
 
       {/* ── Student List Table ── */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-[#DDD5C4]/70 rounded-3xl shadow-[0_4px_20px_-2px_rgba(34,28,18,0.05)] overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 text-sm">
-            <div className="w-8 h-8 border-3 border-[#1c1c1c] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+          <div className="p-12 text-center text-[#6B5F4B] text-sm">
+            <div className="w-8 h-8 border-3 border-[#C59B27] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
             Loading student profiles...
           </div>
         ) : filteredStudents.length === 0 ? (
-          <div className="p-12 text-center text-slate-500 text-sm">
+          <div className="p-12 text-center text-[#6B5F4B] text-sm">
             No students found matching your criteria.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="mobile-table-scroll overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
+              <thead className="bg-[#FAF7F0] border-b border-[#DDD5C4]/70 text-[11px] font-extrabold uppercase tracking-wider text-[#6B5F4B]">
                 <tr>
                   <th className="py-3.5 px-3 w-10 text-center">
                     <input
@@ -1160,27 +1225,29 @@ export default function TeacherTalabatProfilesPage() {
                         }
                       }}
                       onChange={handleSelectAllFiltered}
-                      className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 focus:ring-offset-0 cursor-pointer accent-amber-500"
+                      className="w-4 h-4 rounded cursor-pointer accent-[#C59B27]"
                       title="Select all currently visible students"
                     />
                   </th>
                   <th className="py-3.5 px-4">Talib Name &amp; ID</th>
                   <th className="py-3.5 px-4">ITS No.</th>
-                  <th className="py-3.5 px-4">Parent Photos</th>
+                  <th className="py-3.5 px-4">Family Photos</th>
                   <th className="py-3.5 px-4">Profile Status</th>
-                  <th className="py-3.5 px-4">Masul Ratings</th>
+                  <th className="py-3.5 px-4">
+                    {permissions.canManage ? "10-Dept Remarks Trace" : "Masul Ratings"}
+                  </th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#DDD5C4]/40">
                 {filteredStudents.map((s) => {
                   const isSelected = selectedStudentIds.has(s.studentId);
                   return (
                     <tr
                       key={s.studentId}
                       className={`transition-colors ${isSelected
-                        ? "bg-amber-50/70 hover:bg-amber-100/60"
-                        : "hover:bg-slate-50/80"
+                        ? "bg-[#FEF7E0]/70 hover:bg-[#FEF7E0]"
+                        : "hover:bg-[#FAF7F0]/70"
                         }`}
                     >
                       <td className="py-3.5 px-3 w-10 text-center" onClick={(e) => e.stopPropagation()}>
@@ -1188,7 +1255,7 @@ export default function TeacherTalabatProfilesPage() {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleToggleSelectStudent(s.studentId)}
-                          className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 focus:ring-offset-0 cursor-pointer accent-amber-500"
+                          className="w-4 h-4 rounded cursor-pointer accent-[#C59B27]"
                         />
                       </td>
                       <td className="py-3.5 px-4">
@@ -1197,28 +1264,27 @@ export default function TeacherTalabatProfilesPage() {
                             <img
                               src={normalizeImgSrc(s.avatarUrl)}
                               alt={s.name}
-                              className="w-10 h-10 rounded-full object-cover border border-slate-200"
+                              className="w-10 h-10 rounded-xl object-cover border border-[#DDD5C4]"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-600 text-xs">
+                            <div className="w-10 h-10 rounded-xl bg-[#F4EFE5] flex items-center justify-center font-bold text-[#221C12] text-xs border border-[#DDD5C4]">
                               {s.name.slice(0, 2).toUpperCase()}
                             </div>
                           )}
                           <div>
-                            <div className="font-bold text-slate-900">{s.name}</div>
-                            <div className="text-xs text-slate-500">ID: {s.idNo} • Class {s.grade}</div>
+                            <div className="font-bold text-[#221C12]">{s.name}</div>
+                            <div className="text-xs text-[#6B5F4B]">ID: {s.idNo} • Sec {s.section}</div>
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono font-medium text-slate-700">
+                      <td className="py-3.5 px-4 font-mono font-medium text-[#221C12]">
                         {s.its || "—"}
                       </td>
 
-                      {/* Parent Photos Indicator with Avatars */}
+                      {/* Family Photos Indicator */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5">
-                          {/* Student Photo Thumbnail */}
                           <div
                             className="relative cursor-pointer group"
                             title={s.studentPhotoUrl ? "Student Photo Uploaded" : "Student Photo Missing"}
@@ -1228,20 +1294,18 @@ export default function TeacherTalabatProfilesPage() {
                               <img
                                 src={normalizeImgSrc(s.studentPhotoUrl)}
                                 alt="Student"
-                                className="w-7 h-7 rounded-full object-cover border-2 border-emerald-500 shadow-2xs group-hover:scale-105 transition-transform"
+                                className="w-7 h-7 rounded-full object-cover border-2 border-[#C59B27] shadow-2xs group-hover:scale-105 transition-transform"
                               />
                             ) : (
-                              <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-[10px] text-slate-500">
+                              <div className="w-7 h-7 rounded-full bg-[#F4EFE5] border border-[#DDD5C4] flex items-center justify-center text-[10px] text-[#6B5F4B]">
                                 <User className="w-3.5 h-3.5" />
                               </div>
                             )}
                             <span
-                              className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white ${s.studentPhotoUrl ? "bg-emerald-500" : "bg-slate-300"
-                                }`}
+                              className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white ${s.studentPhotoUrl ? "bg-[#F3B833]" : "bg-[#DDD5C4]"}`}
                             />
                           </div>
 
-                          {/* Father Photo */}
                           {s.fatherPhotoUrl ? (
                             <div
                               className="relative cursor-pointer group"
@@ -1251,17 +1315,16 @@ export default function TeacherTalabatProfilesPage() {
                               <img
                                 src={normalizeImgSrc(s.fatherPhotoUrl)}
                                 alt="Father"
-                                className="w-7 h-7 rounded-full object-cover border-2 border-blue-500 shadow-2xs group-hover:scale-105 transition-transform"
+                                className="w-7 h-7 rounded-full object-cover border-2 border-[#221C12] shadow-2xs group-hover:scale-105 transition-transform"
                               />
-                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-emerald-500" />
+                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-[#F3B833]" />
                             </div>
                           ) : (
                             <label
-                              className="relative cursor-pointer group flex items-center justify-center w-7 h-7 rounded-full bg-blue-50 border border-dashed border-blue-300 hover:bg-blue-100 transition-colors shadow-2xs"
-                              title="Father Photo Missing • Click to upload directly"
+                              className="relative cursor-pointer group flex items-center justify-center w-7 h-7 rounded-full bg-[#FAF7F0] border border-dashed border-[#C59B27] hover:bg-[#FEF7E0] transition-colors shadow-2xs text-[10px] font-bold text-[#92400E]"
+                              title="Father Photo Missing • Click to upload"
                             >
-                              <span className="text-[10px]">👨</span>
-                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-amber-500" />
+                              F
                               <input
                                 type="file"
                                 accept="image/*"
@@ -1286,7 +1349,6 @@ export default function TeacherTalabatProfilesPage() {
                             </label>
                           )}
 
-                          {/* Mother Photo */}
                           {s.motherPhotoUrl ? (
                             <div
                               className="relative cursor-pointer group"
@@ -1296,17 +1358,16 @@ export default function TeacherTalabatProfilesPage() {
                               <img
                                 src={normalizeImgSrc(s.motherPhotoUrl)}
                                 alt="Mother"
-                                className="w-7 h-7 rounded-full object-cover border-2 border-purple-500 shadow-2xs group-hover:scale-105 transition-transform"
+                                className="w-7 h-7 rounded-full object-cover border-2 border-[#6B5F4B] shadow-2xs group-hover:scale-105 transition-transform"
                               />
-                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-emerald-500" />
+                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-[#F3B833]" />
                             </div>
                           ) : (
                             <label
-                              className="relative cursor-pointer group flex items-center justify-center w-7 h-7 rounded-full bg-rose-50 border border-dashed border-rose-300 hover:bg-rose-100 transition-colors shadow-2xs"
-                              title="Mother Photo Missing • Click to upload directly"
+                              className="relative cursor-pointer group flex items-center justify-center w-7 h-7 rounded-full bg-rose-50 border border-dashed border-rose-300 hover:bg-rose-100 transition-colors shadow-2xs text-[10px] font-bold text-rose-700"
+                              title="Mother Photo Missing • Click to upload"
                             >
-                              <span className="text-[10px]">👩</span>
-                              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white bg-amber-500" />
+                              M
                               <input
                                 type="file"
                                 accept="image/*"
@@ -1331,13 +1392,13 @@ export default function TeacherTalabatProfilesPage() {
                             </label>
                           )}
 
-                          <span className="text-[11px] text-slate-400 font-medium ml-1">
+                          <span className="text-[11px] font-medium ml-1">
                             {s.hasFatherPhoto && s.hasMotherPhoto ? (
-                              <span className="text-emerald-600 font-semibold flex items-center gap-0.5">
-                                <CheckCircle2 className="w-3 h-3" /> Both
+                              <span className="text-[#92400E] font-semibold flex items-center gap-0.5">
+                                <CheckCircle2 className="w-3 h-3 text-[#C59B27]" /> Both
                               </span>
                             ) : s.hasFatherPhoto || s.hasMotherPhoto ? (
-                              <span className="text-amber-600 font-medium">1/2</span>
+                              <span className="text-[#92400E] font-medium">1/2</span>
                             ) : (
                               <span className="text-rose-600 font-medium">Missing</span>
                             )}
@@ -1346,22 +1407,54 @@ export default function TeacherTalabatProfilesPage() {
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${s.status === "SUBMITTED"
-                          ? "bg-emerald-100 text-emerald-800"
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${s.status === "SUBMITTED"
+                          ? "bg-[#FEF7E0] text-[#92400E] border-[#F3B833]/50"
                           : s.status === "REVIEWED"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-amber-100 text-amber-800"
+                            ? "bg-[#18181B] text-[#F3B833] border-[#18181B]"
+                            : "bg-[#F4EFE5] text-[#6B5F4B] border-[#DDD5C4]"
                           }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${s.status === "SUBMITTED" ? "bg-emerald-600" : s.status === "REVIEWED" ? "bg-blue-600" : "bg-amber-600"
-                            }`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${s.status === "SUBMITTED" ? "bg-[#F3B833]" : s.status === "REVIEWED" ? "bg-[#F3B833]" : "bg-[#6B5F4B]"}`} />
                           {s.status === "REVIEWED" ? "Reviewed" : s.status === "SUBMITTED" ? "Submitted" : s.status === "DRAFT" ? "Draft Saved" : "Not Started"}
                         </span>
                       </td>
 
                       <td className="py-3.5 px-4">
-                        {s.ratings?.behaviour ? (
+                        {permissions.canManage ? (
+                          <div className="min-w-[160px]">
+                            <div className="flex items-center justify-between text-[11px] font-bold text-[#221C12] mb-1">
+                              <span>{s.filledCount ?? 0}/{s.totalDepartments ?? 10} depts</span>
+                              {s.ratings?.behaviour ? (
+                                <span className="font-mono text-[#92400E]">
+                                  ★ {(
+                                    ((s.ratings.behaviour || 0) +
+                                      (s.ratings.communication || 0) +
+                                      (s.ratings.dedication || 0) +
+                                      (s.ratings.discipline || 0)) / 4
+                                  ).toFixed(1)}
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="flex items-center gap-1 flex-wrap">
+                              {ADMIN_EVALUATION_TABS.map((tab) => {
+                                const done = Boolean(s.departmentResponses?.[tab.id]);
+                                const previewText = s.remarksPreview?.[tab.id];
+                                return (
+                                  <span
+                                    key={tab.id}
+                                    title={`${tab.label}: ${done ? (previewText ? previewText.slice(0, 80) : "Recorded") : "Pending"}`}
+                                    className={`w-2.5 h-2.5 rounded-full border ${
+                                      done
+                                        ? "bg-[#F3B833] border-[#C59B27]"
+                                        : "bg-[#F4EFE5] border-[#DDD5C4]"
+                                    }`}
+                                  />
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ) : s.ratings?.behaviour ? (
                           <div className="flex items-center gap-2 text-xs">
-                            <span className="font-bold text-slate-900 flex items-center gap-0.5">
+                            <span className="font-bold text-[#221C12] flex items-center gap-0.5">
                               ★ {(
                                 ((s.ratings.behaviour || 0) +
                                   (s.ratings.communication || 0) +
@@ -1369,12 +1462,12 @@ export default function TeacherTalabatProfilesPage() {
                                   (s.ratings.discipline || 0)) / 4
                               ).toFixed(1)}
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-[#6B5F4B]">
                               (Avg of 4 traits)
                             </span>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">No ratings yet</span>
+                          <span className="text-xs text-[#6B5F4B] italic">No ratings yet</span>
                         )}
                       </td>
 
@@ -1382,17 +1475,17 @@ export default function TeacherTalabatProfilesPage() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => openStudentModal(s.studentId, "fill")}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#1c1c1c] hover:bg-[#1c1c1c] text-white rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#18181B] hover:bg-[#221C12] text-[#F3B833] rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer touch-manipulation"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
-                            Fill Remarks &amp; Ratings
+                            Fill Remarks
                           </button>
                           <button
                             onClick={() => openStudentModal(s.studentId, "document")}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F4EFE5] hover:bg-[#EDE5D5] text-[#221C12] rounded-xl text-xs font-semibold transition-all cursor-pointer touch-manipulation"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                            View Profile
+                            Profile
                           </button>
                         </div>
                       </td>
@@ -1404,6 +1497,8 @@ export default function TeacherTalabatProfilesPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* ════════════════════════════════════════════════════════════
           STUDENT PROFILE & REMARKS MODAL
@@ -1412,26 +1507,26 @@ export default function TeacherTalabatProfilesPage() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
             {/* Modal Top Bar */}
-            <div className="bg-slate-900 text-white p-4 sm:px-6 flex items-center justify-between border-b border-slate-800">
+            <div className="bg-[#18181B] text-white p-4 sm:px-6 flex items-center justify-between border-b border-[#C59B27]/30">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center font-bold">
+                <div className="w-10 h-10 bg-[#221C12] border border-[#F3B833]/40 text-[#F3B833] rounded-xl flex items-center justify-center font-bold">
                   {activeProfile?.name?.slice(0, 2).toUpperCase() || "TP"}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-base sm:text-lg">{activeProfile?.name || "Talabat Profile"}</h3>
                     {currentStudentIndex >= 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#F3B833] text-[#18181B]">
                         {currentStudentIndex + 1} of {filteredStudents.length}
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-slate-400 flex items-center gap-2">
+                  <div className="text-xs text-[#DDD5C4]/80 flex items-center gap-2">
                     <span>ITS: {activeProfile?.itsNo || "—"}</span>
                     <span>•</span>
                     <span>ID: {activeProfile?.idNo || "—"}</span>
                     <span>•</span>
-                    <span className="text-amber-300 font-semibold">{activeProfile?.status || "DRAFT"}</span>
+                    <span className="text-[#F3B833] font-semibold">{activeProfile?.status || "DRAFT"}</span>
                   </div>
                 </div>
               </div>
@@ -1439,50 +1534,50 @@ export default function TeacherTalabatProfilesPage() {
               {/* Header Actions & Student Navigation */}
               <div className="flex items-center gap-3">
                 {/* Prev / Next Student arrows in header */}
-                <div className="hidden sm:flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+                <div className="hidden sm:flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15">
                   <button
                     type="button"
                     onClick={handlePrevStudent}
                     disabled={currentStudentIndex <= 0}
-                    className="p-1.5 text-slate-300 hover:text-white disabled:opacity-30 disabled:hover:text-slate-300 cursor-pointer"
+                    className="p-1.5 text-[#DDD5C4] hover:text-white disabled:opacity-30 cursor-pointer"
                     title="Previous Student"
                   >
                     <ChevronUp className="w-4 h-4 -rotate-90" />
                   </button>
-                  <span className="text-[11px] font-mono font-bold px-2 text-slate-300">
+                  <span className="text-[11px] font-mono font-bold px-2 text-[#DDD5C4]">
                     {currentStudentIndex >= 0 ? `${currentStudentIndex + 1} / ${filteredStudents.length}` : "—"}
                   </span>
                   <button
                     type="button"
                     onClick={handleNextStudent}
                     disabled={currentStudentIndex >= filteredStudents.length - 1}
-                    className="p-1.5 text-slate-300 hover:text-white disabled:opacity-30 disabled:hover:text-slate-300 cursor-pointer"
+                    className="p-1.5 text-[#DDD5C4] hover:text-white disabled:opacity-30 cursor-pointer"
                     title="Next Student"
                   >
                     <ChevronDown className="w-4 h-4 -rotate-90" />
                   </button>
                 </div>
 
-                <div className="flex items-center bg-slate-800 p-1 rounded-lg">
+                <div className="flex items-center bg-white/10 p-1 rounded-xl border border-white/15">
                   <button
                     onClick={() => setModalViewTab("fill")}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "fill" ? "bg-[#1c1c1c] text-white font-bold" : "text-slate-300 hover:text-white"
-                      }`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${modalViewTab === "fill" ? "bg-[#F3B833] text-[#18181B]" : "text-[#DDD5C4] hover:text-white"}`}
                   >
-                    📝 Evaluation Form
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Evaluation</span>
                   </button>
                   <button
                     onClick={() => setModalViewTab("document")}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${modalViewTab === "document" ? "bg-[#1c1c1c] text-white font-bold" : "text-slate-300 hover:text-white"
-                      }`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${modalViewTab === "document" ? "bg-[#F3B833] text-[#18181B]" : "text-[#DDD5C4] hover:text-white"}`}
                   >
-                    👁️ Profile View
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Profile View</span>
                   </button>
                 </div>
 
                 <button
                   onClick={() => setSelectedStudentId(null)}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1.5 text-[#DDD5C4] hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1490,7 +1585,7 @@ export default function TeacherTalabatProfilesPage() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50 space-y-6">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[#FAF7F0] space-y-6">
               {modalLoading ? (
                 <div className="py-20 text-center text-slate-500">
                   <div className="w-8 h-8 border-3 border-[#1c1c1c] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
@@ -2322,11 +2417,11 @@ export default function TeacherTalabatProfilesPage() {
                                 type="button"
                                 onClick={() => handleSaveRemarks(true)}
                                 disabled={savingRemarks || (!permissions.canEditRemarks && !(permissions.assignedTabs && permissions.assignedTabs.length > 0))}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-60"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#F3B833] hover:bg-[#C59B27] active:scale-95 text-[#18181B] font-extrabold rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-60"
                                 title="Save current remarks and immediately jump to the next student"
                               >
                                 <Send className="w-3.5 h-3.5" />
-                                <span>💾 Save &amp; Next Student →</span>
+                                <span>Save &amp; Next Student</span>
                               </button>
                             </div>
                           </div>
@@ -2370,6 +2465,21 @@ export default function TeacherTalabatProfilesPage() {
           </div>
         </div>
       )}
+      {/* ── MANAGEMENT MODALS (for Yearly Profile Managers) ── */}
+      {permissions.canManage && (
+        <>
+          <TabDelegationModal
+            isOpen={showDelegationModal}
+            onClose={() => setShowDelegationModal(false)}
+            onSaved={() => fetchList(true)}
+          />
+          <ReminderModal
+            isOpen={showReminderModal}
+            onClose={() => setShowReminderModal(false)}
+          />
+        </>
+      )}
+      </div>
     </div>
   );
 }

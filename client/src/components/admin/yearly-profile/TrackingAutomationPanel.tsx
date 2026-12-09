@@ -636,6 +636,26 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                           {t.sectionNote && (
                             <div className="text-[11px] text-[#92400E] font-medium mt-0.5">{t.sectionNote}</div>
                           )}
+                          {t.pendingStudents && t.pendingStudents.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {t.pendingStudents.slice(0, 4).map((ps) => (
+                                <button
+                                  key={ps.studentId}
+                                  type="button"
+                                  onClick={() => onOpenStudent?.(ps.studentId)}
+                                  className="px-1.5 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-semibold cursor-pointer transition-colors"
+                                  title={`Open ${ps.name} (Sec ${ps.section})`}
+                                >
+                                  {ps.name.split(" ")[0]} ({ps.section})
+                                </button>
+                              ))}
+                              {t.pendingCount > 4 && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-[#F4EFE5] text-[#6B5F4B] text-[10px] font-bold">
+                                  +{t.pendingCount - 4} more
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 min-w-[160px]">
                           <div className="flex items-center justify-between text-[11px] font-bold text-[#221C12] mb-1">
@@ -760,6 +780,7 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                     <th className="py-3.5 px-4">Talib</th>
                     <th className="py-3.5 px-4">Form Status</th>
                     <th className="py-3.5 px-4">Photo Readiness</th>
+                    <th className="py-3.5 px-4">Faculty Remarks Trace</th>
                     <th className="py-3.5 px-4">Missing Items</th>
                     <th className="py-3.5 px-4">Last Reminded</th>
                     <th className="py-3.5 px-4 text-right">Action</th>
@@ -768,7 +789,7 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                 <tbody className="divide-y divide-[#DDD5C4]/40">
                   {filteredTalabat.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-10 text-center text-[#6B5F4B]">
+                      <td colSpan={7} className="py-10 text-center text-[#6B5F4B]">
                         No Talabat match this filter.
                       </td>
                     </tr>
@@ -835,6 +856,36 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                               </span>
                             ))}
                           </div>
+                        </td>
+                        <td className="py-3.5 px-4 min-w-[165px]">
+                          {(() => {
+                            const done = s.remarksCompletedCount ?? 0;
+                            const total = s.remarksTotalCount ?? 10;
+                            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                            const filled = s.filledDepartments || [];
+                            const pending = s.pendingDepartments || [];
+                            return (
+                              <div>
+                                <div className="flex items-center justify-between text-[11px] font-bold text-[#221C12] mb-1">
+                                  <span>{done}/{total} depts</span>
+                                  <span className="font-mono text-[#92400E]">{pct}%</span>
+                                </div>
+                                <div className="w-full h-1.5 bg-[#F4EFE5] rounded-full overflow-hidden mb-1">
+                                  <div
+                                    className={`h-full rounded-full ${done === total ? "bg-[#C59B27]" : done > 0 ? "bg-[#F3B833]" : "bg-rose-400"}`}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                                <div className="text-[10px] text-[#6B5F4B] truncate max-w-[180px]" title={`Filled: ${filled.join(", ") || "None"} | Pending: ${pending.join(", ") || "None"}`}>
+                                  {pending.length === 0 ? (
+                                    <span className="text-[#92400E] font-semibold">All 10 remarks recorded</span>
+                                  ) : (
+                                    <span>Pending: {pending.slice(0, 3).join(", ")}{pending.length > 3 ? ` +${pending.length - 3}` : ""}</span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="py-3.5 px-4">
                           {s.missingItems.length === 0 ? (

@@ -181,6 +181,7 @@ export interface TeacherTrackingItem {
   completionPct: number;
   status: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED";
   lastRemindedAt: string | null;
+  pendingStudents?: Array<{ studentId: string; name: string; section: string }>;
 }
 
 export interface TalabatTrackingItem {
@@ -199,6 +200,12 @@ export interface TalabatTrackingItem {
   missingItems: string[];
   completionPct: number;
   isCompleteForStudent: boolean;
+  remarksCompletedCount?: number;
+  remarksTotalCount?: number;
+  filledDepartments?: string[];
+  pendingDepartments?: string[];
+  reviewedAt?: string | null;
+  updatedAt?: string | null;
   parentEmails: string[];
   parentUserIds: string[];
   lastRemindedAt: string | null;

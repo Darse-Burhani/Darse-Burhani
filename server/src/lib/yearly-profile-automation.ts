@@ -123,6 +123,7 @@ export interface TeacherTrackingItem {
   completionPct: number;
   status: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED";
   lastRemindedAt: string | null;
+  pendingStudents?: Array<{ studentId: string; name: string; section: string }>;
 }
 
 export interface TalabatTrackingItem {
@@ -141,6 +142,12 @@ export interface TalabatTrackingItem {
   missingItems: string[];
   completionPct: number;
   isCompleteForStudent: boolean;
+  remarksCompletedCount: number;
+  remarksTotalCount: number;
+  filledDepartments: string[];
+  pendingDepartments: string[];
+  reviewedAt: string | null;
+  updatedAt: string | null;
   parentEmails: string[];
   parentUserIds: string[];
   lastRemindedAt: string | null;
@@ -391,10 +398,18 @@ export async function getYearlyProfileTrackingSnapshot() {
         : rabeaStudents;
 
     let pendingCount = 0;
+    const pendingStudents: Array<{ studentId: string; name: string; section: string }> = [];
     for (const s of scopedStudents) {
       const prof = s.talabatProfile1447;
       const needsAny = assignedTabs.some((tabId) => !isTabFilledOnProfile(prof, tabId));
-      if (needsAny) pendingCount++;
+      if (needsAny) {
+        pendingCount++;
+        pendingStudents.push({
+          studentId: s.id,
+          name: `${s.user.firstName} ${s.user.lastName}`.trim(),
+          section: s.section || "A",
+        });
+      }
     }
 
     const totalCount = scopedStudents.length;
@@ -437,6 +452,7 @@ export async function getYearlyProfileTrackingSnapshot() {
       completionPct,
       status,
       lastRemindedAt: timestamps.teachers[tp.id] || null,
+      pendingStudents: pendingStudents.slice(0, 12),
     });
   }
 
@@ -478,6 +494,9 @@ export async function getYearlyProfileTrackingSnapshot() {
       }
     }
 
+    const filledDepartments = ALL_EVALUATION_TABS.filter((tabId) => isTabFilledOnProfile(prof, tabId));
+    const pendingDepartments = ALL_EVALUATION_TABS.filter((tabId) => !isTabFilledOnProfile(prof, tabId));
+
     return {
       studentId: s.id,
       userId: s.userId,
@@ -494,6 +513,12 @@ export async function getYearlyProfileTrackingSnapshot() {
       missingItems,
       completionPct,
       isCompleteForStudent,
+      remarksCompletedCount: filledDepartments.length,
+      remarksTotalCount: ALL_EVALUATION_TABS.length,
+      filledDepartments,
+      pendingDepartments,
+      reviewedAt: prof?.reviewedAt ? new Date(prof.reviewedAt).toISOString() : null,
+      updatedAt: prof?.updatedAt ? new Date(prof.updatedAt).toISOString() : null,
       parentEmails,
       parentUserIds,
       lastRemindedAt: timestamps.talabat[s.id] || null,

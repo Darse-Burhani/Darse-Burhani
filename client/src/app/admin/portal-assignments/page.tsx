@@ -165,6 +165,13 @@ export const AVAILABLE_PAGES: PageDefinition[] = [
     icon: Edit3,
   },
   {
+    id: "talabat-profiles-management",
+    label: "Yearly Profile Management (Full Access)",
+    category: "Community",
+    description: "Full management access: Tracking & Automation, Tab Delegation, Reminders & All Remarks",
+    icon: Shield,
+  },
+  {
     id: "timetable",
     label: "Timetable Matrix",
     category: "Academics",

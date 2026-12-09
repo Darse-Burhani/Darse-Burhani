@@ -87,6 +87,7 @@ const AdminSecurity = safeLazy(() => import("@/app/admin/security/page"));
 const AdminProcurement = safeLazy(() => import("@/app/admin/procurement/page"));
 const AdminLeave = safeLazy(() => import("@/app/admin/leave/page"));
 const AdminAttendanceHik = safeLazy(() => import("@/app/admin/attendance-hik/page"));
+const AdminImtehanGrid = safeLazy(() => import("@/app/admin/imtehan-grid/page"));
 const AdminHikConnect = safeLazy(() => import("@/app/admin/hik-connect/page"));
 const AdminManualAttendance = safeLazy(() => import("@/app/admin/manual-attendance/page"));
 const AdminGoogleSheets = safeLazy(() => import("@/app/admin/google-sheets/page"));
@@ -340,6 +341,7 @@ export default function App() {
           <Route path="biometric" element={<RequireAdminPageAccess pageKey="biometric"><AdminBiometric /></RequireAdminPageAccess>} />
           <Route path="hik-connect" element={<RequireAdminPageAccess pageKey="attendance-logs"><AdminHikConnect /></RequireAdminPageAccess>} />
           <Route path="attendance-hik" element={<RequireAdminPageAccess pageKey="attendance-logs"><AdminAttendanceHik /></RequireAdminPageAccess>} />
+          <Route path="imtehan-grid" element={<RequireAdminPageAccess pageKey="attendance-logs"><AdminImtehanGrid /></RequireAdminPageAccess>} />
           <Route path="attendance-manual" element={<RequireAdminPageAccess pageKey="manual-attendance"><AdminManualAttendance /></RequireAdminPageAccess>} />
           <Route path="manual-attendance" element={<RequireAdminPageAccess pageKey="manual-attendance"><AdminManualAttendance /></RequireAdminPageAccess>} />
           <Route path="attendance" element={<Navigate to="/admin/attendance-hik" replace />} />
@@ -461,6 +463,7 @@ export default function App() {
           <Route path="parents/assign" element={<RequireAdminPageAccess pageKey="parents-assign"><AdminParentsAssign /></RequireAdminPageAccess>} />
           <Route path="hik-connect" element={<RequireAdminPageAccess pageKey="attendance-logs"><AdminHikConnect /></RequireAdminPageAccess>} />
           <Route path="attendance-hik" element={<RequireAdminPageAccess pageKey="attendance-logs"><AdminAttendanceHik /></RequireAdminPageAccess>} />
+          <Route path="imtehan-grid" element={<RequireAdminPageAccess pageKey="attendance-logs"><AdminImtehanGrid /></RequireAdminPageAccess>} />
           <Route path="attendance-manual" element={<Navigate to="/teacher/attendance" replace />} />
           <Route path="attendance-logs" element={<Navigate to="/teacher/attendance-hik" replace />} />
           <Route path="attendance-schedule" element={<RequireAdminPageAccess pageKey="attendance-schedule"><AdminAttendanceSchedule /></RequireAdminPageAccess>} />

@@ -65,6 +65,13 @@ const navItems: PortalNavItem[] = [
     category: "Operations",
   },
   {
+    label: "Imtehan Grid",
+    href: "/admin/imtehan-grid",
+    icon: ClipboardList,
+    badge: "Live",
+    category: "Operations",
+  },
+  {
     label: "Manual Logs",
     href: "/admin/attendance-manual",
     icon: ClipboardCheck,
