@@ -273,6 +273,38 @@ export function sanitizeProfileForTeacher(
   return sanitized;
 }
 
+const TEACHER_REMARK_FIELDS = [
+  "behaviourRating",
+  "communicationRating",
+  "dedicationRating",
+  "disciplineRating",
+  "masoolRemarks",
+  "remarksMasool",
+  "remarksTahfeez",
+  "remarksTaleem",
+  "remarksTadeeb",
+  "remarksTanzeem",
+  "remarksSports",
+  "remarksMaktabat",
+  "remarksSkills",
+  "remarksOtherExams",
+  "remarksCounselling",
+  "counsellingNotes",
+  "reviewedById",
+  "reviewedAt",
+] as const;
+
+function stripTeacherRemarksForStudent(profile: any) {
+  if (!profile) return profile;
+  const sanitized = { ...profile };
+  for (const field of TEACHER_REMARK_FIELDS) {
+    if (field in sanitized) {
+      sanitized[field] = null;
+    }
+  }
+  return sanitized;
+}
+
 function generatePrefilledProfile(sp: any, user: any, parent?: any) {
   return {
     id: "",
@@ -555,6 +587,7 @@ router.get("/me", requireAuth, async (req, res) => {
   } else {
     profile = enrichProfileData(profile, sp, user);
   }
+  profile = stripTeacherRemarksForStudent(profile);
 
   return res.json({
     success: true,
@@ -937,9 +970,11 @@ router.put("/me", requireAuth, async (req, res) => {
   cache.invalidateTag("parent-dashboard");
   cache.invalidateTag("dashboard");
 
+  const responseProfile = session.user.role === "STUDENT" ? stripTeacherRemarksForStudent(saved) : saved;
+
   return res.json({
     success: true,
-    data: saved,
+    data: responseProfile,
     message: status === "SUBMITTED" ? "Talabat profile submitted successfully to administration!" : "Draft saved successfully.",
   });
 });

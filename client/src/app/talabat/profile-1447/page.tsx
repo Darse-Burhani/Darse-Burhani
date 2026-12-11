@@ -1576,8 +1576,8 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
             </div>
           </div>
 
-          {/* ── Section 6: Faculty & Administration Remarks (Read-Only for Student) ── */}
-          {(formData.behaviourRating || formData.masoolRemarks) && (
+          {/* ── Section 6: Faculty & Administration Remarks (Hidden from Talabat) ── */}
+          {isParent && (formData.behaviourRating || formData.masoolRemarks) && (
             <div className="bg-gradient-to-br from-slate-50 to-blue-50/30 border border-blue-200 rounded-2xl p-6 shadow-sm">
               <div className="flex items-center gap-2 border-b border-blue-200 pb-3 mb-4">
                 <ShieldCheck className="w-5 h-5 text-blue-700" />
@@ -1687,7 +1687,7 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
             </button>
           </div>
 
-          <TalabatProfileDocument data={formData} showPrintButton={true} />
+          <TalabatProfileDocument data={formData} showPrintButton={true} hideRemarks={!isParent} />
         </div>
       )}
 

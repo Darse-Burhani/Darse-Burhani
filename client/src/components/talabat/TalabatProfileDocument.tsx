@@ -99,6 +99,7 @@ interface Props {
   data: TalabatProfileData;
   showPrintButton?: boolean;
   initialLayout?: "a4-single" | "dossier";
+  hideRemarks?: boolean;
 }
 
 function getDynamicDarajahInfo(rawGrade?: string | null, rawStandard?: string | null) {
@@ -132,6 +133,7 @@ export function TalabatProfileDocument({
   data,
   showPrintButton = true,
   initialLayout = "a4-single",
+  hideRemarks = false,
 }: Props) {
   const [layoutMode, setLayoutMode] = useState<"a4-single" | "dossier">(initialLayout);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -322,7 +324,7 @@ export function TalabatProfileDocument({
     },
   ];
 
-  const editedRemarks = remarkCategories.filter((cat) => isFilled(cat.value));
+  const editedRemarks = hideRemarks ? [] : remarkCategories.filter((cat) => isFilled(cat.value));
 
   // Determine section presence in "edited" mode
   const hasPersonalDetails =
@@ -349,10 +351,11 @@ export function TalabatProfileDocument({
   const hasAboutMyself = isFilled(data.aboutMyself);
 
   const hasRatings =
-    data.behaviourRating != null ||
-    data.communicationRating != null ||
-    data.dedicationRating != null ||
-    data.disciplineRating != null;
+    !hideRemarks &&
+    (data.behaviourRating != null ||
+      data.communicationRating != null ||
+      data.dedicationRating != null ||
+      data.disciplineRating != null);
 
   const hasFacultyEvaluation = hasRatings || editedRemarks.length > 0;
 
@@ -370,13 +373,19 @@ export function TalabatProfileDocument({
       <div className="no-print mb-6 flex flex-col sm:flex-row items-center justify-between w-full max-w-[210mm] gap-3 bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border-subtle)] shadow-lg">
         {/* Status Indicator */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold">
-            <FileCheck2 className="w-4 h-4 text-emerald-700" />
-            <span>Official 3-Page Institutional Dossier (A4)</span>
-          </div>
-          <span className="hidden sm:inline-block text-[11px] text-slate-500 font-medium">
-            Page 1: Profile • Page 2: Knowing Myself • Page 3: Faculty Remarks
-          </span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold">
+              <FileCheck2 className="w-4 h-4 text-emerald-700" />
+              <span>
+                {hideRemarks
+                  ? "Official 2-Page Institutional Dossier (A4)"
+                  : "Official 3-Page Institutional Dossier (A4)"}
+              </span>
+            </div>
+            <span className="hidden sm:inline-block text-[11px] text-slate-500 font-medium">
+              {hideRemarks
+                ? "Page 1: Profile • Page 2: Knowing Myself"
+                : "Page 1: Profile • Page 2: Knowing Myself • Page 3: Faculty Remarks"}
+            </span>
         </div>
 
         {/* Action Buttons */}
@@ -1061,6 +1070,7 @@ export function TalabatProfileDocument({
                 A4 PAGE 3: ADMINISTRATION & FACULTY COLLECTIVE EVALUATION
                 Ratings Table, 10 Department Remarks & Official Signatures
             ════════════════════════════════════════════════════════════ */}
+            {!hideRemarks && (
             <div className="doc-page doc-page-page3 bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-4 sm:p-5 h-[282mm] max-h-[282mm] flex flex-col justify-between box-border overflow-hidden print:mt-0 mt-8">
               <div>
                 {/* Institutional Header */}
@@ -1202,6 +1212,7 @@ export function TalabatProfileDocument({
                 </div>
               </div>
             </div>
+            )}
           </>
         ) : (
           /* ════════════════════════════════════════════════════════════
