@@ -199,6 +199,11 @@ export async function autoDispatchAbsentNotificationsToday(targetDate?: Date): P
     const isTilawat = w.id === "default" || /tilawat/i.test(w.name);
     const isELearning = isELearningWindow(ww);
 
+    if (todayStr === "2026-12-12" && isTilawat) {
+      console.log(`[absent-dispatcher] Skipping Tilawat Dua absent notifications (faculty & students/parents) for ${todayStr}.`);
+      continue;
+    }
+
     // ── 1. Student evaluation for this window ──
     const sRange = eventRangeForRole(ww, "STUDENT");
     if (sRange && sRange.enabled && (isPastDay || nowMin > sRange.lateMin)) {
