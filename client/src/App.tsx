@@ -118,6 +118,7 @@ const TalabatSkillTree = safeLazy(() => import("@/app/talabat/skill-tree/page"))
 const TalabatAssignments = safeLazy(() => import("@/app/talabat/assignments/page"));
 const TalabatHobbies = safeLazy(() => import("@/app/talabat/hobbies/page"));
 const TalabatTimetable = safeLazy(() => import("@/app/talabat/timetable/page"));
+const TalabatCalendar = safeLazy(() => import("@/app/talabat/calendar/page"));
 const TalabatSupport = safeLazy(() => import("@/app/talabat/support/page"));
 const AdminAssignments = safeLazy(() => import("@/app/admin/assignments/page"));
 const AdminHobbies = safeLazy(() => import("@/app/admin/hobbies/page"));
@@ -147,6 +148,7 @@ const FacultyAttendance = safeLazy(() => import("@/app/faculty/attendance/page")
 // ── Parent Portal Pages ──
 const ParentLayout = safeLazy(() => import("@/app/parent/layout"));
 const ParentDashboard = safeLazy(() => import("@/app/parent/page"));
+const ParentCalendar = safeLazy(() => import("@/app/parent/calendar/page"));
 const ParentActivity = safeLazy(() => import("@/app/parent/activity/page"));
 const ParentSettings = safeLazy(() => import("@/app/parent/settings/page"));
 
@@ -396,6 +398,7 @@ export default function App() {
           <Route index element={<TalabatDashboard />} />
           <Route path="dashboard" element={<Navigate to="/talabat" replace />} />
           <Route path="timetable" element={<ModuleLockGuard moduleKey="timetable" role="STUDENT" title="Class Timetable"><TalabatTimetable /></ModuleLockGuard>} />
+          <Route path="calendar" element={<TalabatCalendar />} />
           <Route path="schedule" element={<Navigate to="/talabat/timetable" replace />} />
           <Route path="classes" element={<Navigate to="/talabat/timetable" replace />} />
           <Route path="attendance" element={<ModuleLockGuard moduleKey="attendance" role="STUDENT" title="Attendance"><TalabatAttendance /></ModuleLockGuard>} />
@@ -550,6 +553,7 @@ export default function App() {
           <Route path="activity" element={<ModuleLockGuard moduleKey="activity" role="PARENT" title="Activity Log"><ParentActivity /></ModuleLockGuard>} />
           <Route path="tracking" element={<ModuleLockGuard moduleKey="tracking" role="PARENT" title="Attendance & Telemetry"><ParentDashboard defaultTab="tracking" /></ModuleLockGuard>} />
           <Route path="timetable" element={<ModuleLockGuard moduleKey="timetable" role="PARENT" title="Class Timetable"><ParentDashboard defaultTab="timetable" /></ModuleLockGuard>} />
+          <Route path="calendar" element={<ParentCalendar />} />
           <Route path="library" element={<ModuleLockGuard moduleKey="library" role="PARENT" title="Library Books"><ParentDashboard defaultTab="library" /></ModuleLockGuard>} />
           <Route path="leave" element={<ModuleLockGuard moduleKey="leave" role="PARENT" title="Leave Applications"><ParentDashboard defaultTab="leave" /></ModuleLockGuard>} />
           <Route path="guide" element={<ParentDashboard defaultTab="guide" />} />

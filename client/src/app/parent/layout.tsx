@@ -7,6 +7,7 @@ import {
   BookOpen,
   Library,
   CalendarCheck,
+  CalendarDays,
   MessageSquareHeart,
   PlayCircle,
 } from "lucide-react";
@@ -22,6 +23,7 @@ export default function ParentLayout() {
       { key: "activity", label: "Activity Log", href: "/parent/activity", icon: Clock, category: "Academics" },
       { key: "tracking", label: "Attendance & Scans", href: "/parent/tracking", icon: Fingerprint, category: "Academics" },
       { key: "timetable", label: "Class Timetable", href: "/parent/timetable", icon: BookOpen, category: "Academics" },
+      { key: "calendar", label: "Hijri Calendar", href: "/parent/calendar", icon: CalendarDays, category: "Academics" },
       { key: "library", label: "Library Books", href: "/parent/library", icon: Library, category: "Academics" },
       { key: "leave", label: "Leave Requests", href: "/parent/leave", icon: CalendarCheck, category: "Administration" },
       { key: "support", label: "Grievances & Feedback", href: "/parent/grievances", icon: MessageSquareHeart, category: "Administration" },
@@ -32,7 +34,7 @@ export default function ParentLayout() {
   );
 
   const navItems = useMemo(() => {
-    return allNavItems.filter((item) => item.key === "guide" || isModuleVisible(item.key, "PARENT"));
+    return allNavItems.filter((item) => item.key === "guide" || item.key === "calendar" || isModuleVisible(item.key, "PARENT"));
   }, [allNavItems, isModuleVisible]);
 
   return (

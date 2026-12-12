@@ -181,81 +181,72 @@ export interface ImtehanGridState {
 }
 
 /**
- * Physical 114-seat layout matching Sheet1:
- * - Row 5: 1..13
- * - Row 6: 14..22, BLANK, 23..24, BLANK
- * - Row 7: 25..37
- * - Row 8: 38..50
- * - Row 9: 51..63
- * - (Aisle gap)
- * - Row 12: 64..76
- * - Row 13: 77..89
- * - Row 14: 90..98, BLANK, 99..101
- * - Row 15: 102..114
+ * Physical 115-seat layout matching Sheet1:
+ * - Top: Projector (D1:F1), Entry (H1)
+ * - Block 1 (R1–R6): 6 rows × 6 seats (1..36), center aisle in Col E
+ * - (Horizontal aisle)
+ * - Block 2 (R7–R12): 6 rows × 6 seats (37..72), center aisle in Col E
+ * - (Horizontal aisle)
+ * - Block 3 (R13–R18): 6 rows × 6 seats (73..108), center aisle in Col E
+ * - Row 19 (Excel Row 23): 7 seats across (109..115)
+ * - Bottom: Media (B24:B25), Entry (C25), Entry (G25)
  */
+function makeSplitRow(
+  rowLabel: string,
+  zone: "FRONT" | "REAR",
+  startSeat: number,
+  aisleBefore = false,
+) {
+  return {
+    rowLabel,
+    zone,
+    ...(aisleBefore ? { aisleBefore: true } : {}),
+    cells: [
+      { type: "SEAT" as const, seatNumber: startSeat },
+      { type: "SEAT" as const, seatNumber: startSeat + 1 },
+      { type: "SEAT" as const, seatNumber: startSeat + 2 },
+      { type: "BLANK" as const },
+      { type: "SEAT" as const, seatNumber: startSeat + 3 },
+      { type: "SEAT" as const, seatNumber: startSeat + 4 },
+      { type: "SEAT" as const, seatNumber: startSeat + 5 },
+    ],
+  };
+}
+
 export const IMTEHAN_LAYOUT_ROWS: Array<{
   rowLabel: string;
   zone: "FRONT" | "REAR";
   aisleBefore?: boolean;
   cells: Array<{ type: "SEAT"; seatNumber: number } | { type: "BLANK" }>;
 }> = [
+  // Block 1: 1..36
+  makeSplitRow("R1", "FRONT", 1),
+  makeSplitRow("R2", "FRONT", 7),
+  makeSplitRow("R3", "FRONT", 13),
+  makeSplitRow("R4", "FRONT", 19),
+  makeSplitRow("R5", "FRONT", 25),
+  makeSplitRow("R6", "FRONT", 31),
+  // Block 2: 37..72
+  makeSplitRow("R7", "FRONT", 37, true),
+  makeSplitRow("R8", "FRONT", 43),
+  makeSplitRow("R9", "FRONT", 49),
+  makeSplitRow("R10", "FRONT", 55),
+  makeSplitRow("R11", "FRONT", 61),
+  makeSplitRow("R12", "FRONT", 67),
+  // Block 3: 73..115
+  makeSplitRow("R13", "REAR", 73, true),
+  makeSplitRow("R14", "REAR", 79),
+  makeSplitRow("R15", "REAR", 85),
+  makeSplitRow("R16", "REAR", 91),
+  makeSplitRow("R17", "REAR", 97),
+  makeSplitRow("R18", "REAR", 103),
   {
-    rowLabel: "R1",
-    zone: "FRONT",
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 1 + i })),
-  },
-  {
-    rowLabel: "R2",
-    zone: "FRONT",
-    cells: [
-      ...Array.from({ length: 9 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 14 + i })),
-      { type: "BLANK" as const },
-      { type: "SEAT" as const, seatNumber: 23 },
-      { type: "SEAT" as const, seatNumber: 24 },
-      { type: "BLANK" as const },
-    ],
-  },
-  {
-    rowLabel: "R3",
-    zone: "FRONT",
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 25 + i })),
-  },
-  {
-    rowLabel: "R4",
-    zone: "FRONT",
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 38 + i })),
-  },
-  {
-    rowLabel: "R5",
-    zone: "FRONT",
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 51 + i })),
-  },
-  {
-    rowLabel: "R6",
+    rowLabel: "R19",
     zone: "REAR",
-    aisleBefore: true,
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 64 + i })),
-  },
-  {
-    rowLabel: "R7",
-    zone: "REAR",
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 77 + i })),
-  },
-  {
-    rowLabel: "R8",
-    zone: "REAR",
-    cells: [
-      ...Array.from({ length: 9 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 90 + i })),
-      { type: "BLANK" as const },
-      { type: "SEAT" as const, seatNumber: 99 },
-      { type: "SEAT" as const, seatNumber: 100 },
-      { type: "SEAT" as const, seatNumber: 101 },
-    ],
-  },
-  {
-    rowLabel: "R9",
-    zone: "REAR",
-    cells: Array.from({ length: 13 }, (_, i) => ({ type: "SEAT" as const, seatNumber: 102 + i })),
+    cells: Array.from({ length: 7 }, (_, i) => ({
+      type: "SEAT" as const,
+      seatNumber: 109 + i,
+    })),
   },
 ];
 
@@ -289,7 +280,7 @@ function formatScanTimeIST(iso?: string | null): string {
 
 function createEmptySeats(): Record<string, ImtehanSeat> {
   const seats: Record<string, ImtehanSeat> = {};
-  for (let n = 1; n <= 114; n++) {
+  for (let n = 1; n <= 115; n++) {
     seats[String(n)] = {
       seatNumber: n,
       studentId: null,
@@ -335,7 +326,7 @@ async function loadState(): Promise<ImtehanGridState> {
   const defaults = createDefaultState();
   const mergedSeats = createEmptySeats();
   if (raw.seats && typeof raw.seats === "object") {
-    for (let n = 1; n <= 114; n++) {
+    for (let n = 1; n <= 115; n++) {
       const k = String(n);
       if (raw.seats[k]) {
         const s = raw.seats[k];
@@ -686,7 +677,7 @@ router.post("/allocate", requireRole("ADMIN", "TEACHER"), async (req, res) => {
         }
       }
       const empty = createEmptySeats();
-      for (let i = 0; i < Math.min(114, roster.length); i++) {
+      for (let i = 0; i < Math.min(115, roster.length); i++) {
         const s = roster[i];
         const seatNo = i + 1;
         empty[String(seatNo)] = {
@@ -708,7 +699,7 @@ router.post("/allocate", requireRole("ADMIN", "TEACHER"), async (req, res) => {
     } else {
       const seatKey = String(seatNumber);
       if (!state.seats[seatKey]) {
-        return res.status(400).json({ success: false, error: "Seat number must be between 1 and 114" });
+        return res.status(400).json({ success: false, error: "Seat number must be between 1 and 115" });
       }
 
       if (!studentId) {
@@ -840,7 +831,7 @@ router.post("/upload-excel", requireRole("ADMIN", "TEACHER"), upload.single("fil
         if (rowNumber <= headerRowIdx) return;
         const rawSeat = Number(String(row.getCell(seatCol).value ?? "").trim());
         const rawId = String(row.getCell(idCol).value ?? "").trim();
-        if (!Number.isInteger(rawSeat) || rawSeat < 1 || rawSeat > 114 || !rawId) return;
+        if (!Number.isInteger(rawSeat) || rawSeat < 1 || rawSeat > 115 || !rawId) return;
 
         const match =
           byIts.get(rawId.toLowerCase()) ||
@@ -1048,7 +1039,7 @@ router.post("/seat/:seatNumber/status", requireRole("ADMIN", "TEACHER"), async (
   try {
     const seatNumber = Number(req.params.seatNumber);
     const { status, note } = req.body || {};
-    if (!Number.isInteger(seatNumber) || seatNumber < 1 || seatNumber > 114) {
+    if (!Number.isInteger(seatNumber) || seatNumber < 1 || seatNumber > 115) {
       return res.status(400).json({ success: false, error: "Invalid seat number" });
     }
     if (!["ABSENT", "PRESENT", "EXCUSED"].includes(status)) {

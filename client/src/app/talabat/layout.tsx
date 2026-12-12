@@ -6,6 +6,7 @@ import {
   Clock,
   CalendarCheck,
   CalendarDays,
+  Calendar,
   BookMarked,
   BookOpen,
   Shield,
@@ -23,6 +24,7 @@ import { usePortalAccess } from "@/context/PortalAccessContext";
 const rawNavItems = [
   { key: "dashboard", label: "Dashboard", href: "/talabat", icon: Activity },
   { key: "timetable", label: "Class Timetable", href: "/talabat/timetable", icon: CalendarDays },
+  { key: "calendar", label: "Hijri Calendar", href: "/talabat/calendar", icon: Calendar },
   { key: "attendance", label: "Attendance", href: "/talabat/attendance", icon: Clock },
   { key: "attendance", label: "Leave Records", href: "/talabat/leave-request", icon: CalendarCheck },
   { key: "yearly-profile", label: "Yearly Profile", href: "/talabat/yearly-profile", icon: GraduationCap },
@@ -96,6 +98,9 @@ export default function TalabatLayout() {
         return true;
       }
       if (item.key === "tilawatDua") {
+        return true;
+      }
+      if (item.key === "calendar") {
         return true;
       }
       return isModuleVisible(item.key, "STUDENT");

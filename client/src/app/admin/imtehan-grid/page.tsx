@@ -636,7 +636,7 @@ export default function ImtehanGridPage() {
       if (!json.success) throw new Error(json.error);
       setGrid((prev) => (prev ? { ...prev, ...json.data } : prev));
       setActiveToolbarTab("NONE");
-      toast.success("Talabat allocated to seats 1–114");
+      toast.success("Talabat allocated to seats 1–115");
     } catch (err: any) {
       toast.error(err?.message || "Auto-allocation failed");
     } finally {
@@ -698,7 +698,7 @@ export default function ImtehanGridPage() {
   const downloadCsvTemplate = () => {
     const lines = ["Seat,ITS,Name"];
     if (grid) {
-      for (let n = 1; n <= 114; n++) {
+      for (let n = 1; n <= 115; n++) {
         const s = grid.seats[String(n)];
         lines.push(`${n},${s?.its || ""},${(s?.name || "").replace(/,/g, " ")}`);
       }
@@ -734,8 +734,8 @@ export default function ImtehanGridPage() {
     return (
       <div className="min-h-[70vh] bg-[#FAF7F0] p-4 sm:p-6">
         <div className="h-14 rounded-2xl bg-white/80 border border-[#DDD5C4]/60 animate-pulse mb-4" />
-        <div className="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-2">
-          {Array.from({ length: 39 }).map((_, i) => (
+        <div className="grid grid-cols-7 gap-2">
+          {Array.from({ length: 28 }).map((_, i) => (
             <div key={i} className="h-20 rounded-xl bg-white/70 border border-[#DDD5C4]/50 animate-pulse" />
           ))}
         </div>
@@ -832,7 +832,7 @@ export default function ImtehanGridPage() {
               Pending: {stats.absent}
             </div>
             <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F4EFE5] border border-[#DDD5C4]/70 text-[#221C12] text-xs font-semibold tabular-nums">
-              Allocated: {stats.assignedCount}/114
+              Allocated: {stats.assignedCount}/115
             </div>
           </div>
 
@@ -1037,7 +1037,7 @@ export default function ImtehanGridPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F3B833] text-[#221C12] text-xs font-bold active:scale-95 transition"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              Fill Seats 1–114
+              Fill Seats 1–115
             </button>
             <button
               onClick={() => handleReset("attendance")}
@@ -1062,7 +1062,7 @@ export default function ImtehanGridPage() {
             <div className="text-xs text-[#6B5F4B]">
               Upload an <code className="font-mono bg-[#F4EFE5] px-1.5 py-0.5 rounded">.xlsx</code> sheet with{" "}
               <strong className="text-[#221C12]">Seat</strong> and <strong className="text-[#221C12]">ITS</strong> (or{" "}
-              <strong className="text-[#221C12]">StudentID</strong>) columns to map seats 1–114 in one click.
+              <strong className="text-[#221C12]">StudentID</strong>) columns to map seats 1–115 in one click.
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1159,187 +1159,204 @@ export default function ImtehanGridPage() {
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 items-start">
         {/* LEFT: Physical Hall Seating Grid */}
         <section className="bg-white border border-[#DDD5C4]/70 rounded-2xl p-3 sm:p-4 shadow-[0_4px_20px_-2px_rgba(34,28,18,0.04)] overflow-x-auto">
-          {/* QIBLA Front Landmark */}
-          <div className="mb-3 flex items-center justify-center">
-            <div className="px-8 py-1.5 rounded-full bg-[#221C12] text-[#F3B833] text-xs font-bold tracking-[0.25em] uppercase flex items-center gap-2">
-              <Compass className="w-3.5 h-3.5" />
-              QIBLA
+          {/* Top Landmarks matching Sheet1 Row 1: Projector (D1:F1) & Entry (H1) */}
+          <div className="min-w-[660px]">
+            <div className="flex items-stretch gap-1.5 mb-2.5">
+              <div className="w-10 shrink-0" />
+              <div className="flex-1 grid grid-cols-7 gap-1.5 items-center">
+                <div className="col-span-2" />
+                <div className="col-span-3 py-1.5 px-4 rounded-xl bg-[#221C12] text-[#F3B833] text-xs font-bold tracking-[0.2em] uppercase flex items-center justify-center gap-2 shadow-sm">
+                  <Compass className="w-3.5 h-3.5" />
+                  Projector
+                </div>
+                <div className="col-span-1" />
+                <div className="py-1.5 px-2 rounded-xl bg-[#221C12] text-[#F3B833] text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1 shadow-sm">
+                  <DoorOpen className="w-3.5 h-3.5" />
+                  Entry
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="min-w-[820px] space-y-1.5">
-            {grid?.layout.map((row) => (
-              <React.Fragment key={row.rowLabel}>
-                {row.aisleBefore && (
-                  <div className="py-1.5 flex items-center gap-3">
-                    <div className="flex-1 border-t border-dashed border-[#DDD5C4]" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B5F4B]">
-                      Center Walkway / Aisle
-                    </span>
-                    <div className="flex-1 border-t border-dashed border-[#DDD5C4]" />
-                  </div>
-                )}
-
-                <div className="flex items-stretch gap-1.5">
-                  {/* Left Row Label / MEDIA Booth on Row 9 */}
-                  <div className="w-12 shrink-0 flex items-center justify-center">
-                    {row.rowLabel === "R9" ? (
-                      <div className="w-full h-full rounded-lg bg-[#F4EFE5] border border-[#DDD5C4] flex flex-col items-center justify-center text-[9px] font-bold text-[#6B5F4B] tracking-wider">
-                        <Video className="w-3 h-3 mb-0.5 text-[#221C12]" />
-                        MEDIA
+            <div className="space-y-1.5">
+              {grid?.layout.map((row) => (
+                <React.Fragment key={row.rowLabel}>
+                  {row.aisleBefore && (
+                    <div className="py-1.5 flex items-center gap-3">
+                      <div className="w-10 shrink-0" />
+                      <div className="flex-1 flex items-center gap-3">
+                        <div className="flex-1 border-t border-dashed border-[#DDD5C4]" />
+                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6B5F4B]">
+                          Walkway / Aisle
+                        </span>
+                        <div className="flex-1 border-t border-dashed border-[#DDD5C4]" />
                       </div>
-                    ) : (
+                    </div>
+                  )}
+
+                  <div className="flex items-stretch gap-1.5">
+                    {/* Left Row Label */}
+                    <div className="w-10 shrink-0 flex items-center justify-center">
                       <span className="text-[10px] font-mono font-semibold text-[#6B5F4B]">{row.rowLabel}</span>
-                    )}
-                  </div>
+                    </div>
 
-                  {/* 13 Columns with Vertical Aisle between col 8 & col 9 */}
-                  <div className="flex-1 grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5">
-                    {row.cells.map((cell, idx) => {
-                      const aisleMargin = idx === 8 ? "ml-2.5" : "";
-
-                      if (cell.type === "BLANK") {
-                        return (
-                          <div
-                            key={`${row.rowLabel}-blank-${idx}`}
-                            className={`${blockHeightClass} rounded-xl bg-[#FAF7F0] border border-dashed border-[#DDD5C4]/70 flex items-center justify-center text-[10px] font-mono text-[#6B5F4B]/60 ${aisleMargin}`}
-                            title="Pillar / Blank Space"
-                          >
-                            BLANK
-                          </div>
-                        );
-                      }
-
-                      const seat = grid.seats[String(cell.seatNumber)];
-                      const isSelected = selectedSeatNumber === cell.seatNumber;
-                      const isSwapSource = swapSourceSeat === cell.seatNumber;
-                      const isPulsing = Boolean(pulsingSeats[cell.seatNumber]);
-                      const matches = seat ? seatMatchesFilter(seat) : true;
-                      const isAssigned = Boolean(seat?.studentId);
-
-                      const avatarSrc = seat?.avatarUrl ? normalizeUploadUrl(seat.avatarUrl) : "";
-                      const showImg = Boolean(avatarSrc) && !brokenAvatars[avatarSrc];
-
-                      let blockClasses =
-                        "bg-[#FAF7F0]/80 border border-dashed border-[#DDD5C4] text-[#6B5F4B] hover:border-[#C59B27]";
-                      let scrimClass = "";
-                      let badgeBg = "bg-[#221C12]/70 text-white";
-
-                      if (isAssigned && seat) {
-                        if (seat.status === "PRESENT") {
-                          blockClasses = "bg-emerald-600 border-2 border-emerald-500 text-white";
-                          scrimClass =
-                            "bg-emerald-600/25 bg-gradient-to-t from-emerald-950/95 via-emerald-800/35 to-emerald-600/20";
-                          badgeBg = "bg-emerald-600 text-white";
-                        } else if (seat.status === "EXCUSED") {
-                          blockClasses = "bg-stone-500 border-2 border-stone-400 text-white";
-                          scrimClass =
-                            "bg-stone-700/25 bg-gradient-to-t from-stone-900/90 via-stone-800/35 to-stone-900/20";
-                          badgeBg = "bg-stone-600 text-white";
-                        } else {
-                          blockClasses = "bg-red-600 border-2 border-red-500 text-white";
-                          scrimClass =
-                            "bg-red-600/35 bg-gradient-to-t from-red-950/95 via-red-800/45 to-red-600/25";
-                          badgeBg = "bg-red-600 text-white";
+                    {/* 7 Columns (B..H): 3 left + Center Aisle (Col E) + 3 right (or 7 across on R19) */}
+                    <div className="flex-1 grid grid-cols-7 gap-1.5">
+                      {row.cells.map((cell, idx) => {
+                        if (cell.type === "BLANK") {
+                          return (
+                            <div
+                              key={`${row.rowLabel}-aisle-${idx}`}
+                              className={`${blockHeightClass} flex items-center justify-center`}
+                              title="Center Aisle"
+                            >
+                              <div className="w-px h-full border-l border-dashed border-[#DDD5C4]/80" />
+                            </div>
+                          );
                         }
-                      }
 
-                      return (
-                        <button
-                          key={cell.seatNumber}
-                          type="button"
-                          onClick={() => handleSeatClick(cell.seatNumber)}
-                          className={`relative ${blockHeightClass} rounded-xl overflow-hidden text-left flex flex-col justify-between transition-all duration-200 active:scale-95 ${blockClasses} ${aisleMargin} ${
-                            isSelected ? "ring-2 ring-[#221C12] ring-offset-2" : ""
-                          } ${isSwapSource ? "ring-2 ring-[#F3B833] ring-offset-2" : ""} ${
-                            isPulsing ? "ring-4 ring-emerald-400 scale-[1.04] z-10" : ""
-                          } ${!matches ? "opacity-25" : "opacity-100"}`}
-                        >
-                          {/* Full-size Talabat Photo / Portrait Background */}
-                          {isAssigned && seat?.name && (
-                            showImg ? (
-                              <img
-                                src={avatarSrc}
-                                alt={seat.name}
-                                loading="lazy"
-                                onError={() =>
-                                  setBrokenAvatars((prev) => ({ ...prev, [avatarSrc]: true }))
-                                }
-                                className="absolute inset-0 w-full h-full object-cover object-top"
-                              />
-                            ) : (
-                              <div
-                                className={`absolute inset-0 flex items-center justify-center text-lg font-extrabold tracking-tight select-none ${
-                                  seat.status === "PRESENT"
-                                    ? "bg-emerald-600 text-emerald-50"
-                                    : seat.status === "EXCUSED"
-                                    ? "bg-stone-600 text-stone-100"
-                                    : "bg-red-600 text-red-50"
+                        const seat = grid.seats[String(cell.seatNumber)];
+                        const isSelected = selectedSeatNumber === cell.seatNumber;
+                        const isSwapSource = swapSourceSeat === cell.seatNumber;
+                        const isPulsing = Boolean(pulsingSeats[cell.seatNumber]);
+                        const matches = seat ? seatMatchesFilter(seat) : true;
+                        const isAssigned = Boolean(seat?.studentId);
+
+                        const avatarSrc = seat?.avatarUrl ? normalizeUploadUrl(seat.avatarUrl) : "";
+                        const showImg = Boolean(avatarSrc) && !brokenAvatars[avatarSrc];
+
+                        let blockClasses =
+                          "bg-[#FAF7F0]/80 border border-dashed border-[#DDD5C4] text-[#6B5F4B] hover:border-[#C59B27]";
+                        let scrimClass = "";
+                        let badgeBg = "bg-[#221C12]/70 text-white";
+
+                        if (isAssigned && seat) {
+                          if (seat.status === "PRESENT") {
+                            blockClasses = "bg-emerald-600 border-2 border-emerald-500 text-white";
+                            scrimClass =
+                              "bg-emerald-600/25 bg-gradient-to-t from-emerald-950/95 via-emerald-800/35 to-emerald-600/20";
+                            badgeBg = "bg-emerald-600 text-white";
+                          } else if (seat.status === "EXCUSED") {
+                            blockClasses = "bg-stone-500 border-2 border-stone-400 text-white";
+                            scrimClass =
+                              "bg-stone-700/25 bg-gradient-to-t from-stone-900/90 via-stone-800/35 to-stone-900/20";
+                            badgeBg = "bg-stone-600 text-white";
+                          } else {
+                            blockClasses = "bg-red-600 border-2 border-red-500 text-white";
+                            scrimClass =
+                              "bg-red-600/35 bg-gradient-to-t from-red-950/95 via-red-800/45 to-red-600/25";
+                            badgeBg = "bg-red-600 text-white";
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={cell.seatNumber}
+                            type="button"
+                            onClick={() => handleSeatClick(cell.seatNumber)}
+                            className={`relative ${blockHeightClass} rounded-xl overflow-hidden text-left flex flex-col justify-between transition-all duration-200 active:scale-95 ${blockClasses} ${
+                              isSelected ? "ring-2 ring-[#221C12] ring-offset-2" : ""
+                            } ${isSwapSource ? "ring-2 ring-[#F3B833] ring-offset-2" : ""} ${
+                              isPulsing ? "ring-4 ring-emerald-400 scale-[1.04] z-10" : ""
+                            } ${!matches ? "opacity-25" : "opacity-100"}`}
+                          >
+                            {/* Full-size Talabat Photo / Portrait Background */}
+                            {isAssigned && seat?.name && (
+                              showImg ? (
+                                <img
+                                  src={avatarSrc}
+                                  alt={seat.name}
+                                  loading="lazy"
+                                  onError={() =>
+                                    setBrokenAvatars((prev) => ({ ...prev, [avatarSrc]: true }))
+                                  }
+                                  className="absolute inset-0 w-full h-full object-cover object-top"
+                                />
+                              ) : (
+                                <div
+                                  className={`absolute inset-0 flex items-center justify-center text-lg font-extrabold tracking-tight select-none ${
+                                    seat.status === "PRESENT"
+                                      ? "bg-emerald-600 text-emerald-50"
+                                      : seat.status === "EXCUSED"
+                                      ? "bg-stone-600 text-stone-100"
+                                      : "bg-red-600 text-red-50"
+                                  }`}
+                                >
+                                  {getSeatInitials(seat.name)}
+                                </div>
+                              )
+                            )}
+
+                            {/* Status-tinted gradient scrim */}
+                            {isAssigned && <div className={`absolute inset-0 ${scrimClass}`} />}
+
+                            {/* Top bar: Seat # + Status indicator */}
+                            <div className="relative z-10 flex items-center justify-between w-full p-1">
+                              <span
+                                className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md leading-none ${
+                                  isAssigned ? badgeBg : "text-[#6B5F4B]"
                                 }`}
                               >
-                                {getSeatInitials(seat.name)}
-                              </div>
-                            )
-                          )}
-
-                          {/* Status-tinted gradient scrim */}
-                          {isAssigned && <div className={`absolute inset-0 ${scrimClass}`} />}
-
-                          {/* Top bar: Seat # + Status indicator */}
-                          <div className="relative z-10 flex items-center justify-between w-full p-1">
-                            <span
-                              className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md leading-none ${
-                                isAssigned ? badgeBg : "text-[#6B5F4B]"
-                              }`}
-                            >
-                              {cell.seatNumber}
-                            </span>
-                            {isAssigned && seat?.status === "PRESENT" ? (
-                              <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
-                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                {cell.seatNumber}
                               </span>
-                            ) : isAssigned ? (
-                              <span className="w-2.5 h-2.5 rounded-full bg-red-500 border border-white shadow-sm" />
-                            ) : null}
-                          </div>
+                              {isAssigned && seat?.status === "PRESENT" ? (
+                                <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                </span>
+                              ) : isAssigned ? (
+                                <span className="w-2.5 h-2.5 rounded-full bg-red-500 border border-white shadow-sm" />
+                              ) : null}
+                            </div>
 
-                          {/* Bottom bar: Full Name + ITS / Scan Time */}
-                          <div className="relative z-10 w-full px-1.5 pb-1">
-                            {isAssigned && seat?.name ? (
-                              <>
-                                <p className="text-[10px] font-bold leading-tight truncate text-white drop-shadow-sm">
-                                  {seat.name}
-                                </p>
-                                <p className="text-[9px] font-mono leading-tight truncate text-white/85">
-                                  {seat.scannedAt ? formatTimeIST(seat.scannedAt) : seat.its || seat.grade}
-                                </p>
-                              </>
-                            ) : (
-                              <p className="text-[9px] font-medium opacity-60 truncate">Empty</p>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
+                            {/* Bottom bar: Full Name + ITS / Scan Time */}
+                            <div className="relative z-10 w-full px-1.5 pb-1">
+                              {isAssigned && seat?.name ? (
+                                <>
+                                  <p className="text-[10px] font-bold leading-tight truncate text-white drop-shadow-sm">
+                                    {seat.name}
+                                  </p>
+                                  <p className="text-[9px] font-mono leading-tight truncate text-white/85">
+                                    {seat.scannedAt ? formatTimeIST(seat.scannedAt) : seat.its || seat.grade}
+                                  </p>
+                                </>
+                              ) : (
+                                <p className="text-[9px] font-medium opacity-60 truncate">Empty</p>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              </React.Fragment>
-            ))}
-          </div>
-
-          {/* ENTRY Door Landmark */}
-          <div className="mt-3 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-3 text-[11px] text-[#6B5F4B]">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-sm bg-red-600 border border-red-700" /> Red: Pending
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 border border-emerald-700" /> Green: Present
-              </span>
+                </React.Fragment>
+              ))}
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#221C12] text-[#F3B833] font-bold tracking-wider uppercase text-[11px]">
-              <DoorOpen className="w-3.5 h-3.5" />
-              ENTRY
+
+            {/* Bottom Landmarks matching Sheet1 Rows 24-25: Media (B24:B25), Entry (C25), Entry (G25) */}
+            <div className="mt-3 flex items-stretch gap-1.5">
+              <div className="w-10 shrink-0" />
+              <div className="flex-1 grid grid-cols-7 gap-1.5 items-center text-xs">
+                <div className="py-2 px-2 rounded-xl bg-[#F4EFE5] border border-[#DDD5C4] text-[#221C12] font-bold tracking-wider uppercase text-[10px] flex flex-col items-center justify-center gap-0.5">
+                  <Video className="w-3.5 h-3.5" />
+                  Media
+                </div>
+                <div className="py-1.5 px-2 rounded-xl bg-[#221C12] text-[#F3B833] font-bold tracking-wider uppercase text-[10px] flex items-center justify-center gap-1">
+                  <DoorOpen className="w-3.5 h-3.5" />
+                  Entry
+                </div>
+                <div className="col-span-3 flex items-center justify-center gap-3 text-[11px] text-[#6B5F4B]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-red-600 border border-red-700" /> Red: Pending
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 border border-emerald-700" /> Green: Present
+                  </span>
+                </div>
+                <div className="py-1.5 px-2 rounded-xl bg-[#221C12] text-[#F3B833] font-bold tracking-wider uppercase text-[10px] flex items-center justify-center gap-1">
+                  <DoorOpen className="w-3.5 h-3.5" />
+                  Entry
+                </div>
+                <div />
+              </div>
             </div>
           </div>
         </section>
@@ -1548,7 +1565,7 @@ export default function ImtehanGridPage() {
           ) : (
             <div className="text-center py-8 text-xs text-[#6B5F4B]">
               <Activity className="w-6 h-6 mx-auto mb-2 text-[#C59B27]" />
-              Select any seat block (`1–114`) on the grid to view the Talabat profile.
+              Select any seat block (`1–115`) on the grid to view the Talabat profile.
             </div>
           )}
         </aside>

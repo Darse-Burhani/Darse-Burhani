@@ -51,6 +51,7 @@ const skillCategories = [
 
 const portalOptions = [
   { key: "timetable", label: "Class Timetable", href: "/talabat/timetable", icon: CalendarDays, description: "Official weekly class schedule & faculty", chip: "Academics" },
+  { key: null, label: "Hijri Calendar", href: "/talabat/calendar", icon: Calendar, description: "Fatemi Dawat Hijri dates, Miqaats & Urus", chip: "Calendar" },
   { key: "attendance", label: "Attendance", href: "/talabat/attendance", icon: Clock, description: "Track your attendance & record logs", chip: "Record" },
   { key: "leave", label: "Leave Requests", href: "/talabat/leave-request", icon: Calendar, description: "Submit applications & track approval status", chip: "Leave" },
   { key: "profile1447", label: "Yearly Profile (1447 H)", href: "/talabat/profile-1447", icon: Sparkles, description: "Darajah 4 profile, photos & faculty remarks", chip: "Report" },

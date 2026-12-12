@@ -12,8 +12,16 @@ import {
   formatHijriDate,
   hijriToJulianDay,
   julianDayToHijri,
+  gregorianToJulianDay,
   HIJRI_MONTHS,
 } from "../lib/fatimi-calendar";
+import {
+  getIcsIndex,
+  getIcsToday,
+  getIcsUpcomingEvents,
+  getTodayISTString,
+  searchIcsEvents,
+} from "../lib/ics-calendar";
 
 const router = Router();
 
@@ -66,7 +74,117 @@ async function buildUpcoming(year: number, todayInfo: AajNoDinToday) {
 }
 
 /**
- * Primary path — build the calendar from the authoritative AajNoDin API.
+ * Primary path — build the calendar from the bundled Fatemi Dawat ICS if available.
+ */
+function buildFromIcsHijri(hy: number, hm: number) {
+  const index = getIcsIndex();
+  const icsToday = getIcsToday();
+  if (!index || !icsToday) return null;
+
+  const year = hy > 0 ? hy : icsToday.hijri.year;
+  const month = hm > 0 ? hm : icsToday.hijri.month;
+  const entries = index.daysByHijriMonth.get(`${year}-${month}`);
+  if (!entries || entries.length === 0) return null;
+
+  const sorted = [...entries].sort((a, b) => a.hijri.day - b.hijri.day);
+  const monthMeta = HIJRI_MONTHS[month - 1] || HIJRI_MONTHS[0];
+  const todayStr = getTodayISTString();
+
+  const calendarDays = sorted.map((d) => ({
+    day: d.hijri.day,
+    gregorian: d.gregorian,
+    gregorianDate: d.gregorianDate,
+    isToday: d.gregorianDate === todayStr,
+    dayOfWeek: d.dayOfWeek,
+    hijriLabel: d.hijri.label,
+    events: d.events.map((e) => ({
+      id: e.id,
+      month,
+      day: d.hijri.day,
+      name: e.title,
+      type: e.type,
+      description: e.description,
+      amalUrl: e.amalUrl,
+    })),
+  }));
+
+  const upcoming = getIcsUpcomingEvents(12).map((u) => ({
+    date: formatHijriDate(u.hijriYear, u.hijriMonth, u.hijriDay),
+    gregorianDate: u.gregorianDate,
+    event: {
+      id: u.id,
+      month: u.hijriMonth,
+      day: u.hijriDay,
+      name: u.title,
+      type: u.type,
+      description: u.description,
+      amalUrl: u.amalUrl,
+    },
+    daysUntil: u.daysUntil,
+  }));
+
+  const yearEvents = index.allEvents
+    .filter((e) => e.hijriYear === year)
+    .map((e) => ({
+      id: e.id,
+      month: e.hijriMonth,
+      day: e.hijriDay,
+      name: e.title,
+      type: e.type,
+      description: e.description,
+      amalUrl: e.amalUrl,
+      gregorianDate: e.gregorianDate,
+    }));
+
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+
+  return {
+    source: "ics",
+    today: {
+      gregorianDate: icsToday.gregorianDate,
+      hijri: {
+        year: icsToday.hijri.year,
+        month: icsToday.hijri.month,
+        day: icsToday.hijri.day,
+        monthName: icsToday.hijri.monthName,
+        monthNameAr: icsToday.hijri.monthNameAr,
+        monthNameShort: icsToday.hijri.monthNameShort,
+        label: icsToday.hijri.label,
+      },
+      events: icsToday.events,
+      event: icsToday.events[0]
+        ? {
+            month: icsToday.hijri.month,
+            day: icsToday.hijri.day,
+            name: icsToday.events[0].title,
+            type: icsToday.events[0].type,
+            description: icsToday.events[0].description,
+            amalUrl: icsToday.events[0].amalUrl,
+          }
+        : null,
+    },
+    month: {
+      year,
+      month,
+      monthName: monthMeta.en,
+      monthNameAr: monthMeta.ar,
+      monthNameShort: monthMeta.short,
+      days: sorted.length,
+      startDay: first.dayOfWeek,
+      calendarDays,
+      gregorianStart: first.gregorian,
+      gregorianEnd: last.gregorian,
+    },
+    upcoming,
+    yearEvents,
+    navigation: monthNavigation(year, month),
+    months: monthsPayload(),
+  };
+}
+
+/**
+ * Fallback path — build the calendar from the authoritative AajNoDin API.
  */
 async function buildFromAajNoDin(hy: number, hm: number) {
   const todayInfo = await getToday();
@@ -207,6 +325,9 @@ router.get("/", async (req, res) => {
     const data = await cache.getOrSet(
       `fatimi-calendar:hy${hy}:hm${hm}`,
       async () => {
+        const icsData = buildFromIcsHijri(hy, hm);
+        if (icsData) return icsData;
+
         try {
           return await buildFromAajNoDin(hy, hm);
         } catch (err) {
@@ -223,6 +344,141 @@ router.get("/", async (req, res) => {
     return res.status(500).json({
       success: false,
       error: "Failed to fetch Fatimi calendar",
+    });
+  }
+});
+
+/**
+ * GET /api/fatimi-calendar/gregorian?year=2026&month=12
+ * Returns a Gregorian month grid enriched with Fatemi Dawat Hijri dates & events.
+ */
+router.get("/gregorian", async (req, res) => {
+  try {
+    const todayStr = getTodayISTString();
+    const defaultYear = parseInt(todayStr.slice(0, 4), 10);
+    const defaultMonth = parseInt(todayStr.slice(5, 7), 10);
+
+    const gYear = parseInt((req.query.year as string) || "", 10) || defaultYear;
+    const gMonthRaw = parseInt((req.query.month as string) || "", 10) || defaultMonth;
+    const gMonth = Math.min(12, Math.max(1, gMonthRaw));
+
+    const index = getIcsIndex();
+    const icsToday = getIcsToday();
+    const daysInMonth = new Date(Date.UTC(gYear, gMonth, 0)).getUTCDate();
+    const startDayOfWeek = new Date(Date.UTC(gYear, gMonth - 1, 1)).getUTCDay();
+
+    const days = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${String(gYear).padStart(4, "0")}-${String(gMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const icsEntry = index?.daysByGregorian.get(dateStr);
+
+      if (icsEntry) {
+        days.push({
+          gregorianDate: dateStr,
+          gregorianDay: d,
+          dayOfWeek: icsEntry.dayOfWeek,
+          isToday: dateStr === todayStr,
+          hijri: icsEntry.hijri,
+          events: icsEntry.events,
+        });
+      } else {
+        const jd = gregorianToJulianDay(gYear, gMonth, d);
+        const h = julianDayToHijri(jd);
+        const meta = HIJRI_MONTHS[h.month - 1] || HIJRI_MONTHS[0];
+        const tabEvents = getEventsForMonth(h.month)
+          .filter((item) => item.day === h.day)
+          .map((item, i) => ({
+            id: `${dateStr}:tab${i}`,
+            title: item.event.name,
+            type: item.event.type,
+            description: item.event.description,
+            gregorianDate: dateStr,
+            hijriYear: h.year,
+            hijriMonth: h.month,
+            hijriDay: h.day,
+            hijriMonthName: meta.en,
+            hijriFormatted: `${h.day} ${meta.en} ${h.year}H`,
+          }));
+
+        days.push({
+          gregorianDate: dateStr,
+          gregorianDay: d,
+          dayOfWeek: new Date(Date.UTC(gYear, gMonth - 1, d)).getUTCDay(),
+          isToday: dateStr === todayStr,
+          hijri: {
+            year: h.year,
+            month: h.month,
+            day: h.day,
+            monthName: meta.en,
+            monthNameAr: meta.ar,
+            monthNameShort: meta.short,
+            label: `${h.day} ${meta.short}`,
+          },
+          events: tabEvents,
+        });
+      }
+    }
+
+    const hijriSpan = Array.from(
+      new Set(days.map((d) => `${d.hijri.monthNameShort} ${d.hijri.year}H`)),
+    ).join(" – ");
+
+    const upcoming = getIcsUpcomingEvents(10);
+
+    return res.json({
+      success: true,
+      data: {
+        year: gYear,
+        month: gMonth,
+        monthLabel: new Date(Date.UTC(gYear, gMonth - 1, 1)).toLocaleString("en-US", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }),
+        hijriSpan,
+        daysInMonth,
+        startDayOfWeek,
+        days,
+        today: icsToday
+          ? {
+              gregorianDate: icsToday.gregorianDate,
+              hijri: icsToday.hijri,
+              events: icsToday.events,
+            }
+          : {
+              gregorianDate: todayStr,
+              hijri: getTodayHijri(),
+              events: [],
+            },
+        upcoming,
+        bounds: index ? { minDate: index.minDate, maxDate: index.maxDate } : null,
+      },
+    });
+  } catch (error) {
+    console.error("Fatimi Gregorian calendar error:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to load Gregorian Fatimi calendar",
+    });
+  }
+});
+
+/**
+ * GET /api/fatimi-calendar/events?q=&type=&limit=50
+ * Searches Fatemi Dawat Hijri Calendar events.
+ */
+router.get("/events", (req, res) => {
+  try {
+    const q = String(req.query.q || "");
+    const type = String(req.query.type || "all");
+    const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit || "50"), 10) || 50));
+    const events = searchIcsEvents(q, type, limit);
+    return res.json({ success: true, data: { events } });
+  } catch (error) {
+    console.error("Fatimi calendar search error:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to search Fatimi calendar events",
     });
   }
 });
