@@ -979,7 +979,7 @@ export default function AdminUsersPage() {
               <tbody className="divide-y divide-gray-100">
                 {filtered.map((u) => {
                   const isVisible = Boolean(showPasswordMap[u.id]);
-                  const pwd = u.plainPassword || "Burhani@2026";
+                  const pwd = u.plainPassword || "Protected (Bcrypt Hash)";
                   return (
                     <tr key={u.id} className="hover:bg-emerald-50/20 transition-colors">
                       <td className="p-4">
@@ -1657,7 +1657,7 @@ export default function AdminUsersPage() {
                     </span>
                     <div className="flex items-center gap-3 flex-wrap text-xs">
                       <span className="text-slate-600">
-                        Password: <strong className="font-mono text-amber-950 text-sm ml-1">{selectedUser.plainPassword || "Burhani@2026"}</strong>
+                        Password: <strong className="font-mono text-amber-950 text-sm ml-1">{selectedUser.plainPassword || "Protected (Bcrypt Hash)"}</strong>
                       </span>
                       {(selectedUser.studentProfile?.biometricHash || selectedUser.teacherProfile?.biometricHash) && (
                         <span className="text-slate-600">
@@ -1671,7 +1671,7 @@ export default function AdminUsersPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => copyToClipboard(selectedUser.plainPassword || "Burhani@2026", "Password")}
+                      onClick={() => copyToClipboard(selectedUser.plainPassword || "Protected (Bcrypt Hash)", "Password")}
                       className="border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold gap-1"
                     >
                       <Copy className="w-3.5 h-3.5" /> Copy Password
@@ -1741,7 +1741,7 @@ export default function AdminUsersPage() {
                 <div className="flex justify-between py-1">
                   <span className="text-gray-500 font-medium">Temporary Password:</span>
                   <span className="font-mono font-black text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-                    {slipUser.plainPassword || "Burhani@2026"}
+                    {slipUser.plainPassword || "Protected (Bcrypt Hash)"}
                   </span>
                 </div>
               </div>
@@ -2272,7 +2272,7 @@ function TalabatCard({
 }: any) {
   const sp = user.studentProfile || {};
   const isHafiz = sp.status === "HAFIZ";
-  const pwd = user.plainPassword || "Burhani@2026";
+  const pwd = user.plainPassword || "Protected (Bcrypt Hash)";
 
   return (
     <motion.div
@@ -2502,7 +2502,7 @@ function FacultyCard({
   const pathname = usePathname();
   const tp = user.teacherProfile || {};
   const isPortfolio = Boolean(tp.portfolioEnabled);
-  const pwd = user.plainPassword || "Burhani@2026";
+  const pwd = user.plainPassword || "Protected (Bcrypt Hash)";
 
   return (
     <motion.div
@@ -2733,7 +2733,7 @@ function ParentCard({
 }: any) {
   const pp = user.parentProfile || {};
   const children = pp.studentLinks || [];
-  const pwd = user.plainPassword || "Burhani@2026";
+  const pwd = user.plainPassword || "Protected (Bcrypt Hash)";
 
   return (
     <motion.div
@@ -2948,7 +2948,7 @@ function AdminCard({
   onCopy,
   copiedText,
 }: any) {
-  const pwd = user.plainPassword || "Burhani@2026";
+  const pwd = user.plainPassword || "Protected (Bcrypt Hash)";
 
   return (
     <motion.div

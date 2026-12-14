@@ -54,7 +54,6 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_
             pendingAvatarUrl: true,
             avatarStatus: true,
             avatarRejectionReason: true,
-            plainPassword: true,
             isActive: true,
             createdAt: true,
           },
@@ -108,7 +107,6 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_
         pendingAvatarUrl: parent.user.pendingAvatarUrl || null,
         avatarStatus: parent.user.avatarStatus || (parent.user.pendingAvatarUrl ? "PENDING" : "APPROVED"),
         avatarRejectionReason: parent.user.avatarRejectionReason || null,
-        plainPassword: parent.user.plainPassword,
         isActive: parent.user.isActive,
         phone: parent.phone,
         secondaryPhone: parent.secondaryPhone,
@@ -173,13 +171,13 @@ router.post("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
     }
 
     const defaultPassword = password || "parent5253";
-    const passwordHash = await hash(defaultPassword, 10);
+    const passwordHash = await hash(defaultPassword, 12);
 
     const user = await prisma.user.create({
       data: {
         email: email.trim().toLowerCase(),
         passwordHash,
-        plainPassword: defaultPassword,
+        plainPassword: null,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         role: "PARENT",
@@ -247,7 +245,7 @@ router.post("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
 router.post("/sync-and-link", requireRole("ADMIN"), async (_req, res) => {
   try {
     const PARENT_PASSWORD = "parent5253";
-    const passwordHash = await hash(PARENT_PASSWORD, 10);
+    const passwordHash = await hash(PARENT_PASSWORD, 12);
 
     const students = await prisma.studentProfile.findMany({
       include: { user: true },
@@ -290,7 +288,7 @@ router.post("/sync-and-link", requireRole("ADMIN"), async (_req, res) => {
           where: { id: existingUser.id },
           data: {
             role: "PARENT",
-            plainPassword: PARENT_PASSWORD,
+            plainPassword: null,
             isActive: true,
           },
         });
@@ -301,7 +299,7 @@ router.post("/sync-and-link", requireRole("ADMIN"), async (_req, res) => {
         data: {
           email,
           passwordHash,
-          plainPassword: PARENT_PASSWORD,
+          plainPassword: null,
           firstName: emailName.charAt(0).toUpperCase() + emailName.slice(1),
           lastName: "",
           role: "PARENT",
@@ -717,13 +715,13 @@ router.post("/reset-password", requireRole("ADMIN", "TEACHER"), async (req, res)
       return res.status(400).json({ success: false, error: "Password must be at least 6 characters long" });
     }
 
-    const passwordHash = await hash(newPassword, 10);
+    const passwordHash = await hash(newPassword, 12);
 
     await prisma.user.update({
       where: { id: userId },
       data: {
         passwordHash,
-        plainPassword: newPassword,
+        plainPassword: null,
       },
     });
 

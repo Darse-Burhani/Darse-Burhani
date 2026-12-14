@@ -190,7 +190,7 @@ export default function AdminPasswordsPage() {
     if (filteredUsers.length === 0) return;
     let output = `=== DARSE BURHANI CREDENTIALS LIST (${filteredUsers.length} Users) ===\n\n`;
     filteredUsers.forEach((u, i) => {
-      const pwd = u.plainPassword || "Burhani@2026";
+      const pwd = u.plainPassword || "Protected (Bcrypt Hash)";
       const identifier =
         u.studentProfile?.its ||
         u.teacherProfile?.its ||
@@ -212,7 +212,7 @@ export default function AdminPasswordsPage() {
   };
 
   const copyFullLoginPackage = (u: any) => {
-    const pwd = u.plainPassword || "Burhani@2026";
+    const pwd = u.plainPassword || "Protected (Bcrypt Hash)";
     const identifier =
       u.studentProfile?.its ||
       u.teacherProfile?.its ||
@@ -313,7 +313,7 @@ export default function AdminPasswordsPage() {
     ];
 
     const rows = filteredUsers.map((u) => {
-      const pwd = u.plainPassword || "Burhani@2026";
+      const pwd = u.plainPassword || "Protected (Bcrypt Hash)";
       const its =
         u.studentProfile?.its ||
         u.teacherProfile?.its ||
@@ -699,7 +699,7 @@ export default function AdminPasswordsPage() {
               <tbody className="divide-y divide-gray-100">
                 {filteredUsers.map((u) => {
                   const isVisible = Boolean(showPasswordMap[u.id]);
-                  const pwd = u.plainPassword || "Burhani@2026";
+                  const pwd = u.plainPassword || "Protected (Bcrypt Hash)";
                   const its =
                     u.studentProfile?.its ||
                     u.teacherProfile?.its ||
@@ -937,7 +937,7 @@ export default function AdminPasswordsPage() {
                 <div className="flex justify-between py-1">
                   <span className="text-gray-500 font-medium">Temporary Password:</span>
                   <span className="font-mono font-black text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-                    {slipUser.plainPassword || "Burhani@2026"}
+                    {slipUser.plainPassword || "Protected (Bcrypt Hash)"}
                   </span>
                 </div>
               </div>
@@ -989,7 +989,7 @@ export default function AdminPasswordsPage() {
                 <div className="pt-1 flex items-center gap-2 text-[11px] text-amber-900 font-semibold">
                   <span>Current Password:</span>
                   <span className="font-mono bg-white px-1.5 py-0.5 rounded border border-amber-200">
-                    {resetModalUser.plainPassword || "Burhani@2026"}
+                    {resetModalUser.plainPassword || "Protected (Bcrypt Hash)"}
                   </span>
                 </div>
               </div>

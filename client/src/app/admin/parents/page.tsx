@@ -1167,33 +1167,37 @@ export default function AdminParentsPage() {
                           )}
                         </div>
 
-                        {/* Admin Password View */}
+                        {/* Admin Password Status */}
                         <div className="flex items-center justify-between bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/70 text-xs">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                             <span className="text-[10px] uppercase font-bold text-amber-900 tracking-wider shrink-0">Password:</span>
                             <span className="font-mono font-bold text-amber-950 bg-white px-2 py-0.5 rounded border border-amber-200/80 truncate">
-                              {showPasswordMap[parent.userId] ? (parent.plainPassword || "Burhani@2026") : "••••••••"}
+                              {parent.plainPassword
+                                ? (showPasswordMap[parent.userId] ? parent.plainPassword : "••••••••")
+                                : "Protected (Hash)"}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1 shrink-0 ml-2">
-                            <button
-                              type="button"
-                              onClick={() => toggleShowPassword(parent.userId)}
-                              className="p-1 hover:bg-amber-100 rounded text-amber-800 transition-colors"
-                              title={showPasswordMap[parent.userId] ? "Hide password" : "Show password"}
-                            >
-                              {showPasswordMap[parent.userId] ? <EyeOff className="w-3.5 h-3.5 text-amber-700" /> : <Eye className="w-3.5 h-3.5" />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyPassword(parent.plainPassword || "Burhani@2026", parent.userId)}
-                              className="p-1 hover:bg-amber-100 rounded text-amber-800 transition-colors"
-                              title="Copy password"
-                            >
-                              {copiedPasswordId === parent.userId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                            </button>
-                          </div>
+                          {parent.plainPassword && (
+                            <div className="flex items-center gap-1 shrink-0 ml-2">
+                              <button
+                                type="button"
+                                onClick={() => toggleShowPassword(parent.userId)}
+                                className="p-1 hover:bg-amber-100 rounded text-amber-800 transition-colors"
+                                title={showPasswordMap[parent.userId] ? "Hide password" : "Show password"}
+                              >
+                                {showPasswordMap[parent.userId] ? <EyeOff className="w-3.5 h-3.5 text-amber-700" /> : <Eye className="w-3.5 h-3.5" />}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyPassword(parent.plainPassword!, parent.userId)}
+                                className="p-1 hover:bg-amber-100 rounded text-amber-800 transition-colors"
+                                title="Copy password"
+                              >
+                                {copiedPasswordId === parent.userId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                              </button>
+                            </div>
+                          )}
                         </div>
 
                         {/* Linked Children Showcase */}

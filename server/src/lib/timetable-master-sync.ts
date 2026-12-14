@@ -584,7 +584,7 @@ export async function syncMasterTimetableAndClasses(force = false): Promise<{
             data: {
               email: safeEmail,
               passwordHash,
-              plainPassword: "faculty5253",
+              plainPassword: null,
               firstName: key.split(" ")[0],
               lastName: key.split(" ").slice(1).join(" ") || "Faculty",
               role: "TEACHER",

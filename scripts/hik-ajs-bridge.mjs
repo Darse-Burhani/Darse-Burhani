@@ -18,9 +18,13 @@ const getArg = (prefix, fallback) => {
   return hit ? hit.slice(prefix.length) : fallback;
 };
 
-const CDP_PORT = Number(getArg('--cdp-port=', process.env.AJS_CDP_PORT || '9222'));
+const CDP_PORT = Number(getArg('--cdp-port=', process.env.AJS_CDP_PORT || '9333'));
 const POLL_MS = Number(getArg('--poll-ms=', '1500'));
 const FIELD_MODE = getArg('--field=', 'auto'); // auto | card | its
+const HOST_FILTER = getArg('--host=', process.env.AJS_HIK_HOST || '192.168.0.4')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 const INCLUDE_ALL_SCANS = args.includes('--all');
 const DRY_RUN = args.includes('--dry-run');
 const TEST_VALUE = getArg('--test=', '');
@@ -188,9 +192,16 @@ function isRfidOrAllowedEvent(ev) {
   return isCardMode;
 }
 
+function normalizeIts(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  const m = s.match(/^(?:STU|ITS|FP|CARD|ID|TALABAT)[-_:.]?(.*)$/i);
+  return m && m[1] ? m[1].trim() : s;
+}
+
 function extractScanValue(ev) {
   const cardNo = String(ev.cardNo ?? '').trim();
-  const empNo = String(ev.employeeNoString ?? '').trim();
+  const empNo = normalizeIts(ev.employeeNoString ?? '');
   if (FIELD_MODE === 'card') return cardNo;
   if (FIELD_MODE === 'its') return empNo || cardNo;
   return cardNo || empNo;
@@ -334,10 +345,11 @@ class CdpTabClient {
   async submitScanToAjs(scanValue) {
     await this.ensureConnected();
 
-    // Focus the scan input box and clear any existing text
-    const focusRes = await this.send('Runtime.evaluate', {
+    // Set value and trigger ASP.NET WebForms onchange (__doPostBack) inside the iframe
+    const submitRes = await this.send('Runtime.evaluate', {
       expression: `(() => {
         const selectors = [
+          '#txt_user',
           'input[placeholder*="Scan card" i]',
           'input[placeholder*="RFID" i]',
           'input[placeholder*="Trno" i]',
@@ -345,56 +357,58 @@ class CdpTabClient {
           'input[type="text"]',
           'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])'
         ];
-        let el = null;
-        for (const sel of selectors) {
-          const candidates = Array.from(document.querySelectorAll(sel));
-          el = candidates.find(c => !c.disabled && c.offsetParent !== null);
-          if (el) break;
+        function findInDoc(doc) {
+          if (!doc) return null;
+          for (const sel of selectors) {
+            const candidates = Array.from(doc.querySelectorAll(sel));
+            const match = candidates.find(c => !c.disabled && c.offsetParent !== null);
+            if (match) return { el: match, doc };
+          }
+          const iframes = Array.from(doc.querySelectorAll('iframe'));
+          for (const frame of iframes) {
+            try {
+              const found = findInDoc(frame.contentDocument);
+              if (found) return found;
+            } catch {
+              // cross-origin iframe, skip
+            }
+          }
+          return null;
         }
-        if (!el) return { ok: false, reason: 'Scan input box not found on page' };
-        el.focus();
-        el.select?.();
-        return { ok: true, placeholder: el.placeholder || '' };
+        const hit = findInDoc(document);
+        if (!hit) return { ok: false, reason: 'Scan input box not found on page or iframes' };
+        hit.doc.defaultView?.focus?.();
+        hit.el.focus();
+        hit.el.value = ${JSON.stringify(String(scanValue))};
+        hit.el.dispatchEvent(new Event('input', { bubbles: true }));
+        hit.el.dispatchEvent(new Event('change', { bubbles: true }));
+        return { ok: true, id: hit.el.id || '', placeholder: hit.el.placeholder || '' };
       })()`,
       returnByValue: true,
     });
 
-    const info = focusRes?.result?.value;
+    const info = submitRes?.result?.value;
     if (!info?.ok) {
       throw new Error(info?.reason || 'Could not locate scan input on AJS page');
     }
 
-    // Clear existing input if any via Backspace/Delete or select-all, then insertText + Enter
-    await this.send('Input.insertText', { text: String(scanValue) });
-    await this.send('Input.dispatchKeyEvent', {
-      type: 'keyDown',
-      key: 'Enter',
-      code: 'Enter',
-      windowsVirtualKeyCode: 13,
-      nativeVirtualKeyCode: 13,
-    });
-    await this.send('Input.dispatchKeyEvent', {
-      type: 'keyUp',
-      key: 'Enter',
-      code: 'Enter',
-      windowsVirtualKeyCode: 13,
-      nativeVirtualKeyCode: 13,
-    });
+    // Wait briefly for ASP.NET postback to settle before next queued scan
+    await new Promise((r) => setTimeout(r, 800));
   }
 }
 
 // ── Main Loop ────────────────────────────────────────────────────────────────
 async function loadDevices() {
+  let devices = [];
   try {
-    const devs = await prisma.biometricDevice.findMany({
+    devices = await prisma.biometricDevice.findMany({
       where: { type: 'HIKVISION' },
     });
-    if (devs.length > 0) return devs;
   } catch (err) {
     console.warn(`⚠️ Could not query Prisma devices (${err.message}). Checking .env fallback...`);
   }
-  if (process.env.HIKVISION_HOST) {
-    return [
+  if (devices.length === 0 && process.env.HIKVISION_HOST) {
+    devices = [
       {
         id: 'env-hikvision',
         name: 'Hikvision Terminal',
@@ -406,7 +420,10 @@ async function loadDevices() {
       },
     ];
   }
-  return [];
+  if (HOST_FILTER.length > 0 && !HOST_FILTER.includes('*')) {
+    devices = devices.filter((d) => HOST_FILTER.includes(String(d.host).trim()));
+  }
+  return devices;
 }
 
 async function main() {
@@ -432,6 +449,7 @@ async function main() {
 
   const deviceStates = new Map();
   const seenKeys = new Set();
+  const recentSubmitted = new Map(); // scanValue -> timestampMs (15s dedupe cooldown)
 
   for (const dev of devices) {
     const password = decryptPassword(dev.passwordEnc, dev.passwordIv);
@@ -474,6 +492,13 @@ async function main() {
 
           const scanValue = extractScanValue(ev);
           if (!scanValue) continue;
+
+          const nowMs = Date.now();
+          const lastAt = recentSubmitted.get(scanValue) || 0;
+          if (nowMs - lastAt < 15_000) {
+            continue;
+          }
+          recentSubmitted.set(scanValue, nowMs);
 
           const timeStr = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
           console.log(`💳 [${timeStr}] Scan on ${dev.name}: cardNo="${ev.cardNo || ''}" empNo="${ev.employeeNoString || ''}" -> Sending "${scanValue}"`);

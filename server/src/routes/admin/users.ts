@@ -41,7 +41,6 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
           firstName: true,
           lastName: true,
           role: true,
-          plainPassword: true,
           isActive: true,
           avatarUrl: true,
           createdAt: true,
@@ -443,7 +442,7 @@ router.post("/", requireRole("ADMIN"), async (req, res) => {
       data: {
         email: cleanEmail,
         passwordHash,
-        plainPassword: password.trim(),
+        plainPassword: null,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         role,
@@ -875,7 +874,7 @@ router.post("/reset-password", requireRole("ADMIN"), async (req, res) => {
       where: { id: userId },
       data: {
         passwordHash,
-        plainPassword: newPassword,
+        plainPassword: null,
       },
     });
 

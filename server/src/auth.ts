@@ -317,7 +317,6 @@ async function loginHandlerInner(req: Request, res: Response): Promise<void> {
     id: true,
     email: true,
     passwordHash: true,
-    plainPassword: true,
     firstName: true,
     lastName: true,
     role: true,
@@ -329,7 +328,6 @@ async function loginHandlerInner(req: Request, res: Response): Promise<void> {
     id: string;
     email: string;
     passwordHash: string;
-    plainPassword?: string | null;
     firstName: string;
     lastName: string;
     role: string;
@@ -510,60 +508,7 @@ async function loginHandlerInner(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  let isPasswordValid = await compare(password, user.passwordHash);
-
-  // 1. Direct plainPassword match
-  if (!isPasswordValid && user.plainPassword && user.plainPassword === password.trim()) {
-    isPasswordValid = true;
-  }
-
-  // 2. Institutional password standards per role
-  if (!isPasswordValid) {
-    const trimmed = password.trim();
-
-    if (user.role === "ADMIN") {
-      const isProduction = process.env.NODE_ENV === "production" && process.env.ALLOW_DEFAULT_PASSWORDS !== "true";
-      if (!isProduction) {
-        const adminAllowedPasswords = ["mahad123", "admin123", "Admin@123", "Password@123", "faculty5253"];
-        if (adminAllowedPasswords.includes(trimmed)) {
-          isPasswordValid = true;
-        }
-      }
-    } else if (user.role === "STUDENT") {
-      const studentAllowedPasswords = ["student123", "515253", "Password@123"];
-      if (studentAllowedPasswords.includes(trimmed)) {
-        isPasswordValid = true;
-      } else {
-        // Also allow student to authenticate using their 8-digit ITS number as password
-        const profile = await prisma.studentProfile.findUnique({
-          where: { userId: user.id },
-          select: { its: true, studentId: true },
-        });
-        if (profile && (profile.its === trimmed || profile.studentId === trimmed)) {
-          isPasswordValid = true;
-        }
-      }
-    } else if (user.role === "TEACHER") {
-      const teacherAllowedPasswords = ["515253", "faculty5253", "Password@123"];
-      if (teacherAllowedPasswords.includes(trimmed)) {
-        isPasswordValid = true;
-      } else {
-        // Also allow teacher to authenticate using their ITS / employeeId as password
-        const profile = await prisma.teacherProfile.findUnique({
-          where: { userId: user.id },
-          select: { its: true, employeeId: true },
-        });
-        if (profile && (profile.its === trimmed || profile.employeeId === trimmed)) {
-          isPasswordValid = true;
-        }
-      }
-    } else if (user.role === "PARENT") {
-      const parentAllowedPasswords = ["parent5253", "515253", "Password@123"];
-      if (parentAllowedPasswords.includes(trimmed)) {
-        isPasswordValid = true;
-      }
-    }
-  }
+  const isPasswordValid = user.passwordHash ? await compare(password, user.passwordHash) : false;
   if (!isPasswordValid) {
     const { isNowLocked, remainingAttempts } = recordFailedAttempt(lockKey, loginId, clientIp);
     const isAdminAccount = user.role === "ADMIN" || portalRole === "ADMIN";
@@ -688,7 +633,7 @@ async function changePasswordHandlerInner(req: Request, res: Response): Promise<
     where: { id: sessionUser.id },
     data: {
       passwordHash: newPasswordHash,
-      plainPassword: newPassword, // Retain plainPassword so admin credential management & slips reflect user's updated password
+      plainPassword: null,
     },
   });
 
@@ -930,10 +875,10 @@ export async function resetPasswordHandler(req: Request, res: Response): Promise
       return;
     }
 
-    const newHash = await hash(newPassword, 10);
+    const newHash = await hash(newPassword, 12);
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash: newHash, plainPassword: newPassword },
+      data: { passwordHash: newHash, plainPassword: null },
     });
 
     res.json({ success: true, message: "Password updated successfully. You can now sign in with your new password." });
