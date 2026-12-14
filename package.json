@@ -18,6 +18,7 @@
     "hikvision:sync": "node scripts/sync-today-scans.mjs",
     "hikvision:watch": "node scripts/sync-today-scans.mjs --watch",
     "hikvision:poll": "node scripts/sync-today-scans.mjs --watch",
+    "hikvision:ajs": "node scripts/hik-ajs-bridge.mjs",
     "attendance-log:sheet": "npm run attendance-log:sheet -w server",
     "attendence-log:sheet": "npm run attendance-log:sheet -w server",
     "password:reset-faculty": "tsx scripts/reset-faculty-passwords.ts",
