@@ -220,9 +220,10 @@ router.put("/:userId", requireRole("ADMIN"), async (req, res) => {
       },
     });
 
-    // If fatherPhotoUrl or motherPhotoUrl was provided, sync to talabatProfile1447
-    if (body.fatherPhotoUrl !== undefined || body.motherPhotoUrl !== undefined) {
+    // If avatarUrl, fatherPhotoUrl, or motherPhotoUrl was provided, sync to talabatProfile1447
+    if (body.avatarUrl !== undefined || body.fatherPhotoUrl !== undefined || body.motherPhotoUrl !== undefined) {
       const talabatPhotoUpdates: any = {};
+      if (body.avatarUrl !== undefined) talabatPhotoUpdates.studentPhotoUrl = body.avatarUrl || null;
       if (body.fatherPhotoUrl !== undefined) talabatPhotoUpdates.fatherPhotoUrl = body.fatherPhotoUrl || null;
       if (body.motherPhotoUrl !== undefined) talabatPhotoUpdates.motherPhotoUrl = body.motherPhotoUrl || null;
       if (body.fatherName !== undefined) talabatPhotoUpdates.fatherName = body.fatherName || null;
@@ -238,6 +239,8 @@ router.put("/:userId", requireRole("ADMIN"), async (req, res) => {
         },
         update: talabatPhotoUpdates,
       }).catch(() => {});
+      cache.invalidateTag("talabatprofile1447");
+      cache.invalidateTag("studentprofile");
     }
 
     // ── DYNAMIC CLASS ENROLLMENT SYNCHRONIZATION ──
@@ -461,6 +464,13 @@ router.post("/:userId/avatar", requireRole("ADMIN"), (req, res) => {
 
       const url = `/uploads/talabat/${req.file.filename}`;
       await prisma.user.update({ where: { id: userId }, data: { avatarUrl: url } });
+      await prisma.talabatProfile1447.updateMany({
+        where: { studentId: student.id },
+        data: { studentPhotoUrl: url },
+      });
+      cache.invalidateTag("talabatprofile1447");
+      cache.invalidateTag("studentprofile");
+      cache.invalidateTag("user");
 
       return res.json({ success: true, url });
     } catch (error) {
