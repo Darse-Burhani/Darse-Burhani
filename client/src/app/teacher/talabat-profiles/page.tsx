@@ -321,7 +321,9 @@ export default function TeacherTalabatProfilesPage() {
       setFeedbackMsg(null);
       const allowed = new Set(permissions.assignedTabs || []);
       const isAll = Boolean(permissions.isAllTabs);
-      const payload: Record<string, any> = {};
+      const payload: Record<string, any> = {
+        status: "REVIEWED",
+      };
       if (isAll || allowed.has("ratings")) {
         payload.behaviourRating = behaviourRating;
         payload.communicationRating = communicationRating;
@@ -1452,7 +1454,7 @@ export default function TeacherTalabatProfilesPage() {
                               })}
                             </div>
                           </div>
-                        ) : s.ratings?.behaviour ? (
+                        ) : (s.ratings?.behaviour || s.ratings?.communication || s.ratings?.dedication || s.ratings?.discipline) ? (
                           <div className="flex items-center gap-2 text-xs">
                             <span className="font-bold text-[#221C12] flex items-center gap-0.5">
                               ★ {(

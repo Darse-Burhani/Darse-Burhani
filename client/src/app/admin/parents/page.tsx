@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Search,
   Mail,
@@ -91,6 +92,8 @@ const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const RELATION_TYPES = ["Father", "Mother", "Guardian", "Grandparent", "Uncle", "Aunt", "Other"];
 
 export default function AdminParentsPage() {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const [parents, setParents] = useState<ParentData[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -657,7 +660,7 @@ export default function AdminParentsPage() {
               >
                 <Plus className="w-4 h-4" /> Add Parent
               </Button>
-              <Link href="/admin/parents/assign">
+              <Link href={`${basePrefix}/parents/assign`}>
                 <Button
                   size="sm"
                   className="bg-white/20 hover:bg-white/30 text-white font-bold border border-white/30 shadow-sm gap-1.5 text-xs"
@@ -1252,7 +1255,7 @@ export default function AdminParentsPage() {
                         Reset Password
                       </Button>
 
-                      <Link href={`/admin/parents/assign?parentId=${parent.id}`}>
+                      <Link href={`${basePrefix}/parents/assign?parentId=${parent.id}`}>
                         <Button
                           variant="outline"
                           size="sm"

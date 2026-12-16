@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BookOpen,
   Plus,
@@ -74,6 +75,8 @@ const emptySlotForm = {
 };
 
 export default function AdminClassesPage() {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const [classes, setClasses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncingDarajah, setSyncingDarajah] = useState(false);
@@ -762,7 +765,7 @@ export default function AdminClassesPage() {
                           <Settings className="w-3.5 h-3.5 text-emerald-700" /> Manage
                         </Button>
 
-                        <Link href={`/admin/timetable?class=${encodeURIComponent(cls.name)}`}>
+                        <Link href={`${basePrefix}/timetable?class=${encodeURIComponent(cls.name)}`}>
                           <Button
                             size="sm"
                             variant="ghost"

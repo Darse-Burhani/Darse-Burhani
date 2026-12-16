@@ -1,6 +1,7 @@
 "use client";
 
 import { signOut, useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
 import { usePortalAccess } from "@/context/PortalAccessContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -240,6 +241,8 @@ const INITIAL_PERMS: PermissionsData = {
 };
 
 export default function AdminSettingsPage() {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const { data: session } = useSession();
   const user = session?.user;
   const { refreshModules } = usePortalAccess();
@@ -788,7 +791,7 @@ export default function AdminSettingsPage() {
       {/* ── Breadcrumbs & Quick Jumps ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
         <div className="flex items-center gap-2">
-          <Link href="/admin" className="hover:text-emerald-700 font-semibold transition-colors">
+          <Link href={basePrefix} className="hover:text-emerald-700 font-semibold transition-colors">
             Admin Command
           </Link>
           <span>/</span>
@@ -800,7 +803,7 @@ export default function AdminSettingsPage() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/admin/talabat-profiles"
+            href={`${basePrefix}/talabat-profiles`}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100 transition-colors font-medium text-[11px]"
           >
             <GraduationCap className="w-3 h-3 text-amber-700" />
@@ -808,7 +811,7 @@ export default function AdminSettingsPage() {
             <ExternalLink className="w-2.5 h-2.5 opacity-60 ml-0.5" />
           </Link>
           <Link
-            href="/admin/students"
+            href={`${basePrefix}/students`}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 transition-colors font-medium text-[11px]"
           >
             <User className="w-3 h-3 text-emerald-700" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
@@ -1858,6 +1859,8 @@ interface InitialData {
 
 // ── Main Page (Client Component) ──
 export default function LibraryClient({ initialData }: { initialData?: InitialData }) {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const [books, setBooks] = useState<LibraryBook[]>(initialData?.books || []);
   const [categories, setCategories] = useState<Category[]>(() => {
     return (initialData?.categories || []).map((c: any) => ({
@@ -2212,7 +2215,7 @@ export default function LibraryClient({ initialData }: { initialData?: InitialDa
               <span>Scan Barcode</span>
             </Button>
 
-            <Link href="/admin/library/checkout">
+            <Link href={`${basePrefix}/library/checkout`}>
               <Button
                 size="sm"
                 variant="outline"
@@ -2287,7 +2290,7 @@ export default function LibraryClient({ initialData }: { initialData?: InitialDa
           </div>
 
           <Link
-            href="/admin/library/checkout?tab=issued"
+            href={`${basePrefix}/library/checkout?tab=issued`}
             className="p-3.5 rounded-2xl bg-white/5 border border-amber-500/20 hover:bg-amber-500/10 transition-colors text-left group cursor-pointer"
           >
             <div className="flex items-center justify-between text-[11px] text-amber-300 font-semibold mb-1">
@@ -2966,7 +2969,7 @@ export default function LibraryClient({ initialData }: { initialData?: InitialDa
                         <div className="flex items-center gap-1">
                           {/* Quick Issue Direct Link */}
                           <Link
-                            href={`/admin/library/checkout?bookBarcode=${encodeURIComponent(barcodeVal)}`}
+                            href={`${basePrefix}/library/checkout?bookBarcode=${encodeURIComponent(barcodeVal)}`}
                             className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 transition-colors shadow-xs"
                             title="Issue volume at checkout desk"
                           >
@@ -3252,7 +3255,7 @@ export default function LibraryClient({ initialData }: { initialData?: InitialDa
                             <div className="flex items-center justify-end gap-1">
                               {/* Quick Issue Direct Link */}
                               <Link
-                                href={`/admin/library/checkout?bookBarcode=${encodeURIComponent(barcodeVal)}`}
+                                href={`${basePrefix}/library/checkout?bookBarcode=${encodeURIComponent(barcodeVal)}`}
                                 className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 transition-colors cursor-pointer"
                                 title="Direct issue volume at checkout desk"
                               >

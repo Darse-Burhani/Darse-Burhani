@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense, lazy } from "react";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   BookOpen,
@@ -123,6 +124,8 @@ function Cover({ book }: { book: OverviewData["recentAdditions"][0] }) {
 }
 
 export default function LibraryOverviewPage() {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -407,7 +410,7 @@ export default function LibraryOverviewPage() {
                       <BookOpen className="w-4 h-5 text-indigo-500" />
                       Recent Additions
                     </CardTitle>
-                    <Link href="/admin/library" className="text-xs font-medium text-indigo-600 hover:text-indigo-800">
+                    <Link href={`${basePrefix}/library`} className="text-xs font-medium text-indigo-600 hover:text-indigo-800">
                       Manage catalog →
                     </Link>
                   </div>

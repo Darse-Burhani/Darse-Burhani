@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Calendar,
@@ -171,6 +172,8 @@ Idarah Darse Burhani Academic Administration`;
 }
 
 export default function AdminTimetableMasterPage({ initialTab = "classes" }: { initialTab?: ActiveTab }) {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const { modules, refreshModules } = usePortalAccess();
   const [togglingPortalRole, setTogglingPortalRole] = useState<"talabat" | "teacher" | null>(null);
 
@@ -6624,7 +6627,7 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
 
                         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                           <Link
-                            href="/admin/leave"
+                            href={`${basePrefix}/leave`}
                             className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors"
                           >
                             <span>Leave Desk</span>

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { Users, Search, Loader2, Trash2, GraduationCap, Phone, Mail, MapPin, Droplet, CalendarDays, BookMarked, Pencil, Save, User, Power, Camera, Sparkles, BookOpen, Award, Heart, UserCheck, KeyRound, Cake, Printer, FileDown, FileSpreadsheet, X, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AdminHubTabs } from "@/components/admin/AdminHubTabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,8 @@ const tierColors: Record<string, string> = {
 let _cachedAdminStudents: StudentRecord[] | null = null;
 
 export default function AdminStudentsPage() {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const [students, setStudents] = useState<StudentRecord[]>(() => _cachedAdminStudents || []);
   const [loading, setLoading] = useState(() => !_cachedAdminStudents || _cachedAdminStudents.length === 0);
   const [search, setSearch] = useState("");
@@ -340,7 +343,7 @@ export default function AdminStudentsPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/admin/waras-mubarak">
+              <Link href={`${basePrefix}/waras-mubarak`}>
                 <Button size="sm" className="bg-[#a91d22] hover:bg-[#8e171b] text-white font-bold text-xs shadow-md">
                   <Cake className="w-4 h-4 mr-1.5" /> Waras Mubarak Hub
                 </Button>

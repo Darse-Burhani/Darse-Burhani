@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, Suspense, lazy } from "react";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Layers,
@@ -506,6 +507,8 @@ function MoveBooksModal({
 
 // ── Main Shelves Page ──
 export default function AdminShelvesPage() {
+  const pathname = usePathname();
+  const basePrefix = pathname?.startsWith("/teacher") ? "/teacher" : "/admin";
   const [shelves, setShelves] = useState<ShelfData[]>([]);
   const [colorOptions, setColorOptions] = useState<string[]>([]);
   const [stats, setStats] = useState({ totalShelves: 0, totalBooks: 0, totalAvailable: 0, unassignedBooks: 0 });
@@ -632,7 +635,7 @@ export default function AdminShelvesPage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-              <Link href="/admin/library" className="hover:text-emerald-700 transition-colors">Library</Link>
+              <Link href={`${basePrefix}/library`} className="hover:text-emerald-700 transition-colors">Library</Link>
               <ChevronRight className="w-3 h-3" />
               <span className="text-gray-900 font-medium">Shelf Configuration</span>
             </div>

@@ -204,6 +204,12 @@ function SmartSupportRedirect() {
   if (session.user.role === "STUDENT") {
     return <Navigate to="/talabat/support" replace />;
   }
+  if (session.user.role === "TEACHER") {
+    return <Navigate to="/teacher/mailflare" replace />;
+  }
+  if (session.user.role === "PARENT") {
+    return <Navigate to="/parent/grievances" replace />;
+  }
   return <Navigate to="/admin/mailflare" replace />;
 }
 
@@ -494,17 +500,17 @@ export default function App() {
           <Route path="library/overdue" element={<RequireAdminPageAccess pageKey="library-overdue"><AdminLibraryOverdue /></RequireAdminPageAccess>} />
           <Route path="library/auditor" element={<RequireAdminPageAccess pageKey="library-auditor"><AdminLibraryAuditor /></RequireAdminPageAccess>} />
           <Route path="waras-mubarak" element={<RequireAdminPageAccess pageKey="students"><AdminWarasMubarak /></RequireAdminPageAccess>} />
-          <Route path="waras" element={<Navigate to="/admin/waras-mubarak" replace />} />
+          <Route path="waras" element={<Navigate to="/teacher/waras-mubarak" replace />} />
           <Route path="makhzn" element={<RequireAdminPageAccess pageKey="makhzan"><AdminMakhzan /></RequireAdminPageAccess>} />
           <Route path="makhzan" element={<Navigate to="/teacher/makhzn" replace />} />
           <Route path="notifications" element={<RequireAdminPageAccess pageKey="notifications"><AdminNotifications /></RequireAdminPageAccess>} />
           <Route path="whatsapp" element={<RequireAdminPageAccess pageKey="settings"><AdminWhatsApp /></RequireAdminPageAccess>} />
           <Route path="mailflare" element={<AdminMailflare />} />
-          <Route path="grievances" element={<Navigate to="/admin/grievances" replace />} />
-          <Route path="support" element={<Navigate to="/admin/mailflare" replace />} />
-          <Route path="email" element={<Navigate to="/admin/mailflare" replace />} />
-          <Route path="webmail" element={<Navigate to="/admin/mailflare" replace />} />
-          <Route path="inbox" element={<Navigate to="/admin/mailflare" replace />} />
+          <Route path="grievances" element={<AdminGrievances />} />
+          <Route path="support" element={<Navigate to="/teacher/mailflare" replace />} />
+          <Route path="email" element={<Navigate to="/teacher/mailflare" replace />} />
+          <Route path="webmail" element={<Navigate to="/teacher/mailflare" replace />} />
+          <Route path="inbox" element={<Navigate to="/teacher/mailflare" replace />} />
           <Route path="security" element={<RequireAdminPageAccess pageKey="security"><AdminSecurity /></RequireAdminPageAccess>} />
           <Route path="schedule" element={<Navigate to="/teacher/attendance-schedule" replace />} />
           <Route path="attendance-log" element={<Navigate to="/teacher/attendance-hik" replace />} />
@@ -532,6 +538,7 @@ export default function App() {
           <Route index element={<Navigate to="/faculty/attendance" replace />} />
           <Route path="attendance" element={<ModuleLockGuard moduleKey="faculty" role="TEACHER" title="Faculty Portal"><FacultyAttendance /></ModuleLockGuard>} />
           <Route path="tilawat-dua" element={<FacultyTilawatDua />} />
+          <Route path="*" element={<Navigate to="/faculty/attendance" replace />} />
         </Route>
 
         {/* ── Direct Fullscreen Projector Route ── */}

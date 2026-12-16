@@ -1586,7 +1586,7 @@ router.put("/remarks/:studentId", requireAuth, async (req, res) => {
   const updateFields: any = {
     reviewedById: session.user.id,
     reviewedAt: new Date(),
-    status: body.status || (student.talabatProfile1447?.status === "SUBMITTED" ? "REVIEWED" : student.talabatProfile1447?.status || "REVIEWED"),
+    status: body.status || "REVIEWED",
   };
 
   // Strictly permit editing ONLY fields associated with teacher's assigned tabs
