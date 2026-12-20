@@ -653,49 +653,25 @@ router.post("/:userId/avatar", requireRole("ADMIN", "TEACHER"), (req, res) => {
   });
 });
 
-// DELETE /api/admin/parents?id=xxx or ?userId=xxx
-router.delete("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
+// DELETE /api/admin/parents or /api/admin/parents/:id
+const deleteParentHandler = async (req: any, res: any) => {
   try {
-    const id = (req.query.id as string) || (req.query.parentId as string) || (req.body?.id as string);
-    const userId = (req.query.userId as string) || (req.body?.userId as string);
+    const targetId =
+      req.params?.id ||
+      (req.query.userId as string) ||
+      req.body?.userId ||
+      (req.query.id as string) ||
+      (req.query.parentId as string) ||
+      req.body?.id;
 
-    if (!id && !userId) {
+    if (!targetId) {
       return res.status(400).json({ success: false, error: "Parent ID or User ID is required" });
     }
 
-    const targetId = userId || id;
     const result = await completelyDeleteUser(targetId);
-
-    cache.invalidateTag("user");
-    cache.invalidateTag("parentprofile");
-    cache.invalidateTag("parents");
-    cache.invalidateTag("dashboard");
-
-    return res.json({
-      success: true,
-      message: "Parent profile completely purged from database.",
-      data: result,
-    });
-  } catch (error: any) {
-    console.error("Parent delete error:", error);
-    const status = error?.message?.includes("Master system administrator") ? 403 : 400;
-    return res.status(status).json({ success: false, error: error?.message || "Failed to delete parent" });
-  }
-});
-
-// DELETE /api/admin/parents/:id
-router.delete("/:id", requireRole("ADMIN", "TEACHER"), async (req, res) => {
-  try {
-    const { id } = req.params;
-    if (!id) {
-      return res.status(400).json({ success: false, error: "Parent identifier is required" });
+    for (const tag of ["user", "parentprofile", "parents", "dashboard"]) {
+      cache.invalidateTag(tag);
     }
-    const result = await completelyDeleteUser(id);
-
-    cache.invalidateTag("user");
-    cache.invalidateTag("parentprofile");
-    cache.invalidateTag("parents");
-    cache.invalidateTag("dashboard");
 
     return res.json({
       success: true,
@@ -707,7 +683,10 @@ router.delete("/:id", requireRole("ADMIN", "TEACHER"), async (req, res) => {
     const status = error?.message?.includes("Master system administrator") ? 403 : 400;
     return res.status(status).json({ success: false, error: error?.message || "Failed to delete parent" });
   }
-});
+};
+
+router.delete("/", requireRole("ADMIN", "TEACHER"), deleteParentHandler);
+router.delete("/:id", requireRole("ADMIN", "TEACHER"), deleteParentHandler);
 
 // POST /api/admin/parents/reset-password
 router.post("/reset-password", requireRole("ADMIN", "TEACHER"), async (req, res) => {

@@ -71,7 +71,4 @@ mailflare/.env*
 # syncthing folder marker
 .stfolder
 
-# AJS bridge Chrome profile (local session only)
-.chrome-ajs-profile/
-
 

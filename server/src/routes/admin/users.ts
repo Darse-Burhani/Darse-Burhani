@@ -270,62 +270,31 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
       },
     });
 
+    const addTeacherSummary = (tMap: Map<string, any>, t: any, roleTitle: string) => {
+      if (!t || tMap.has(t.id)) return;
+      tMap.set(t.id, {
+        id: t.id,
+        name: `${t.user?.firstName || ""} ${t.user?.lastName || ""}`.trim() || `Ustaaz ${t.its || t.employeeId}`,
+        its: t.its || t.employeeId,
+        roleTitle,
+        department: t.department || "Attalimiyah",
+        mobile: t.mobile,
+        email: t.tEmail || t.user?.email,
+      });
+    };
+
     const mappedUsers = users.map((u: any) => {
       let linkedAsateezah: any[] = [];
       if (u.studentProfile) {
         const tMap = new Map<string, any>();
         for (const enr of u.studentProfile.classEnrollments || []) {
-          if (enr.class?.teacher) {
-            const t = enr.class.teacher;
-            tMap.set(t.id, {
-              id: t.id,
-              name: `${t.user?.firstName || ""} ${t.user?.lastName || ""}`.trim() || `Ustaaz ${t.its || t.employeeId}`,
-              its: t.its || t.employeeId,
-              roleTitle: t.roleTitle || "Class Teacher",
-              department: t.department || "Attalimiyah",
-              mobile: t.mobile,
-              email: t.tEmail || t.user?.email,
-            });
-          }
-          if (enr.class?.masool) {
-            const m = enr.class.masool;
-            tMap.set(m.id, {
-              id: m.id,
-              name: `${m.user?.firstName || ""} ${m.user?.lastName || ""}`.trim() || `Ustaaz ${m.its || m.employeeId}`,
-              its: m.its || m.employeeId,
-              roleTitle: "Class Masool (مسؤول)",
-              department: m.department || "Attalimiyah",
-              mobile: m.mobile,
-              email: m.tEmail || m.user?.email,
-            });
-          }
+          addTeacherSummary(tMap, enr.class?.teacher, enr.class?.teacher?.roleTitle || "Class Teacher");
+          addTeacherSummary(tMap, enr.class?.masool, "Class Masool (مسؤول)");
         }
         for (const c of activeClasses) {
           if (c.grade === u.studentProfile.grade && c.section === u.studentProfile.section) {
-            if (c.teacher && !tMap.has(c.teacher.id)) {
-              const t = c.teacher;
-              tMap.set(t.id, {
-                id: t.id,
-                name: `${t.user?.firstName || ""} ${t.user?.lastName || ""}`.trim() || `Ustaaz ${t.its || t.employeeId}`,
-                its: t.its || t.employeeId,
-                roleTitle: t.roleTitle || "Class Teacher",
-                department: t.department || "Attalimiyah",
-                mobile: t.mobile,
-                email: t.tEmail || t.user?.email,
-              });
-            }
-            if (c.masool && !tMap.has(c.masool.id)) {
-              const m = c.masool;
-              tMap.set(m.id, {
-                id: m.id,
-                name: `${m.user?.firstName || ""} ${m.user?.lastName || ""}`.trim() || `Ustaaz ${m.its || m.employeeId}`,
-                its: m.its || m.employeeId,
-                roleTitle: "Class Masool (مسؤول)",
-                department: m.department || "Attalimiyah",
-                mobile: m.mobile,
-                email: m.tEmail || m.user?.email,
-              });
-            }
+            addTeacherSummary(tMap, c.teacher, c.teacher?.roleTitle || "Class Teacher");
+            addTeacherSummary(tMap, c.masool, "Class Masool (مسؤول)");
           }
         }
         linkedAsateezah = Array.from(tMap.values());
@@ -804,21 +773,17 @@ router.post("/clear-avatars", requireRole("ADMIN"), async (req, res) => {
   }
 });
 
-router.delete("/", requireRole("ADMIN"), async (req, res) => {
+const deleteUserHandler = async (req: any, res: any) => {
   try {
-    const id = (req.query.id as string) || (req.query.userId as string) || (req.body?.id as string) || (req.body?.userId as string);
-
+    const id = req.params?.id || (req.query.id as string) || (req.query.userId as string) || req.body?.id || req.body?.userId;
     if (!id) {
       return res.status(400).json({ success: false, error: "User ID required" });
     }
 
     const result = await completelyDeleteUser(id);
-    cache.invalidateTag("user");
-    cache.invalidateTag("studentprofile");
-    cache.invalidateTag("teacherprofile");
-    cache.invalidateTag("parentprofile");
-    cache.invalidateTag("dashboard");
-    cache.invalidateTag("stats");
+    for (const tag of ["user", "studentprofile", "teacherprofile", "parentprofile", "dashboard", "stats"]) {
+      cache.invalidateTag(tag);
+    }
     return res.json({
       success: true,
       message: "User profile completely purged from database and biometric terminals.",
@@ -829,33 +794,10 @@ router.delete("/", requireRole("ADMIN"), async (req, res) => {
     const status = error?.message?.includes("Master system administrator") ? 403 : 400;
     return res.status(status).json({ success: false, error: error?.message || "Failed to delete user" });
   }
-});
+};
 
-router.delete("/:id", requireRole("ADMIN"), async (req, res) => {
-  try {
-    const { id } = req.params;
-    if (!id) {
-      return res.status(400).json({ success: false, error: "User ID required" });
-    }
-
-    const result = await completelyDeleteUser(id);
-    cache.invalidateTag("user");
-    cache.invalidateTag("studentprofile");
-    cache.invalidateTag("teacherprofile");
-    cache.invalidateTag("parentprofile");
-    cache.invalidateTag("dashboard");
-    cache.invalidateTag("stats");
-    return res.json({
-      success: true,
-      message: "User profile completely purged from database and biometric terminals.",
-      data: result,
-    });
-  } catch (error: any) {
-    console.error("User complete delete error:", error);
-    const status = error?.message?.includes("Master system administrator") ? 403 : 400;
-    return res.status(status).json({ success: false, error: error?.message || "Failed to delete user" });
-  }
-});
+router.delete("/", requireRole("ADMIN"), deleteUserHandler);
+router.delete("/:id", requireRole("ADMIN"), deleteUserHandler);
 
 // POST /api/admin/users/reset-password
 router.post("/reset-password", requireRole("ADMIN"), async (req, res) => {
