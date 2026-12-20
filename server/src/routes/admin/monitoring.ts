@@ -17,54 +17,61 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
         const oneDayAgo = new Date(now.getTime() - 86400000);
 
-        const totalStudents = await prisma.studentProfile.count();
-        const activeTeachers = await prisma.teacherProfile.count();
-
-        const [present, late, absent, earlyDeparture, totalRecords] = await Promise.all([
-          prisma.attendanceRecord.count({
-            where: { date: { gte: todayStart, lt: todayEnd }, status: "PRESENT" },
-          }),
-          prisma.attendanceRecord.count({
-            where: { date: { gte: todayStart, lt: todayEnd }, status: "LATE" },
-          }),
-          prisma.attendanceRecord.count({
-            where: { date: { gte: todayStart, lt: todayEnd }, status: "ABSENT" },
-          }),
-          prisma.attendanceRecord.count({
-            where: { date: { gte: todayStart, lt: todayEnd }, status: "EARLY_DEPARTURE" },
-          }),
-          prisma.attendanceRecord.count({
+        const [
+          totalStudents,
+          activeTeachers,
+          attendanceGroups,
+          topPerformers,
+          pointsByCategory,
+          activeSessions,
+          totalSessions,
+          linkedStudents,
+          biometricDevices,
+        ] = await Promise.all([
+          prisma.studentProfile.count(),
+          prisma.teacherProfile.count(),
+          prisma.attendanceRecord.groupBy({
+            by: ["status"],
             where: { date: { gte: todayStart, lt: todayEnd } },
+            _count: { _all: true },
+          }),
+          prisma.studentProfile.findMany({
+            take: 5,
+            orderBy: { currentPoints: "desc" },
+            include: { user: { select: { firstName: true, lastName: true } } },
+          }),
+          prisma.pointLog.groupBy({
+            by: ["category", "actionType"],
+            where: { createdAt: { gte: thirtyDaysAgo } },
+            _sum: { points: true },
+            _count: true,
+          }),
+          prisma.session.count({
+            where: { expires: { gt: now }, createdAt: { gte: oneDayAgo } },
+          }),
+          prisma.session.count({
+            where: { expires: { gt: now } },
+          }),
+          prisma.parentStudentLink.count(),
+          prisma.biometricDevice.findMany({
+            where: { enabled: true },
+            select: { id: true, name: true, status: true, lastError: true, lastSeenAt: true },
           }),
         ]);
 
-        const topPerformers = await prisma.studentProfile.findMany({
-          take: 5,
-          orderBy: { currentPoints: "desc" },
-          include: { user: { select: { firstName: true, lastName: true } } },
-        });
-
-        const pointsByCategory = await prisma.pointLog.groupBy({
-          by: ["category", "actionType"],
-          where: { createdAt: { gte: thirtyDaysAgo } },
-          _sum: { points: true },
-          _count: true,
-        });
-
-        const activeSessions = await prisma.session.count({
-          where: { expires: { gt: now }, createdAt: { gte: oneDayAgo } },
-        });
-
-        const linkedStudents = await prisma.parentStudentLink.count();
-
-        const totalSessions = await prisma.session.count({
-          where: { expires: { gt: now } },
-        });
-
-        const biometricDevices = await prisma.biometricDevice.findMany({
-          where: { enabled: true },
-          select: { id: true, name: true, status: true, lastError: true, lastSeenAt: true },
-        });
+        let present = 0;
+        let late = 0;
+        let absent = 0;
+        let earlyDeparture = 0;
+        let totalRecords = 0;
+        for (const row of attendanceGroups) {
+          const count = row._count._all;
+          totalRecords += count;
+          if (row.status === "PRESENT") present = count;
+          else if (row.status === "LATE") late = count;
+          else if (row.status === "ABSENT") absent = count;
+          else if (row.status === "EARLY_DEPARTURE") earlyDeparture = count;
+        }
 
         const devices = (biometricDevices || []) as Array<{ id: string; name: string; status: string; lastError: string | null; lastSeenAt: Date | null }>;
         const failingDevices = devices.filter((d) => d.status === "ERROR" || d.status === "OFFLINE");
@@ -120,7 +127,7 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
           },
         };
       },
-      { ttl: 15_000, tags: ["stats", "monitoring"] }
+      { ttl: 30_000, tags: ["stats", "monitoring", "attendancerecord", "studentprofile", "parentstudentlink", "biometricdevice"] }
     );
 
     return res.json({ success: true, data });

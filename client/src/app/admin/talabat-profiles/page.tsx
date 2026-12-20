@@ -53,6 +53,7 @@ import {
   type TeachingFacultyMember,
 } from "@/components/admin/yearly-profile/constants";
 import { TrackingAutomationPanel } from "@/components/admin/yearly-profile/TrackingAutomationPanel";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 
 export { ADMIN_EVALUATION_TABS };
 export type { TabDelegationTeacher };
@@ -66,8 +67,9 @@ const TalabatBulkDownloadModal = React.lazy(() =>
 
 export default function AdminTalabatProfilesPage() {
   const [adminWorkspaceTab, setAdminWorkspaceTab] = useState<"COHORT" | "TRACKING">("COHORT");
-  const [loading, setLoading] = useState(true);
-  const [students, setStudents] = useState<StudentListItem[]>([]);
+  const cachedProfiles = useMemo(() => getCachedData<StudentListItem[]>("admin_talabat_profiles_v1"), []);
+  const [loading, setLoading] = useState(() => !cachedProfiles);
+  const [students, setStudents] = useState<StudentListItem[]>(() => cachedProfiles || []);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
@@ -326,7 +328,7 @@ export default function AdminTalabatProfilesPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
-    fetchList();
+    fetchList(Boolean(cachedProfiles));
 
     // Silent background auto-polling every 90 seconds when tab is visible
     const pollInterval = setInterval(() => {
@@ -347,12 +349,13 @@ export default function AdminTalabatProfilesPage() {
       const data = await res.json();
       if (data.success && Array.isArray(data.students)) {
         setStudents(data.students);
+        setCachedData("admin_talabat_profiles_v1", data.students);
         setLastSynced(new Date());
-      } else {
+      } else if (!silent) {
         setStudents([]);
       }
     } catch (e) {
-      setStudents([]);
+      if (!silent) setStudents([]);
       console.error("Failed to load list", e);
     } finally {
       setLoading(false);

@@ -34,8 +34,7 @@ if (typeof window !== "undefined") {
     }
   } catch {}
 
-  window.addEventListener("vite:preloadError", (event) => {
-    event.preventDefault();
+  window.addEventListener("vite:preloadError", () => {
     void clearAllCachesAndHardReload();
   });
 }

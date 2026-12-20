@@ -445,7 +445,7 @@ router.get("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
           }),
         };
       },
-      { ttl: 15_000, tags: ["timetableslot", "timetable", "class", "teacherAttendanceRecord", "attendanceRecord"] }
+      { ttl: 30_000, tags: ["timetableslot", "timetable", "timetablebadal", "class", "teacherattendancerecord", "attendancerecord", "leaverequest", "medicalexemption", "attendanceregistry"] }
     );
 
     return res.json({

@@ -265,8 +265,17 @@ export function registerServiceWorker() {
     return;
   }
 
-  // Reload page when new service worker takes control (new app version)
+  // Track whether this tab was already controlled by an older Service Worker.
+  // First-time visitors have no controller yet — claiming the page must NOT
+  // trigger a redundant hard reload (`?_v=...`) that doubles load time & LCP.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+
+  // Reload page only when replacing an EXISTING service worker (real app upgrade)
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) {
+      console.log("[PWA] Initial Service Worker took control — skipping redundant reload.");
+      return;
+    }
     console.log("[PWA] Controller changed — clearing cache & applying new version immediately.");
     void clearAllCachesAndHardReload();
   });
@@ -274,6 +283,10 @@ export function registerServiceWorker() {
   // Also listen for explicit SW_ACTIVATED broadcast from sw.js
   navigator.serviceWorker.addEventListener("message", (event) => {
     if (event.data?.type === "SW_ACTIVATED") {
+      if (!hadController) {
+        console.log("[PWA] Initial SW activated:", event.data.cacheName, "— skipping redundant reload.");
+        return;
+      }
       console.log("[PWA] SW activated:", event.data.cacheName, "— hard refreshing.");
       void clearAllCachesAndHardReload();
     }

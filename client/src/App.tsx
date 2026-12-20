@@ -10,7 +10,11 @@ function safeLazy<T extends React.ComponentType<any>>(
 ) {
   return lazy(async () => {
     try {
-      return await factory();
+      const mod = await factory();
+      if (!mod || !mod.default) {
+        throw new Error("Failed to fetch dynamically imported module: empty module");
+      }
+      return mod;
     } catch (err: any) {
       const msg = err?.message || String(err || "");
       const isChunk =

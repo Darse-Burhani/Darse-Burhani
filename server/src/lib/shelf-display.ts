@@ -35,20 +35,37 @@ export interface ShelvesDisplayData {
  * the public TV display). Covers are capped per shelf so the TV page stays light.
  */
 export async function getShelvesDisplay(coverCap = 20): Promise<ShelvesDisplayData> {
-  const shelves = await prisma.libraryBook.groupBy({
-    by: ["rackNumber", "shelfNumber", "locationColor"],
-    _count: { id: true },
-    _sum: { availableCopies: true },
-    where: { rackNumber: { not: null } },
-    orderBy: [{ rackNumber: "asc" }, { shelfNumber: "asc" }],
-  });
-
-  const categoryData = await prisma.libraryBook.groupBy({
-    by: ["rackNumber", "shelfNumber", "category"],
-    _count: { id: true },
-    where: { rackNumber: { not: null } },
-    orderBy: [{ rackNumber: "asc" }, { shelfNumber: "asc" }, { _count: { id: "desc" } }],
-  });
+  // Run all 4 independent queries concurrently instead of sequentially
+  // (cuts cold latency by ~4× over high-RTT database links).
+  const [shelves, categoryData, shelfBooks, unassignedBooks] = await Promise.all([
+    prisma.libraryBook.groupBy({
+      by: ["rackNumber", "shelfNumber", "locationColor"],
+      _count: { id: true },
+      _sum: { availableCopies: true },
+      where: { rackNumber: { not: null } },
+      orderBy: [{ rackNumber: "asc" }, { shelfNumber: "asc" }],
+    }),
+    prisma.libraryBook.groupBy({
+      by: ["rackNumber", "shelfNumber", "category"],
+      _count: { id: true },
+      where: { rackNumber: { not: null } },
+      orderBy: [{ rackNumber: "asc" }, { shelfNumber: "asc" }, { _count: { id: "desc" } }],
+    }),
+    prisma.libraryBook.findMany({
+      where: { rackNumber: { not: null } },
+      orderBy: [{ status: "asc" }, { title: "asc" }],
+      select: {
+        rackNumber: true,
+        shelfNumber: true,
+        title: true,
+        author: true,
+        coverImage: true,
+        status: true,
+        barcode: true,
+      },
+    }),
+    prisma.libraryBook.count({ where: { rackNumber: null } }),
+  ]);
 
   const shelfCategoryMap: Record<string, { name: string; count: number }[]> = {};
   for (const c of categoryData) {
@@ -56,20 +73,6 @@ export async function getShelvesDisplay(coverCap = 20): Promise<ShelvesDisplayDa
     if (!shelfCategoryMap[key]) shelfCategoryMap[key] = [];
     shelfCategoryMap[key].push({ name: c.category, count: c._count.id });
   }
-
-  const shelfBooks = await prisma.libraryBook.findMany({
-    where: { rackNumber: { not: null } },
-    orderBy: [{ status: "asc" }, { title: "asc" }],
-    select: {
-      rackNumber: true,
-      shelfNumber: true,
-      title: true,
-      author: true,
-      coverImage: true,
-      status: true,
-      barcode: true,
-    },
-  });
 
   const shelfBooksMap: Record<string, ShelfDisplayBook[]> = {};
   for (const b of shelfBooks) {
@@ -109,7 +112,7 @@ export async function getShelvesDisplay(coverCap = 20): Promise<ShelvesDisplayDa
       totalShelves: shelves.length,
       totalBooks,
       totalAvailable,
-      unassignedBooks: await prisma.libraryBook.count({ where: { rackNumber: null } }),
+      unassignedBooks,
     },
   };
 }

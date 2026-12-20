@@ -44,6 +44,7 @@ import {
   sendDesktopNotification,
 } from "@/lib/notification-sound";
 import { cn } from "@/lib/utils";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 
 interface ScanWindow {
   id: string;
@@ -202,15 +203,21 @@ function ScheduleTimelineBar({
 }
 
 export default function AdminAttendanceSchedulePage() {
+  const cachedSchedule = useMemo(() => getCachedData<{
+    windows?: ScanWindow[];
+    classes?: ClassItem[];
+    teachers?: TeacherItem[];
+    devices?: BiometricDeviceItem[];
+  }>("admin_attendance_schedule_v1"), []);
   const [activeTab, setActiveTab] = useState<"HIKVISION" | "MANUAL">("HIKVISION");
   const [audienceFilter, setAudienceFilter] = useState<"ALL" | "STUDENT" | "TEACHER" | "BOTH">("ALL");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedSchedule?.windows);
 
   // Scan Windows state
-  const [windows, setWindows] = useState<ScanWindow[]>([]);
-  const [classes, setClasses] = useState<ClassItem[]>([]);
-  const [teachers, setTeachers] = useState<TeacherItem[]>([]);
-  const [devices, setDevices] = useState<BiometricDeviceItem[]>([]);
+  const [windows, setWindows] = useState<ScanWindow[]>(() => cachedSchedule?.windows || []);
+  const [classes, setClasses] = useState<ClassItem[]>(() => cachedSchedule?.classes || []);
+  const [teachers, setTeachers] = useState<TeacherItem[]>(() => cachedSchedule?.teachers || []);
+  const [devices, setDevices] = useState<BiometricDeviceItem[]>(() => cachedSchedule?.devices || []);
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [loadingTeachers, setLoadingTeachers] = useState(false);
   const [windowModalOpen, setWindowModalOpen] = useState(false);
@@ -266,21 +273,23 @@ export default function AdminAttendanceSchedulePage() {
     }
   }, []);
 
-  // Fetch Attendance Windows
-  const fetchWindows = useCallback(async () => {
+  // Fetch Attendance Windows (silent mode avoids wiping the screen into a spinner on background polls)
+  const fetchWindows = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading((prev) => (getCachedData<any>("admin_attendance_schedule_v1")?.windows ? false : prev));
       const res = await fetch("/api/admin/attendance/schedule/windows", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
           setWindows(json.data);
+          const prevCache = getCachedData<any>("admin_attendance_schedule_v1") || {};
+          setCachedData("admin_attendance_schedule_v1", { ...prevCache, windows: json.data });
         }
       }
     } catch {
-      toast({ title: "Failed to load attendance windows", variant: "destructive" });
+      if (!silent) toast({ title: "Failed to load attendance windows", variant: "destructive" });
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -293,20 +302,23 @@ export default function AdminAttendanceSchedulePage() {
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           setTeachers(json.data);
+          const prevCache = getCachedData<any>("admin_attendance_schedule_v1") || {};
+          setCachedData("admin_attendance_schedule_v1", { ...prevCache, teachers: json.data });
           return;
         }
       }
       // Immediate fallback to /api/admin/leave/faculty/members
       const fb = await fetch("/api/admin/leave/faculty/members").then((r) => r.json()).catch(() => null);
       if (fb?.success && Array.isArray(fb.data) && fb.data.length > 0) {
-        setTeachers(
-          fb.data.map((t: any) => ({
-            id: t.id,
-            name: t.name || `${t.firstName || ""} ${t.lastName || ""}`.trim(),
-            email: t.email || "",
-            department: t.department || "Faculty",
-          }))
-        );
+        const mapped = fb.data.map((t: any) => ({
+          id: t.id,
+          name: t.name || `${t.firstName || ""} ${t.lastName || ""}`.trim(),
+          email: t.email || "",
+          department: t.department || "Faculty",
+        }));
+        setTeachers(mapped);
+        const prevCache = getCachedData<any>("admin_attendance_schedule_v1") || {};
+        setCachedData("admin_attendance_schedule_v1", { ...prevCache, teachers: mapped });
       }
     } catch {
       // silent fallback
@@ -322,7 +334,10 @@ export default function AdminAttendanceSchedulePage() {
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data?.classes) {
-          setClasses(json.data.classes || []);
+          const list = json.data.classes || [];
+          setClasses(list);
+          const prevCache = getCachedData<any>("admin_attendance_schedule_v1") || {};
+          setCachedData("admin_attendance_schedule_v1", { ...prevCache, classes: list });
         }
       }
     } catch {
@@ -340,6 +355,8 @@ export default function AdminAttendanceSchedulePage() {
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           setDevices(json.data);
+          const prevCache = getCachedData<any>("admin_attendance_schedule_v1") || {};
+          setCachedData("admin_attendance_schedule_v1", { ...prevCache, devices: json.data });
           return;
         }
       }
@@ -349,6 +366,8 @@ export default function AdminAttendanceSchedulePage() {
         const bioJson = await bioRes.json();
         if (bioJson.success && Array.isArray(bioJson.data) && bioJson.data.length > 0) {
           setDevices(bioJson.data);
+          const prevCache = getCachedData<any>("admin_attendance_schedule_v1") || {};
+          setCachedData("admin_attendance_schedule_v1", { ...prevCache, devices: bioJson.data });
           return;
         }
       }
@@ -361,7 +380,7 @@ export default function AdminAttendanceSchedulePage() {
 
   const loadData = useCallback(() => {
     // Fire all fetches in parallel immediately without blocking each other
-    fetchWindows();
+    fetchWindows(Boolean(getCachedData<any>("admin_attendance_schedule_v1")?.windows));
     fetchTeachers();
     fetchDevices();
     fetchClasses();
@@ -369,9 +388,9 @@ export default function AdminAttendanceSchedulePage() {
 
   useEffect(() => {
     loadData();
-    // Auto-polling every 45 seconds when visible for schedule state synchronization
+    // Auto-polling silently every 45 seconds when visible for schedule state synchronization
     const timer = setInterval(() => {
-      if (!document.hidden) fetchWindows();
+      if (!document.hidden) fetchWindows(true);
     }, 45000);
     return () => clearInterval(timer);
   }, [loadData, fetchWindows]);
@@ -786,7 +805,7 @@ export default function AdminAttendanceSchedulePage() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={fetchWindows}
+            onClick={() => fetchWindows(false)}
             className="text-xs text-gray-600 hover:text-gray-900"
           >
             <RefreshCw className="w-3.5 h-3.5 mr-1" />

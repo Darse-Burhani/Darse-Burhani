@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>Darse Burhani — 2027 VPS Architecture &amp; Upgrade Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --obsidian: #110e0b;
+      --charcoal: #191512;
+      --card: #221c16;
+      --card-border: rgba(243, 184, 51, 0.34);
+      --cream: #faf7f0;
+      --cream-soft: #e6dfd1;
+      --muted: #b5a892;
+      --espresso: #221c12;
+      --gold: #f3b833;
+      --gold-bright: #ffd873;
+      --gold-deep: #c59b27;
+      --amber: #d97706;
+      --alert: #d95d39;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: var(--cream);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--obsidian);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    .display {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .gold {
+      color: var(--gold);
+    }
+
+    .gold-bright {
+      color: var(--gold-bright);
+    }
+
+    /* Subtle Fatimi geometric pattern background (zero neon, zero green) */
+    .girih-bg {
+      background-color: var(--obsidian);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% 18%, rgba(243, 184, 51, 0.14), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 80% 90%, rgba(197, 155, 39, 0.08), transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f3b833' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cream-band {
+      background: linear-gradient(155deg, #faf7f0 0%, #f1eadb 100%);
+      color: var(--espresso);
+    }
+
+    /* Common Header Strip */
+    .scene-header {
+      width: 1760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 30px;
+      border-radius: 20px;
+      background: rgba(25, 21, 18, 0.92);
+      border: 1.5px solid var(--card-border);
+    }
+
+    .scene-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(243, 184, 51, 0.14);
+      border: 1.5px solid rgba(243, 184, 51, 0.5);
+      color: var(--gold-bright);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-solid {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge-alert {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(217, 93, 57, 0.2);
+      border: 1.5px solid rgba(217, 93, 57, 0.7);
+      color: #ffb199;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .stage-pad {
+      display: flex;
+      flex-direction: column;
+      padding: 44px 80px;
+      gap: 30px;
+    }
+
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 110px;
+      gap: 28px;
+    }
+
+    .emblem-box {
+      width: 148px;
+      height: 148px;
+      border-radius: 36px;
+      background: var(--cream);
+      border: 3px solid var(--gold);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .emblem-box img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+    }
+
+    .hero-title {
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--cream);
+      max-width: 1480px;
+    }
+
+    .hero-sub {
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--cream-soft);
+      max-width: 1280px;
+      line-height: 1.35;
+    }
+
+    .section-title {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--cream);
+    }
+
+    /* Footer Progress Strip */
+    .footer-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+      width: 0px;
+    }
+
+    /* Scene 2: Before Bottleneck Cards */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      width: 1760px;
+      margin: 0 auto;
+    }
+
+    .pain-card {
+      background: var(--card);
+      border: 2px solid rgba(217, 93, 57, 0.45);
+      border-radius: 26px;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .pain-metric {
+      font-size: 68px;
+      font-weight: 900;
+      color: #ff9c7d;
+      line-height: 1;
+    }
+
+    .pain-label {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .pain-desc {
+      font-size: 24px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .meter-fill-alert {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber), var(--alert));
+      width: 0%;
+    }
+
+    .meter-fill-gold {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+      width: 0%;
+    }
+
+    /* Scene 3: Architecture Diagram Nodes */
+    .arch-wrap {
+      position: relative;
+      width: 1760px;
+      height: 760px;
+      margin: 0 auto;
+      border-radius: 28px;
+      background: rgba(25, 21, 18, 0.72);
+      border: 1.5px solid var(--card-border);
+      overflow: hidden;
+    }
+
+    .arch-node {
+      position: absolute;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .arch-node.vps-frame {
+      background: rgba(34, 28, 18, 0.55);
+      border: 2px dashed rgba(243, 184, 51, 0.65);
+      box-shadow: none;
+      justify-content: flex-start;
+      padding: 20px 26px;
+    }
+
+    .arch-node.soft {
+      border-color: rgba(243, 184, 51, 0.45);
+      background: #1d1813;
+    }
+
+    .arch-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--cream);
+      line-height: 1.15;
+    }
+
+    .arch-sub {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .arch-meta {
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    /* Scene 4: PC Off vs 24/7 Live */
+    .pcoff-grid {
+      width: 1760px;
+      height: 740px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 560px 1fr;
+      gap: 36px;
+      align-items: stretch;
+    }
+
+    .pc-panel {
+      background: #181410;
+      border: 2px solid rgba(181, 168, 146, 0.28);
+      border-radius: 28px;
+      padding: 46px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 24px;
+    }
+
+    .live-services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .service-card {
+      background: var(--card);
+      border: 2px solid rgba(243, 184, 51, 0.55);
+      border-radius: 24px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    .service-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .service-status {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .service-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .service-desc {
+      font-size: 21px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Scene 5: Speed Bars */
+    .bench-list {
+      width: 1760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .bench-row {
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 36px;
+      display: grid;
+      grid-template-columns: 380px 1fr 290px;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .bench-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .bench-sub {
+      font-size: 20px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .bench-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-line {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bar-tag {
+      width: 82px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bench-win {
+      text-align: right;
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+
+    .bench-win span {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Scene 6: Displays Showcase */
+    .display-grid {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .display-card {
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 26px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 342px;
+      justify-content: space-between;
+    }
+
+    .display-preview {
+      height: 168px;
+      border-radius: 18px;
+      background: #14100c;
+      border: 1.5px solid rgba(243, 184, 51, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .display-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .display-desc {
+      font-size: 20px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Scene 7: Budget & Finale */
+    .budget-compare {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 36px;
+      width: 1620px;
+      margin-top: 10px;
+    }
+
+    .budget-box {
+      border-radius: 30px;
+      padding: 40px 44px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .budget-old {
+      background: #1b1613;
+      border: 2px solid rgba(217, 93, 57, 0.45);
+    }
+
+    .budget-new {
+      background: linear-gradient(145deg, #2b2214 0%, #1c1610 100%);
+      border: 3px solid var(--gold);
+      box-shadow: 0 28px 80px rgba(243, 184, 51, 0.16);
+    }
+
+    .price-old {
+      font-size: 62px;
+      font-weight: 900;
+      color: #ff9c7d;
+      text-decoration: line-through;
+      text-decoration-thickness: 5px;
+    }
+
+    .price-new {
+      font-size: 74px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+
+    .budget-bullets {
+      font-size: 24px;
+      color: var(--cream-soft);
+      line-height: 1.55;
+      list-style: none;
+    }
+
+    .budget-bullets li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot-gold {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .dot-alert {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--alert);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="36" data-fps="30">
+    <!-- Audio Layer -->
+    <audio
+      id="bg-music"
+      data-start="0"
+      data-duration="36"
+      data-track-index="10"
+      data-volume="0.24"
+      data-fade-in="0.6"
+      data-fade-out="2.0"
+      src="assets/music/bg.mp3"
+    ></audio>
+    <audio id="sfx-open" data-start="0.15" data-duration="0.11" data-track-index="11" data-volume="0.55" src="assets/sfx/drop.ogg"></audio>
+    <audio id="sfx-s2" data-start="4.0" data-duration="0.18" data-track-index="12" data-volume="0.52" src="assets/sfx/impact.ogg"></audio>
+    <audio id="sfx-s3" data-start="9.5" data-duration="0.18" data-track-index="13" data-volume="0.55" src="assets/sfx/impact.ogg"></audio>
+    <audio id="sfx-s4" data-start="16.5" data-duration="0.11" data-track-index="14" data-volume="0.52" src="assets/sfx/drop.ogg"></audio>
+    <audio id="sfx-s5" data-start="22.0" data-duration="0.02" data-track-index="15" data-volume="0.55" src="assets/sfx/click.ogg"></audio>
+    <audio id="sfx-s6" data-start="26.5" data-duration="0.11" data-track-index="16" data-volume="0.52" src="assets/sfx/drop.ogg"></audio>
+    <audio id="sfx-s7" data-start="31.5" data-duration="1.48" data-track-index="17" data-volume="0.60" src="assets/sfx/bell.ogg"></audio>
+
+    <!-- ═══════════════ SCENE 1: HERO HOOK (0.0s – 4.0s) ═══════════════ -->
+    <section id="scene-1" class="clip girih-bg center-stage" data-start="0" data-duration="4.0">
+      <div class="emblem-box" id="s1-logo">
+        <img src="assets/logo.png" alt="Darse Burhani Logo" />
+      </div>
+      <div class="scene-pill" id="s1-pill">2027 Infrastructure &amp; Display Proposal</div>
+      <h1 class="hero-title display" id="s1-title">
+        Darse Burhani · <span class="gold">One Fast VPS.</span><br />
+        Zero Cloud Limits.
+      </h1>
+      <p class="hero-sub" id="s1-sub">
+        Replacing Northflank &amp; Supabase with a 24/7 Mumbai VPS —<br />
+        faster, cheaper, and fully live even when your PC shuts down.
+      </p>
+    </section>
+
+    <!-- ═══════════════ SCENE 2: BEFORE — 2026 BOTTLENECKS (4.0s – 9.5s) ═══════════════ -->
+    <section id="scene-2" class="clip girih-bg stage-pad" data-start="4.0" data-duration="5.5">
+      <div class="scene-header" id="s2-hdr">
+        <div class="section-title display">Today's 2026 <span style="color:#ff9c7d">Bottlenecks</span></div>
+        <span class="badge-alert">Before Upgrade</span>
+      </div>
+      <div class="pain-grid">
+        <div class="pain-card" id="p-card-1">
+          <div class="pain-metric mono">512 MB</div>
+          <div class="pain-label display">Northflank Container Ceiling</div>
+          <div class="pain-desc">Express + WhatsApp Baileys + Excel/PDF exports + Schedulers share a 320 MB V8 heap — high crash risk.</div>
+          <div class="meter-track"><div class="meter-fill-alert" id="pm-1"></div></div>
+        </div>
+        <div class="pain-card" id="p-card-2">
+          <div class="pain-metric mono">500 MB</div>
+          <div class="pain-label display">Supabase Free DB Cap</div>
+          <div class="pain-desc">Raw uploaded photos stored as BYTEA blobs inside Postgres plus max 5–15 pooled connections on port 5432.</div>
+          <div class="meter-track"><div class="meter-fill-alert" id="pm-2"></div></div>
+        </div>
+        <div class="pain-card" id="p-card-3">
+          <div class="pain-metric mono">317 MB</div>
+          <div class="pain-label display">Uncompressed Media Bloat</div>
+          <div class="pain-desc">Duplicated uploads (115 MB + 75 MB) &amp; unreferenced Quran files slow every deploy and mobile login.</div>
+          <div class="meter-track"><div class="meter-fill-alert" id="pm-3"></div></div>
+        </div>
+        <div class="pain-card" id="p-card-4">
+          <div class="pain-metric mono">483 vs 1</div>
+          <div class="pain-label display">Raw fetch() vs React Query</div>
+          <div class="pain-desc">Zero client caching means repeated DB hits on every tab switch; 343 KB single CSS + 733 KB Three.js bundle.</div>
+          <div class="meter-track"><div class="meter-fill-alert" id="pm-4"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 3: 2027 ONE-VPS ARCHITECTURE (9.5s – 16.5s) ═══════════════ -->
+    <section id="scene-3" class="clip girih-bg stage-pad" data-start="9.5" data-duration="7.0">
+      <div class="scene-header" id="s3-hdr">
+        <div class="section-title display">How the <span class="gold">2027 Site Works</span></div>
+        <span class="badge-solid">Single Mumbai VPS</span>
+      </div>
+
+      <div class="arch-wrap" id="s3-arch">
+        <!-- SVG Connection Paths & Animated Gold Pulses -->
+        <svg width="1760" height="760" viewBox="0 0 1760 760" style="position:absolute; inset:0; pointer-events:none;">
+          <defs>
+            <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f3b833" />
+            </marker>
+          </defs>
+          <!-- Users -> Vercel -->
+          <path d="M 308 155 L 364 155" stroke="#f3b833" stroke-opacity="0.55" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <!-- Vercel -> Caddy -->
+          <path d="M 618 155 L 690 250" stroke="#f3b833" stroke-opacity="0.55" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <!-- Hikvision -> Caddy -->
+          <path d="M 308 420 L 690 315" stroke="#f3b833" stroke-opacity="0.7" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <!-- TVs -> Caddy -->
+          <path d="M 308 615 L 690 365" stroke="#ffd873" stroke-opacity="0.5" stroke-width="3" fill="none" stroke-dasharray="8 6" marker-end="url(#arrowGold)" />
+          <!-- Caddy -> API -->
+          <path d="M 920 285 L 1000 220" stroke="#f3b833" stroke-opacity="0.65" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <!-- Caddy -> NVMe Uploads -->
+          <path d="M 920 355 L 1000 415" stroke="#f3b833" stroke-opacity="0.65" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <!-- API -> PgBouncer/PG -->
+          <path d="M 1295 210 L 1375 210" stroke="#f3b833" stroke-opacity="0.75" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <!-- API -> Valkey -->
+          <path d="M 1295 265 L 1375 375" stroke="#ffd873" stroke-opacity="0.55" stroke-width="3" fill="none" marker-end="url(#arrowGold)" />
+          <!-- VPS -> Cloudflare R2 Backups -->
+          <path d="M 1515 470 L 1515 565" stroke="#f3b833" stroke-opacity="0.7" stroke-width="3.5" fill="none" marker-end="url(#arrowGold)" />
+          <path d="M 1145 495 L 1380 615" stroke="#f3b833" stroke-opacity="0.5" stroke-width="3" fill="none" stroke-dasharray="8 6" marker-end="url(#arrowGold)" />
+
+          <!-- Animated Signal Dots -->
+          <circle id="pulse-1" r="8" fill="#ffd873" cx="290" cy="155" />
+          <circle id="pulse-2" r="8" fill="#f3b833" cx="290" cy="420" />
+          <circle id="pulse-3" r="8" fill="#ffd873" cx="920" cy="285" />
+          <circle id="pulse-4" r="8" fill="#ffd873" cx="1295" cy="210" />
+          <circle id="pulse-5" r="8" fill="#f3b833" cx="1515" cy="470" />
+        </svg>
+
+        <!-- Left Column: Clients & Devices -->
+        <div class="arch-node" id="n-users" style="left:36px; top:76px; width:272px; height:158px;">
+          <div class="arch-title display">Phones &amp; Desktops</div>
+          <div class="arch-sub">Students · Faculty · Parents</div>
+          <div class="arch-meta">React Query + PWA</div>
+        </div>
+
+        <div class="arch-node" id="n-hik" style="left:36px; top:340px; width:272px; height:152px; border-color:#ffd873;">
+          <div class="arch-title display">Hikvision MinMoe</div>
+          <div class="arch-sub mono">192.168.0.4 / .5</div>
+          <div class="arch-meta">Direct HTTPS 443 Push</div>
+        </div>
+
+        <div class="arch-node soft" id="n-tv" style="left:36px; top:544px; width:272px; height:148px;">
+          <div class="arch-title display">TVs &amp; Projectors</div>
+          <div class="arch-sub">Library · Gate · Class</div>
+          <div class="arch-meta">Live SSE · $0/mo SaaS</div>
+        </div>
+
+        <!-- Vercel Edge -->
+        <div class="arch-node" id="n-vercel" style="left:366px; top:76px; width:252px; height:158px;">
+          <div class="arch-title display">Vercel Edge SPA</div>
+          <div class="arch-sub">Free Global CDN</div>
+          <div class="arch-meta">Serves UI instantly</div>
+        </div>
+
+        <!-- VPS Container Boundary -->
+        <div class="arch-node vps-frame" id="n-vps-box" style="left:655px; top:48px; width:1060px; height:472px;">
+          <div class="display" style="font-size:19px; font-weight:800; color:#ffd873; letter-spacing:0.06em; text-transform:uppercase; white-space:nowrap;">
+            Hostinger KVM 2 · Mumbai · 2 vCPU · 8 GB RAM · 100 GB NVMe · Docker Compose
+          </div>
+        </div>
+
+        <!-- Caddy -->
+        <div class="arch-node" id="n-caddy" style="left:690px; top:225px; width:232px; height:170px;">
+          <div class="arch-title display">Caddy Proxy</div>
+          <div class="arch-sub">Auto SSL + HTTP/3</div>
+          <div class="arch-meta">Zstd/Gzip · Zero-buffer SSE · Static NVMe</div>
+        </div>
+
+        <!-- API -->
+        <div class="arch-node" id="n-api" style="left:1002px; top:128px; width:292px; height:175px;">
+          <div class="arch-title display">Express API + SSE</div>
+          <div class="arch-sub mono">2 GB Heap (was 320MB)</div>
+          <div class="arch-meta">Auth · Attendance · Hifz · Library · Isolated WA Bot</div>
+        </div>
+
+        <!-- Uploads NVMe -->
+        <div class="arch-node soft" id="n-files" style="left:1002px; top:348px; width:292px; height:138px;">
+          <div class="arch-title display">/srv/darse/uploads</div>
+          <div class="arch-sub">WebP NVMe Volume</div>
+          <div class="arch-meta">Served straight by Caddy (bypasses Node!)</div>
+        </div>
+
+        <!-- PgBouncer + Postgres 16 -->
+        <div class="arch-node" id="n-pg" style="left:1378px; top:128px; width:298px; height:175px;">
+          <div class="arch-title display">PostgreSQL 16</div>
+          <div class="arch-sub mono">PgBouncer · 0.2 ms</div>
+          <div class="arch-meta">40+ GB NVMe · No 500 MB cap · Indexed</div>
+        </div>
+
+        <!-- Valkey -->
+        <div class="arch-node soft" id="n-valkey" style="left:1378px; top:338px; width:298px; height:148px;">
+          <div class="arch-title display">Valkey + Uptime Kuma</div>
+          <div class="arch-sub">Shared Cache &amp; Alerts</div>
+          <div class="arch-meta">Instant alerts if any service drops</div>
+        </div>
+
+        <!-- Cloudflare R2 Offsite -->
+        <div class="arch-node" id="n-r2" style="left:1270px; top:565px; width:445px; height:136px; border-color:#ffd873;">
+          <div class="arch-title display">Cloudflare R2 Off-Site Backups</div>
+          <div class="arch-sub">10 GB Free · $0 Egress · Encrypted</div>
+          <div class="arch-meta">Nightly 02:30 IST pg_dump + uploads archive (30d)</div>
+        </div>
+
+        <!-- Bottom Left Caption -->
+        <div style="position:absolute; left:368px; top:606px; width:820px; color:#e6dfd1; font-size:24px; font-weight:600; line-height:1.35;">
+          <span class="gold">Result:</span> API, Database, Cache &amp; Files live on the <span class="gold-bright">same NVMe box in Mumbai</span> — zero cloud hops, zero OOM crashes.
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 4: PC OFF? STILL LIVE 24/7 (16.5s – 22.0s) ═══════════════ -->
+    <section id="scene-4" class="clip girih-bg stage-pad" data-start="16.5" data-duration="5.5">
+      <div class="scene-header" id="s4-hdr">
+        <div class="section-title display">When Your PC <span class="gold">Shuts Down</span></div>
+        <span class="badge-solid">100% Live 24/7</span>
+      </div>
+
+      <div class="pcoff-grid">
+        <div class="pc-panel" id="s4-pc">
+          <svg width="144" height="144" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="52" stroke="#6b5f4b" stroke-width="4" stroke-dasharray="10 8" />
+            <path d="M60 28V58" stroke="#d95d39" stroke-width="8" stroke-linecap="round" />
+            <path d="M39 40A30 30 0 1 0 81 40" stroke="#d95d39" stroke-width="8" stroke-linecap="round" />
+          </svg>
+          <div class="display" style="font-size:48px; font-weight:900; color:#e6dfd1;">Admin PC<br /><span style="color:#ff9c7d;">POWERED OFF</span></div>
+          <div style="font-size:24px; color:#b5a892; line-height:1.4;">
+            No local server needed.<br />Only campus Wi-Fi &amp; Hikvision terminals need power (use a small UPS).
+          </div>
+        </div>
+
+        <div class="live-services-grid">
+          <div class="service-card" id="sc-1">
+            <div class="service-top">
+              <div class="service-name display">Web &amp; Mobile Portals</div>
+              <span class="service-status">LIVE 24/7</span>
+            </div>
+            <div class="service-desc">Admin, Faculty, Talabat &amp; Parent portals stay instant from anywhere.</div>
+          </div>
+          <div class="service-card" id="sc-2">
+            <div class="service-top">
+              <div class="service-name display">Hikvision Attendance</div>
+              <span class="service-status">LIVE 24/7</span>
+            </div>
+            <div class="service-desc">MinMoe terminals push scans directly via HTTPS 443 to your VPS webhook.</div>
+          </div>
+          <div class="service-card" id="sc-3">
+            <div class="service-top">
+              <div class="service-name display">All Files &amp; PDFs</div>
+              <span class="service-status">LIVE 24/7</span>
+            </div>
+            <div class="service-desc">Avatars, book covers &amp; Tilawat PDFs stream fast off VPS NVMe storage.</div>
+          </div>
+          <div class="service-card" id="sc-4">
+            <div class="service-top">
+              <div class="service-name display">WhatsApp Bot &amp; Alerts</div>
+              <span class="service-status">LIVE 24/7</span>
+            </div>
+            <div class="service-desc">Isolated Baileys container keeps multi-device messaging online cleanly.</div>
+          </div>
+          <div class="service-card" id="sc-5">
+            <div class="service-top">
+              <div class="service-name display">Emails &amp; Sheet Sync</div>
+              <span class="service-status">LIVE 24/7</span>
+            </div>
+            <div class="service-desc">Nightly attendance reconciliation, leave emails &amp; daily Google Sheet sync.</div>
+          </div>
+          <div class="service-card" id="sc-6">
+            <div class="service-top">
+              <div class="service-name display">Campus TVs &amp; Kiosks</div>
+              <span class="service-status">LIVE 24/7</span>
+            </div>
+            <div class="service-desc">Library TV, Projector remote &amp; Gate display update live over SSE.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 5: SPEED GAINS (22.0s – 26.5s) ═══════════════ -->
+    <section id="scene-5" class="clip girih-bg stage-pad" data-start="22.0" data-duration="4.5">
+      <div class="scene-header" id="s5-hdr">
+        <div class="section-title display">Measured <span class="gold">Performance Impact</span></div>
+        <span class="badge-solid">Before → After</span>
+      </div>
+
+      <div class="bench-list">
+        <div class="bench-row" id="br-1">
+          <div>
+            <div class="bench-name display">API ↔ Database Latency</div>
+            <div class="bench-sub">Same-VPS NVMe vs remote cloud hop</div>
+          </div>
+          <div class="bench-bars">
+            <div class="bar-line"><span class="bar-tag">2026</span><div class="bar-track"><div class="meter-fill-alert" id="bf-1a"></div></div></div>
+            <div class="bar-line"><span class="bar-tag gold">2027</span><div class="bar-track"><div class="meter-fill-gold" id="bf-1b"></div></div></div>
+          </div>
+          <div class="bench-win mono">0.2 ms<span>was 45–180 ms</span></div>
+        </div>
+
+        <div class="bench-row" id="br-2">
+          <div>
+            <div class="bench-name display">Average Photo Size</div>
+            <div class="bench-sub">Sharp WebP resize vs raw JPEGs</div>
+          </div>
+          <div class="bench-bars">
+            <div class="bar-line"><span class="bar-tag">2026</span><div class="bar-track"><div class="meter-fill-alert" id="bf-2a"></div></div></div>
+            <div class="bar-line"><span class="bar-tag gold">2027</span><div class="bar-track"><div class="meter-fill-gold" id="bf-2b"></div></div></div>
+          </div>
+          <div class="bench-win mono">~18 KB<span>was ~591 KB (96%↓)</span></div>
+        </div>
+
+        <div class="bench-row" id="br-3">
+          <div>
+            <div class="bench-name display">Server RAM Headroom</div>
+            <div class="bench-sub">Hostinger KVM 2 vs Northflank 512 MB</div>
+          </div>
+          <div class="bench-bars">
+            <div class="bar-line"><span class="bar-tag">2026</span><div class="bar-track"><div class="meter-fill-alert" id="bf-3a"></div></div></div>
+            <div class="bar-line"><span class="bar-tag gold">2027</span><div class="bar-track"><div class="meter-fill-gold" id="bf-3b"></div></div></div>
+          </div>
+          <div class="bench-win mono">8 GB<span>16× more memory</span></div>
+        </div>
+
+        <div class="bench-row" id="br-4">
+          <div>
+            <div class="bench-name display">Client Data Caching</div>
+            <div class="bench-sub">React Query vs 483 raw fetch() calls</div>
+          </div>
+          <div class="bench-bars">
+            <div class="bar-line"><span class="bar-tag">2026</span><div class="bar-track"><div class="meter-fill-alert" id="bf-4a"></div></div></div>
+            <div class="bar-line"><span class="bar-tag gold">2027</span><div class="bar-track"><div class="meter-fill-gold" id="bf-4b"></div></div></div>
+          </div>
+          <div class="bench-win mono">50%+↓<span>fewer API requests</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 6: UNIQUE DISPLAYS (26.5s – 31.5s) ═══════════════ -->
+    <section id="scene-6" class="clip girih-bg stage-pad" data-start="26.5" data-duration="5.0">
+      <div class="scene-header" id="s6-hdr">
+        <div class="section-title display">Unique 2027 <span class="gold">Fatimi Displays</span></div>
+        <span class="badge-solid">$0/mo Signage Software</span>
+      </div>
+
+      <div class="display-grid">
+        <div class="display-card" id="dc-1">
+          <div class="display-preview">
+            <svg width="260" height="120" viewBox="0 0 260 120">
+              <rect x="10" y="10" width="240" height="100" rx="14" fill="#221c16" stroke="#f3b833" stroke-width="2" />
+              <rect x="26" y="26" width="120" height="14" rx="7" fill="#f3b833" />
+              <rect x="26" y="52" width="150" height="10" rx="5" fill="#6b5f4b" />
+              <rect x="26" y="72" width="100" height="10" rx="5" fill="#6b5f4b" />
+              <rect x="192" y="28" width="42" height="42" rx="6" fill="#faf7f0" />
+              <rect x="198" y="34" width="12" height="12" fill="#191512" />
+              <rect x="216" y="34" width="12" height="12" fill="#191512" />
+              <rect x="198" y="52" width="12" height="12" fill="#191512" />
+              <rect x="192" y="80" width="42" height="12" rx="6" fill="#c59b27" />
+            </svg>
+          </div>
+          <div class="display-name display">Maktabat Smart TV 2.0</div>
+          <div class="display-desc">Live SSE arrivals, Hijri ribbon, QR lookup &amp; burn-in protection.</div>
+        </div>
+
+        <div class="display-card" id="dc-2">
+          <div class="display-preview">
+            <svg width="260" height="120" viewBox="0 0 260 120">
+              <rect x="18" y="16" width="152" height="88" rx="10" fill="#faf7f0" stroke="#f3b833" stroke-width="2" />
+              <rect x="34" y="34" width="120" height="8" rx="4" fill="#221c12" />
+              <rect x="34" y="52" width="102" height="8" rx="4" fill="#c59b27" />
+              <rect x="34" y="70" width="114" height="8" rx="4" fill="#6b5f4b" />
+              <rect x="194" y="22" width="44" height="76" rx="10" fill="#221c16" stroke="#ffd873" stroke-width="2.5" />
+              <circle cx="216" cy="52" r="10" fill="#f3b833" />
+              <rect x="206" y="72" width="20" height="6" rx="3" fill="#6b5f4b" />
+            </svg>
+          </div>
+          <div class="display-name display">Projector + Phone Remote</div>
+          <div class="display-desc">Crisp WebP pages; teachers flip slides from their phone QR.</div>
+        </div>
+
+        <div class="display-card" id="dc-3">
+          <div class="display-preview">
+            <svg width="260" height="120" viewBox="0 0 260 120">
+              <circle cx="72" cy="60" r="36" fill="none" stroke="#f3b833" stroke-width="3" stroke-opacity="0.4" />
+              <circle cx="72" cy="60" r="22" fill="#f3b833" fill-opacity="0.2" stroke="#ffd873" stroke-width="3" />
+              <circle cx="72" cy="60" r="8" fill="#ffd873" />
+              <rect x="128" y="36" width="106" height="14" rx="7" fill="#faf7f0" />
+              <rect x="128" y="60" width="76" height="12" rx="6" fill="#c59b27" />
+              <rect x="128" y="80" width="90" height="8" rx="4" fill="#6b5f4b" />
+            </svg>
+          </div>
+          <div class="display-name display">Gate Telemetry Kiosk</div>
+          <div class="display-desc">Sub-150 ms golden welcome pulse on every biometric scan.</div>
+        </div>
+
+        <div class="display-card" id="dc-4">
+          <div class="display-preview">
+            <svg id="hifz-rosette" width="144" height="144" viewBox="-72 -72 144 144">
+              <circle cx="0" cy="0" r="16" fill="#f3b833" />
+              <circle cx="0" cy="0" r="56" fill="none" stroke="#c59b27" stroke-opacity="0.3" stroke-width="2" />
+              <g id="rosette-petals"></g>
+            </svg>
+          </div>
+          <div class="display-name display">30-Juz Hifz Rosette</div>
+          <div class="display-desc">Iconic pure-SVG Fatimi rosette tracking every memorized Juz.</div>
+        </div>
+
+        <div class="display-card" id="dc-5">
+          <div class="display-preview">
+            <svg width="260" height="120" viewBox="0 0 260 120">
+              <polygon points="130,18 222,48 130,78 38,48" fill="#2b2214" stroke="#f3b833" stroke-width="2" />
+              <polygon points="38,48 130,78 130,104 38,74" fill="#1d1710" stroke="#c59b27" stroke-width="2" />
+              <polygon points="222,48 130,78 130,104 222,74" fill="#241c13" stroke="#c59b27" stroke-width="2" />
+              <circle cx="130" cy="48" r="10" fill="#ffd873" />
+            </svg>
+          </div>
+          <div class="display-name display">3D Library Shelf 2.0</div>
+          <div class="display-desc">Lazy WebGL + 2D fallback &amp; gold availability heatmap.</div>
+        </div>
+
+        <div class="display-card" id="dc-6">
+          <div class="display-preview">
+            <svg width="260" height="120" viewBox="0 0 260 120">
+              <defs>
+                <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#332717" />
+                  <stop offset="100%" stop-color="#191512" />
+                </linearGradient>
+              </defs>
+              <rect x="38" y="16" width="184" height="88" rx="14" fill="url(#cardGrad)" stroke="#ffd873" stroke-width="2.5" />
+              <rect x="56" y="34" width="38" height="44" rx="8" fill="#faf7f0" />
+              <rect x="108" y="38" width="94" height="10" rx="5" fill="#ffd873" />
+              <rect x="108" y="56" width="66" height="8" rx="4" fill="#b5a892" />
+              <rect x="108" y="72" width="92" height="14" rx="3" fill="#faf7f0" />
+            </svg>
+          </div>
+          <div class="display-name display">Digital Talib Smart Card</div>
+          <div class="display-desc">Offline barcode/QR ID with gold holographic shimmer.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 7: BUDGET & CLOSING (31.5s – 36.0s) ═══════════════ -->
+    <section id="scene-7" class="clip girih-bg center-stage" data-start="31.5" data-duration="4.5">
+      <div class="emblem-box" id="s7-logo" style="width:118px; height:118px; border-radius:28px;">
+        <img src="assets/logo.png" alt="Darse Burhani Logo" style="width:94px; height:94px;" />
+      </div>
+      <h2 class="section-title display" id="s7-title" style="font-size:62px;">
+        Faster. Safer. <span class="gold">Dramatically Cheaper.</span>
+      </h2>
+
+      <div class="budget-compare">
+        <div class="budget-box budget-old" id="s7-old">
+          <div class="badge-alert" style="align-self:flex-start;">Paid Multi-Cloud Path</div>
+          <div class="price-old mono">₹5,000+/mo</div>
+          <ul class="budget-bullets">
+            <li><span class="dot-alert"></span>Supabase Pro + Northflank Paid + Vercel Pro</li>
+            <li><span class="dot-alert"></span>Paid digital signage fees per TV screen</li>
+            <li><span class="dot-alert"></span>Remote DB hop latency &amp; capped storage</li>
+          </ul>
+        </div>
+
+        <div class="budget-box budget-new" id="s7-new">
+          <div class="badge-solid" style="align-self:flex-start;">Recommended 2027 Plan</div>
+          <div class="price-new mono">~₹780–₹950/mo</div>
+          <ul class="budget-bullets">
+            <li><span class="dot-gold"></span>Hostinger KVM 2 Mumbai (8 GB RAM · 100 GB NVMe)</li>
+            <li><span class="dot-gold"></span>$0 Vercel Edge · $0 Caddy SSL · $0 R2 Backups</li>
+            <li><span class="dot-gold"></span>24/7 live even when your local PC is shut down</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="font-size:26px; font-weight:700; color:#e6dfd1;" id="s7-foot">
+        Darse Burhani · Mahad al-Zahra, Galiakot &nbsp;·&nbsp; <span class="gold-bright">Ready for 2027 Migration</span>
+      </div>
+    </section>
+
+    <div class="footer-progress" id="global-progress"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script>
+    // Populate 30-Juz Fatimi Hifz Rosette SVG petals dynamically
+    (function buildRosette() {
+      const group = document.getElementById("rosette-petals");
+      if (!group) return;
+      const NS = "http://www.w3.org/2000/svg";
+      for (let i = 0; i < 30; i++) {
+        const angle = (i / 30) * Math.PI * 2 - Math.PI / 2;
+        const r = i < 20 ? 44 : 40;
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        const petal = document.createElementNS(NS, "circle");
+        petal.setAttribute("cx", x.toFixed(1));
+        petal.setAttribute("cy", y.toFixed(1));
+        petal.setAttribute("r", i < 20 ? "5.2" : "4.2");
+        petal.setAttribute(
+          "fill",
+          i < 18 ? "#ffd873" : i < 24 ? "#c59b27" : "#4a3f2f"
+        );
+        group.appendChild(petal);
+      }
+    })();
+
+    const tl = gsap.timeline({ paused: true });
+
+    // Continuous global gold progress bar (0 -> 36s)
+    tl.fromTo("#global-progress", { width: "0px" }, { width: "1920px", duration: 36, ease: "none" }, 0);
+
+    // ── Scene 1: Hero Hook (0.0 – 4.0) ──
+    tl.fromTo("#s1-logo", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 0.1);
+    tl.fromTo("#s1-pill", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.25);
+    tl.fromTo("#s1-title", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.45);
+    tl.fromTo("#s1-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.75);
+
+    // ── Scene 2: Before Bottlenecks (4.0 – 9.5) ──
+    tl.fromTo("#s2-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.05);
+    tl.fromTo("#p-card-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.25);
+    tl.fromTo("#p-card-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.45);
+    tl.fromTo("#p-card-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.65);
+    tl.fromTo("#p-card-4", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.85);
+    tl.fromTo("#pm-1", { width: "0%" }, { width: "92%", duration: 0.9, ease: "power2.out" }, 4.7);
+    tl.fromTo("#pm-2", { width: "0%" }, { width: "86%", duration: 0.9, ease: "power2.out" }, 4.9);
+    tl.fromTo("#pm-3", { width: "0%" }, { width: "88%", duration: 0.9, ease: "power2.out" }, 5.1);
+    tl.fromTo("#pm-4", { width: "0%" }, { width: "95%", duration: 0.9, ease: "power2.out" }, 5.3);
+
+    // ── Scene 3: Architecture Diagram (9.5 – 16.5) ──
+    tl.fromTo("#s3-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 9.55);
+    tl.fromTo("#n-vps-box", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 9.7);
+    tl.fromTo(["#n-users", "#n-hik", "#n-tv"], { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, stagger: 0.1, ease: "power2.out" }, 9.8);
+    tl.fromTo("#n-vercel", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 10.05);
+    tl.fromTo("#n-caddy", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 10.25);
+    tl.fromTo(["#n-api", "#n-files"], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.12, ease: "power2.out" }, 10.45);
+    tl.fromTo(["#n-pg", "#n-valkey"], { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.12, ease: "power2.out" }, 10.7);
+    tl.fromTo("#n-r2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 11.0);
+
+    // Repeating signal pulse animation across architecture (11.2 -> 16.4)
+    for (let r = 0; r < 3; r++) {
+      const base = 11.2 + r * 1.6;
+      const ir = r === 0 ? true : false;
+      tl.fromTo("#pulse-1", { attr: { cx: 290, cy: 155 } }, { attr: { cx: 365, cy: 155 }, duration: 0.5, ease: "power1.inOut", immediateRender: ir }, base);
+      tl.fromTo("#pulse-2", { attr: { cx: 290, cy: 420 } }, { attr: { cx: 690, cy: 315 }, duration: 0.85, ease: "power1.inOut", immediateRender: ir }, base + 0.15);
+      tl.fromTo("#pulse-3", { attr: { cx: 920, cy: 285 } }, { attr: { cx: 1000, cy: 220 }, duration: 0.5, ease: "power1.inOut", immediateRender: ir }, base + 0.55);
+      tl.fromTo("#pulse-4", { attr: { cx: 1295, cy: 210 } }, { attr: { cx: 1375, cy: 210 }, duration: 0.5, ease: "power1.inOut", immediateRender: ir }, base + 0.85);
+      tl.fromTo("#pulse-5", { attr: { cx: 1515, cy: 470 } }, { attr: { cx: 1515, cy: 565 }, duration: 0.6, ease: "power1.inOut", immediateRender: ir }, base + 1.0);
+    }
+
+    // ── Scene 4: PC Off -> Live 24/7 (16.5 – 22.0) ──
+    tl.fromTo("#s4-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 16.55);
+    tl.fromTo("#s4-pc", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 16.75);
+    tl.fromTo(
+      ["#sc-1", "#sc-2", "#sc-3", "#sc-4", "#sc-5", "#sc-6"],
+      { opacity: 0, y: 20, scale: 0.96 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.38, stagger: 0.18, ease: "power2.out" },
+      17.0
+    );
+
+    // ── Scene 5: Speed Bars (22.0 – 26.5) ──
+    tl.fromTo("#s5-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 22.05);
+    tl.fromTo(["#br-1", "#br-2", "#br-3", "#br-4"], { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.38, stagger: 0.12, ease: "power2.out" }, 22.2);
+    tl.fromTo("#bf-1a", { width: "0%" }, { width: "90%", duration: 0.7, ease: "power2.out" }, 22.5);
+    tl.fromTo("#bf-1b", { width: "0%" }, { width: "4%", duration: 0.6, ease: "power2.out" }, 22.65);
+    tl.fromTo("#bf-2a", { width: "0%" }, { width: "95%", duration: 0.7, ease: "power2.out" }, 22.7);
+    tl.fromTo("#bf-2b", { width: "0%" }, { width: "5%", duration: 0.6, ease: "power2.out" }, 22.85);
+    tl.fromTo("#bf-3a", { width: "0%" }, { width: "8%", duration: 0.6, ease: "power2.out" }, 22.9);
+    tl.fromTo("#bf-3b", { width: "0%" }, { width: "100%", duration: 0.9, ease: "power2.out" }, 23.05);
+    tl.fromTo("#bf-4a", { width: "0%" }, { width: "96%", duration: 0.7, ease: "power2.out" }, 23.1);
+    tl.fromTo("#bf-4b", { width: "0%" }, { width: "42%", duration: 0.8, ease: "power2.out" }, 23.25);
+
+    // ── Scene 6: Unique Displays (26.5 – 31.5) ──
+    tl.fromTo("#s6-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 26.55);
+    tl.fromTo(
+      ["#dc-1", "#dc-2", "#dc-3", "#dc-4", "#dc-5", "#dc-6"],
+      { opacity: 0, scale: 0.94, y: 20 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.4, stagger: 0.12, ease: "power2.out" },
+      26.75
+    );
+    tl.fromTo("#rosette-petals", { rotation: 0, transformOrigin: "50% 50%" }, { rotation: 48, duration: 4.2, ease: "none" }, 26.9);
+
+    // ── Scene 7: Budget & Closing (31.5 – 36.0) ──
+    tl.fromTo("#s7-logo", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 31.55);
+    tl.fromTo("#s7-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 31.7);
+    tl.fromTo("#s7-old", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 31.95);
+    tl.fromTo("#s7-new", { opacity: 0, x: 30, scale: 0.96 }, { opacity: 1, x: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 32.15);
+    tl.fromTo("#s7-foot", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 32.55);
+    tl.set("#root", { opacity: 1 }, 36.0);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+  </script>
+</body>
+</html>

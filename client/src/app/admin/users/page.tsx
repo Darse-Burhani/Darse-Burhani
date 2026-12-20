@@ -53,14 +53,16 @@ import { UniversalUserProfileEditModal } from "@/components/admin/UniversalUserP
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalFooter, ModalClose } from "@/components/ui/modal";
 import { toast } from "@/components/ui/toast";
 import { getInitials, cn } from "@/lib/utils";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 
-// Module-scoped in-memory cache for instantaneous zero-latency page loads
-let _cachedAdminUsers: any[] | null = null;
+// Persistent SWR key (cleared automatically on logout via fast-cache)
+const ADMIN_USERS_CACHE_KEY = "admin_users_v1";
 
 export default function AdminUsersPage() {
   const pathname = usePathname();
-  const [users, setUsers] = useState<any[]>(() => _cachedAdminUsers || []);
-  const [loading, setLoading] = useState(() => !_cachedAdminUsers || _cachedAdminUsers.length === 0);
+  const cachedUsers = useMemo(() => getCachedData<any[]>(ADMIN_USERS_CACHE_KEY), []);
+  const [users, setUsers] = useState<any[]>(() => cachedUsers || []);
+  const [loading, setLoading] = useState(() => !cachedUsers || cachedUsers.length === 0);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
   const [gradeFilter, setGradeFilter] = useState("ALL");
@@ -152,13 +154,13 @@ export default function AdminUsersPage() {
       const res = await fetch(`/api/admin/users?page=1&pageSize=${pageSize}`);
       const json = await res.json();
       if (!json.success || !Array.isArray(json.data)) {
-        if (!_cachedAdminUsers) setUsers([]);
+        if (!getCachedData<any[]>(ADMIN_USERS_CACHE_KEY)) setUsers([]);
         return;
       }
 
       let all = [...json.data];
       // Fast First-Paint: display immediately
-      _cachedAdminUsers = all;
+      setCachedData(ADMIN_USERS_CACHE_KEY, all);
       setUsers(all);
       setLoading(false);
 
@@ -175,7 +177,7 @@ export default function AdminUsersPage() {
             all = all.concat(r.value.data);
           }
         }
-        _cachedAdminUsers = all;
+        setCachedData(ADMIN_USERS_CACHE_KEY, all);
         setUsers(all);
       }
     } catch {

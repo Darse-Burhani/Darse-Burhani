@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tahfeez Academic Progress Report — Taher bhai Hatim bhai Maccawala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    :root {
+      --bg-canvas: #FCF9F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F2E7;
+      --bg-gold-tint: #FFFBF0;
+
+      --ink-primary: #221C12;
+      --ink-secondary: #6B5F4B;
+      --ink-muted: #8C7F6A;
+
+      --border-hairline: #E7DFCE;
+      --border-strong: #D6C9B0;
+
+      --gold-primary: #B8861B;
+      --gold-bright: #D9A128;
+      --gold-soft: #FEF6E0;
+      --gold-border: #EAD196;
+
+      --sapphire-primary: #234B7E;
+      --sapphire-bright: #3264A4;
+      --sapphire-soft: #EFF4FA;
+      --sapphire-border: #C9D8EC;
+
+      --juz-good: #16A34A;
+      --juz-avg: #EAB308;
+      --juz-poor: #DC2626;
+      --juz-notrev-dot: #94A3B8;
+      --juz-notrev-bg: #E2E8F0;
+      --juz-notrev-text: #475569;
+      --juz-notrev-border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 9px;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 8mm 10mm 7mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-canvas);
+      position: relative;
+    }
+
+    /* Bright Luminous Curved Masthead */
+    .masthead {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr 212px;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 4px 18px rgba(34, 28, 18, 0.045);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--sapphire-primary) 0%, var(--gold-bright) 50%, var(--sapphire-primary) 100%);
+    }
+
+    .photo-frame {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      border: 2px solid var(--gold-bright);
+      padding: 2px;
+      background: var(--bg-surface);
+      box-shadow: 0 3px 10px rgba(184, 134, 27, 0.16);
+      flex-shrink: 0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .student-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .student-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .student-arabic {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      direction: rtl;
+      unicode-bidi: isolate;
+      text-align: left;
+      line-height: 1.15;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .meta-pill span {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .status-box {
+      background: var(--bg-gold-tint);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .status-label {
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+    }
+
+    .status-main {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--sapphire-primary);
+      line-height: 1.15;
+    }
+
+    .status-sub {
+      font-size: 8px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .status-foot {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      margin-top: 1px;
+    }
+
+    /* Curved White Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 15px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 3px 12px rgba(34, 28, 18, 0.032);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sapphire-primary);
+    }
+
+    .card-tag {
+      font-size: 7.3px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-primary);
+    }
+
+    /* Row 1: 3-Column Cards */
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.95fr;
+      gap: 7.5px;
+    }
+
+    /* Takhteet Card */
+    .takh-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .takh-cell {
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 5px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .takh-lbl {
+      font-size: 6.8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .takh-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .takh-sub {
+      font-size: 6.8px;
+      color: var(--ink-secondary);
+    }
+
+    .prog-bar {
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 83.3%;
+      background: linear-gradient(90deg, var(--sapphire-primary), var(--sapphire-bright));
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: 7px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* Average Performance Card */
+    .perf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .perf-row {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .perf-name {
+      font-size: 8.2px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .perf-track {
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .perf-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: 7.3px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    /* Attendance Card */
+    .att-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .att-pct {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-primary);
+      line-height: 1;
+    }
+
+    .att-days {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--sapphire-primary);
+    }
+
+    .att-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4.5px;
+    }
+
+    .att-pill {
+      background: var(--bg-subtle);
+      border-radius: 9px;
+      padding: 3.5px 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.8px;
+    }
+
+    .att-pill span {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .att-pill strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    /* Row 2: Mastery Grid + Breakdown */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 7.5px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .section-sub {
+      font-size: 7.8px;
+      color: var(--ink-secondary);
+    }
+
+    .juz-matrix {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+
+    .juz-tile {
+      height: 21px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .juz-good {
+      background: var(--juz-good);
+      color: #FFFFFF;
+    }
+
+    .juz-avg {
+      background: var(--juz-avg);
+      color: #422006;
+    }
+
+    .juz-poor {
+      background: var(--juz-poor);
+      color: #FFFFFF;
+    }
+
+    .juz-notrev {
+      background: var(--juz-notrev-bg);
+      color: var(--juz-notrev-text);
+      border: 1px solid var(--juz-notrev-border);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 7.8px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .legend-dot {
+      width: 8.5px;
+      height: 8.5px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .bd-body {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .bd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .bd-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-primary);
+    }
+
+    /* Row 3: Split Charts */
+    .row-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7.5px;
+    }
+
+    /* Row 3.5: Dynamic Total & Average Strip */
+    .total-avg-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF2 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: 15px;
+      padding: 7px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 3px 12px rgba(184, 134, 27, 0.06);
+    }
+
+    .total-avg-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .ta-cell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 5px 8px 7px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ta-fill-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3.5px;
+      border-radius: 0 3px 0 0;
+    }
+
+    .ta-lbl {
+      font-size: 6.8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .ta-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sapphire-primary);
+      line-height: 1.15;
+    }
+
+    .ta-sub {
+      font-size: 6.8px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    /* Row 4: Ikhtebaar Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3px;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 7.3px;
+      padding: 5px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    thead th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+    thead th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+    tbody td {
+      padding: 4.5px 8px;
+      border-bottom: 1px solid #F1EBDD;
+      color: var(--ink-primary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .grade-pill {
+      display: inline-block;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-primary);
+      font-weight: 700;
+      font-size: 7.5px;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+    }
+
+    /* Row 5: Muhaffiz Remarks */
+    .remarks-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 15px;
+      padding: 7px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 48px;
+      box-shadow: 0 3px 12px rgba(34, 28, 18, 0.032);
+    }
+
+    .remarks-area {
+      flex: 1;
+      min-height: 18px;
+      border-bottom: 1px dashed var(--border-strong);
+      margin: 3px 0 5px 0;
+    }
+
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .sig-line {
+      display: inline-block;
+      width: 115px;
+      border-top: 1px solid var(--border-strong);
+      padding-top: 2px;
+      text-align: center;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.5px;
+      color: var(--ink-secondary);
+      padding-top: 2px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .footer strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- BRIGHT CURVED MASTHEAD -->
+    <header class="masthead">
+      <div class="photo-frame">
+        <img src="file:///D:/Darse-Burhani/public/uploads/Talabat/30922957.jpg" alt="Taher bhai Hatim bhai Maccawala" />
+      </div>
+
+      <div class="student-info">
+        <h1 class="student-name">Taher bhai Hatim bhai Maccawala</h1>
+        <div class="student-arabic" lang="ar" dir="rtl">طاهر بهائي حاتم بهائي مكة والا</div>
+        <div class="meta-pills">
+          <div class="meta-pill"><span>ITS:</span> 30922957</div>
+          <div class="meta-pill"><span>Darajah:</span> 12 · Div A</div>
+          <div class="meta-pill"><span>Age:</span> 17</div>
+          <div class="meta-pill"><span>Jamaat:</span> Shareqa</div>
+        </div>
+      </div>
+
+      <div class="status-box">
+        <div class="status-label">Current Level &amp; Status</div>
+        <div class="status-main">Juz 25 · Page 502</div>
+        <div class="status-sub">Surah al-Jathiya, Ayah 37 · Marhala 8</div>
+        <div class="status-foot">25 / 30 Ajza Reached (83.3%)</div>
+      </div>
+    </header>
+
+    <!-- ROW 1: TAKHTEET + AVERAGE PERFORMANCE + ATTENDANCE -->
+    <section class="row-3">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Takhteet (Class-Wise Progress)</h2>
+          <span class="card-tag">New Nizam</span>
+        </div>
+        <div class="takh-grid">
+          <div class="takh-cell">
+            <span class="takh-lbl">Assigned</span>
+            <span class="takh-val">103 Safa</span>
+            <span class="takh-sub">Annual Quota</span>
+          </div>
+          <div class="takh-cell">
+            <span class="takh-lbl">Completed</span>
+            <span class="takh-val" style="color:var(--sapphire-primary);">218p</span>
+            <span class="takh-sub">7-Mo Hifz</span>
+          </div>
+          <div class="takh-cell">
+            <span class="takh-lbl">Pending</span>
+            <span class="takh-val" style="color:var(--gold-primary);">0p</span>
+            <span class="takh-sub">Target Met</span>
+          </div>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill">25 / 30 Ajza (83.3%) · Nihaee Done</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Average Performance</h2>
+        </div>
+        <div class="perf-list">
+          <div class="perf-row">
+            <span class="perf-name">Jadeed</span>
+            <div class="perf-track">
+              <div class="perf-fill" style="width:84.6%;background:linear-gradient(90deg, var(--sapphire-primary), var(--sapphire-bright));">84.6% (Avg Target)</div>
+            </div>
+          </div>
+          <div class="perf-row">
+            <span class="perf-name">Murajaat</span>
+            <div class="perf-track">
+              <div class="perf-fill" style="width:84.9%;background:linear-gradient(90deg, var(--gold-primary), var(--gold-bright));">84.9%</div>
+            </div>
+          </div>
+          <div class="perf-row">
+            <span class="perf-name">Juz Hali</span>
+            <div class="perf-track">
+              <div class="perf-fill" style="width:84.6%;background:#D97706;">84.6%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Attendance</h2>
+          <span class="card-tag">7 Months</span>
+        </div>
+        <div class="att-top">
+          <span class="att-pct">100.0%</span>
+          <span class="att-days">128 / 128 Days</span>
+        </div>
+        <div class="att-grid">
+          <div class="att-pill"><span>Present</span><strong>128</strong></div>
+          <div class="att-pill"><span>Absent</span><strong>0</strong></div>
+          <div class="att-pill"><span>Holidays</span><strong>19</strong></div>
+          <div class="att-pill"><span>Pending</span><strong>16</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 2: FULL YEAR MASTERY GRID + JUZ BREAKDOWN -->
+    <section class="row-2">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="card-title">Full Year Mastery Grid</h2>
+          <span class="section-sub">30 Ajza Status · Jamadal Ukhra 1448 Record</span>
+        </div>
+        <div class="juz-matrix" id="juzMatrix"></div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--juz-good);"></span>Good (22)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--juz-avg);"></span>Average (0)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--juz-poor);"></span>Poor (0)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--juz-notrev-dot);"></span>Not Revised (8)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="card-title">Juz Breakdown</h2>
+          <span class="section-sub">Share of 30 Ajza</span>
+        </div>
+        <div class="bd-body">
+          <svg width="84" height="84" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#94A3B8" stroke-width="13" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#16A34A" stroke-width="13"
+              stroke-dasharray="175.09 238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)" />
+            <text x="50" y="47" text-anchor="middle" font-family="Outfit, sans-serif" font-size="14" font-weight="800" fill="#221C12">30</text>
+            <text x="50" y="59" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#6B5F4B">Ajza</text>
+          </svg>
+          <div class="bd-list">
+            <div class="bd-item"><span class="bd-left"><span class="legend-dot" style="background:var(--juz-good);"></span>Good</span><span>73.3%</span></div>
+            <div class="bd-item"><span class="bd-left"><span class="legend-dot" style="background:var(--juz-avg);"></span>Average</span><span>0%</span></div>
+            <div class="bd-item"><span class="bd-left"><span class="legend-dot" style="background:var(--juz-poor);"></span>Poor</span><span>0%</span></div>
+            <div class="bd-item"><span class="bd-left"><span class="legend-dot" style="background:var(--juz-notrev-dot);"></span>Not Rev</span><span>26.7%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: SPLIT CHARTS -->
+    <section class="row-charts">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="card-title">Monthly Jadeed Hifz (Bar Graph)</h2>
+          <span class="section-sub">Pages Memorized (7 Months)</span>
+        </div>
+        <div id="barChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="card-title">Monthly Murajaat &amp; Juz Hali (Line Graph)</h2>
+          <span class="section-sub" style="display:flex;gap:8px;align-items:center;">
+            <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:10px;height:2.5px;background:var(--gold-bright);border-radius:2px;display:inline-block;"></span>Murajaat %</span>
+            <span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:10px;height:2.5px;background:var(--sapphire-primary);border-radius:2px;display:inline-block;"></span>Juz Hali %</span>
+          </span>
+        </div>
+        <div id="lineChart"></div>
+      </div>
+    </section>
+
+    <!-- ROW 3.5: DYNAMIC TOTAL & AVERAGE SUMMARY -->
+    <section class="total-avg-card">
+      <div class="section-head">
+        <h2 class="card-title">Total &amp; Average Summary</h2>
+        <span class="section-sub" id="totalAvgSubtitle"></span>
+      </div>
+      <div class="total-avg-grid" id="totalAvgGrid"></div>
+    </section>
+
+    <!-- ROW 4: IKHTEBAAR RECORD -->
+    <section class="card">
+      <div class="section-head">
+        <h2 class="card-title">Ikhtebaar Record</h2>
+        <span class="section-sub">4 Tests Passed (Khamesa – Nihaiya)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Tested Marhala</th>
+            <th>Result &amp; Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;">Zilqaada 1447</td>
+            <td>Marhala Khamesa</td>
+            <td><span class="grade-pill">Pass · A+ (Hifz), A (Makharij)</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Zilhijja 1447</td>
+            <td>Marhala Sadesa</td>
+            <td><span class="grade-pill">Pass · A (Hifz &amp; Makharij)</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Rabi al-Awwal 1448</td>
+            <td>Marhala Sabea</td>
+            <td><span class="grade-pill">Pass · B+ (Hifz &amp; Makharij)</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;">Jamadal Ukhra 1448</td>
+            <td>Marhala Nihaiya</td>
+            <td><span class="grade-pill">Pass · Nihaee Done</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ROW 5: MUHAFFIZ REMARKS -->
+    <section class="remarks-card">
+      <h2 class="card-title">Muhaffiz Remarks</h2>
+      <div class="remarks-area"></div>
+      <div class="sig-row">
+        <span class="sig-line">Date</span>
+        <span class="sig-line">Muhaffiz Signature</span>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div><strong>Aljamea-tus-Saifiyah</strong> · Mahad al Zahra · Tahfeez Academic Progress Report (1447–1448 H)</div>
+      <div><strong>Page 1 of 1</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const goodAjza = new Set([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19, 20, 24, 25, 26, 27, 30]);
+    const matrix = document.getElementById('juzMatrix');
+    for (let i = 1; i <= 30; i++) {
+      const tile = document.createElement('div');
+      tile.className = `juz-tile ${goodAjza.has(i) ? 'juz-good' : 'juz-notrev'}`;
+      tile.textContent = `Juz ${i}`;
+      matrix.appendChild(tile);
+    }
+
+    const roundJadeedPages = (pages, lines = 0) => (lines >= 7 ? pages + 1 : pages);
+
+    // Dynamic monthly dataset (single source of truth for charts, totals, and averages)
+    const monthlyRecords = [
+      { name: 'Shaw.', rawPages: 12, rawLines: 0, present: 6, absent: 0, holidays: 7, pending: 7, mur: 82, jh: 73 },
+      { name: 'Zilq.', rawPages: 37, rawLines: 8, present: 21, absent: 0, holidays: 0, pending: 4, mur: 82, jh: 79 },
+      { name: 'Zilh.', rawPages: 39, rawLines: 12, present: 20, absent: 0, holidays: 1, pending: 3, mur: 88, jh: 86 },
+      { name: 'Safar', rawPages: 48, rawLines: 13, present: 24, absent: 0, holidays: 0, pending: 1, mur: 89, jh: 94 },
+      { name: 'Rabi I', rawPages: 34, rawLines: 12, present: 23, absent: 0, holidays: 2, pending: 1, mur: 84, jh: 84 },
+      { name: 'Rabi II', rawPages: 24, rawLines: 1, present: 18, absent: 0, holidays: 7, pending: 0, mur: 88, jh: 89 },
+      { name: 'Jam. II', rawPages: 21, rawLines: 0, present: 16, absent: 0, holidays: 2, pending: 0, mur: 81, jh: 87 }
+    ];
+
+    const months = monthlyRecords.map(m => {
+      const pages = roundJadeedPages(m.rawPages, m.rawLines);
+      return { ...m, pages, label: `${pages}p` };
+    });
+
+    // Dynamic percentage-to-color tier helper (Green >= 80, Yellow 60-79.9, Red < 60)
+    const getPerfColor = (pct) => {
+      if (pct >= 80) return { bg: '#ECFDF5', border: '#86EFAC', text: '#15803D', bar: '#16A34A' };
+      if (pct >= 60) return { bg: '#FEF9C3', border: '#FDE047', text: '#854D0E', bar: '#EAB308' };
+      return { bg: '#FEE2E2', border: '#FCA5A5', text: '#B91C1C', bar: '#DC2626' };
+    };
+
+    // Dynamically compute Totals & Averages across all recorded months
+    (function renderTotalAverage() {
+      const n = monthlyRecords.length;
+      const totalPresent = monthlyRecords.reduce((s, m) => s + m.present, 0);
+      const totalAbsent = monthlyRecords.reduce((s, m) => s + m.absent, 0);
+      const totalAttDays = totalPresent + totalAbsent;
+      const attPctNum = totalAttDays > 0 ? (totalPresent / totalAttDays) * 100 : 0;
+      const attPct = attPctNum.toFixed(1);
+
+      const totalLines = monthlyRecords.reduce((s, m) => s + m.rawPages * 15 + m.rawLines, 0);
+      const totalJadeedPages = roundJadeedPages(Math.floor(totalLines / 15), totalLines % 15);
+      const avgJadeedPerMo = Math.round(totalJadeedPages / n);
+      const jadeedTargetPct = 84.6;
+
+      const avgJhNum = monthlyRecords.reduce((s, m) => s + m.jh, 0) / n;
+      const avgMurNum = monthlyRecords.reduce((s, m) => s + m.mur, 0) / n;
+      const overallAvgNum = (avgJhNum + avgMurNum) / 2;
+
+      const avgJh = avgJhNum.toFixed(1);
+      const avgMur = avgMurNum.toFixed(1);
+      const overallAvg = overallAvgNum.toFixed(1);
+
+      document.getElementById('totalAvgSubtitle').textContent = `${n}-Month Cumulative Totals & Averages`;
+      const cells = [
+        { lbl: 'Total Attendance', val: `${totalPresent} / ${totalAttDays}`, sub: `${attPct}% Present`, pct: attPctNum },
+        { lbl: 'Total Jadeed Hifz', val: `${totalJadeedPages}p`, sub: `~${avgJadeedPerMo}p/Mo · ${jadeedTargetPct}%`, pct: jadeedTargetPct },
+        { lbl: 'Avg Juz Hali', val: `${avgJh}%`, sub: `${n}-Month Mean`, pct: avgJhNum },
+        { lbl: 'Avg Murajaat', val: `${avgMur}%`, sub: `${n}-Month Mean`, pct: avgMurNum },
+        { lbl: 'Overall Avg', val: `${overallAvg}%`, sub: 'Hali & Murajaat', pct: overallAvgNum }
+      ];
+
+      const grid = document.getElementById('totalAvgGrid');
+      grid.innerHTML = cells.map(c => {
+        const theme = getPerfColor(c.pct);
+        const barW = Math.max(0, Math.min(100, c.pct)).toFixed(1);
+        return `
+          <div class="ta-cell" style="background:${theme.bg};border-color:${theme.border};">
+            <span class="ta-lbl" style="color:${theme.text};">${c.lbl}</span>
+            <span class="ta-val" style="color:${theme.text};">${c.val}</span>
+            <span class="ta-sub" style="color:${theme.text};opacity:0.85;">${c.sub}</span>
+            <div class="ta-fill-bar" style="width:${barW}%;background:${theme.bar};"></div>
+          </div>
+        `;
+      }).join('');
+    })();
+
+    // Left Bar Chart
+    (function renderBar() {
+      const W = 330, H = 108, padL = 24, padR = 8, padT = 15, padB = 17;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxP = 55;
+      const yP = (v) => padT + plotH - (v / maxP) * plotH;
+      const xStep = plotW / months.length;
+      const barW = 24;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="108" xmlns="http://www.w3.org/2000/svg">`;
+      svg += `<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3264A4"/><stop offset="100%" stop-color="#234B7E"/></linearGradient></defs>`;
+      [0, 15, 30, 45].forEach((v) => {
+        const y = yP(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? '#D6C9B0' : '#EFE9DA'}" stroke-width="1"/>`;
+        svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="7.5" fill="#6B5F4B" font-family="Plus Jakarta Sans, sans-serif">${v}</text>`;
+      });
+
+      months.forEach((m, i) => {
+        const cx = padL + i * xStep + xStep / 2;
+        const bx = cx - barW / 2;
+        const by = yP(m.pages);
+        const bh = yP(0) - by;
+        svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="5" fill="url(#barGrad)"/>`;
+        svg += `<text x="${cx}" y="${by - 3}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#234B7E" font-family="Outfit, sans-serif">${m.label}</text>`;
+        svg += `<text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="7.5" font-weight="600" fill="#221C12" font-family="Plus Jakarta Sans, sans-serif">${m.name}</text>`;
+      });
+      svg += `</svg>`;
+      document.getElementById('barChart').innerHTML = svg;
+    })();
+
+    // Right Line Chart
+    (function renderLine() {
+      const W = 330, H = 108, padL = 28, padR = 12, padT = 15, padB = 17;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const minPct = 50, maxPct = 105;
+      const yPct = (v) => padT + plotH - ((v - minPct) / (maxPct - minPct)) * plotH;
+      const xStep = plotW / months.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="108" xmlns="http://www.w3.org/2000/svg">`;
+      [50, 70, 85, 100].forEach((v) => {
+        const y = yPct(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 50 ? '#D6C9B0' : '#EFE9DA'}" stroke-width="1"/>`;
+        svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="7.5" fill="#6B5F4B" font-family="Plus Jakarta Sans, sans-serif">${v}%</text>`;
+      });
+
+      const murPts = months.map((m, i) => `${padL + i * xStep + xStep / 2},${yPct(m.mur)}`).join(' ');
+      const jhPts = months.map((m, i) => `${padL + i * xStep + xStep / 2},${yPct(m.jh)}`).join(' ');
+      svg += `<polyline points="${murPts}" fill="none" stroke="#D9A128" stroke-width="2.2" stroke-linejoin="round"/>`;
+      svg += `<polyline points="${jhPts}" fill="none" stroke="#234B7E" stroke-width="2.2" stroke-linejoin="round"/>`;
+
+      months.forEach((m, i) => {
+        const cx = padL + i * xStep + xStep / 2;
+        const yM = yPct(m.mur);
+        const yJ = yPct(m.jh);
+        let dyM = -6, dyJ = -6;
+        if (Math.abs(yM - yJ) < 13) {
+          if (yM <= yJ) { dyM = -6; dyJ = 11; }
+          else { dyJ = -6; dyM = 11; }
+        }
+        svg += `<circle cx="${cx}" cy="${yM}" r="2.8" fill="#D9A128" stroke="#FFFFFF" stroke-width="1.2"/>`;
+        svg += `<text x="${cx}" y="${yM + dyM}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#9A6B0C" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Outfit, sans-serif">${m.mur}%</text>`;
+        svg += `<circle cx="${cx}" cy="${yJ}" r="2.8" fill="#234B7E" stroke="#FFFFFF" stroke-width="1.2"/>`;
+        svg += `<text x="${cx}" y="${yJ + dyJ}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#234B7E" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" font-family="Outfit, sans-serif">${m.jh}%</text>`;
+        svg += `<text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="7.5" font-weight="600" fill="#221C12" font-family="Plus Jakarta Sans, sans-serif">${m.name}</text>`;
+      });
+
+      svg += `</svg>`;
+      document.getElementById('lineChart').innerHTML = svg;
+    })();
+  </script>
+</body>
+</html>

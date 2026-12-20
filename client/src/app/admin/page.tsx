@@ -147,6 +147,7 @@ export default function AdminDashboard() {
         setStats(statsSettled.value.data);
       }
 
+      let nextActiveWindow = activeWindow;
       if (windowsSettled.status === "fulfilled" && windowsSettled.value) {
         const wins = windowsSettled.value;
         if (Array.isArray(wins)) {
@@ -155,10 +156,12 @@ export default function AdminDashboard() {
             wins.find((w: any) => w.status === "UPCOMING" && w.enabled !== false) ||
             wins[0] ||
             null;
+          nextActiveWindow = currentWin;
           setActiveWindow(currentWin);
         }
       }
 
+      let nextUrgentLeaves = urgentLeaves;
       if (leavesSettled.status === "fulfilled" && leavesSettled.value) {
         const requests = leavesSettled.value.requests || [];
         const mapped: UrgentLeaveItem[] = requests.map((r: any) => {
@@ -189,9 +192,11 @@ export default function AdminDashboard() {
               | "REJECTED",
           };
         });
+        nextUrgentLeaves = mapped;
         setUrgentLeaves(mapped);
       }
 
+      let nextBadals = badals;
       if (badalsSettled.status === "fulfilled" && badalsSettled.value) {
         const rawBadals = badalsSettled.value;
         if (Array.isArray(rawBadals)) {
@@ -216,10 +221,14 @@ export default function AdminDashboard() {
                 : "PENDING",
             reason: b.reason || "Duty Coverage",
           }));
+          nextBadals = mapped;
           setBadals(mapped);
         }
       }
 
+      const nextSheetStatus = sheetStatusSettled.status === "fulfilled" && sheetStatusSettled.value
+        ? sheetStatusSettled.value
+        : sheetStatus;
       if (sheetStatusSettled.status === "fulfilled" && sheetStatusSettled.value) {
         setSheetStatus(sheetStatusSettled.value);
       }
@@ -227,10 +236,10 @@ export default function AdminDashboard() {
       setCachedData("admin_dashboard_v1", {
         monitoring: monitoringSettled.status === "fulfilled" ? monitoringSettled.value?.data : monitoring,
         stats: statsSettled.status === "fulfilled" ? statsSettled.value?.data : stats,
-        activeWindow: activeWindow,
-        urgentLeaves,
-        badals,
-        sheetStatus: sheetStatusSettled.status === "fulfilled" ? sheetStatusSettled.value : sheetStatus,
+        activeWindow: nextActiveWindow,
+        urgentLeaves: nextUrgentLeaves,
+        badals: nextBadals,
+        sheetStatus: nextSheetStatus,
       });
     } catch (err: any) {
       console.error("Admin dashboard fetch error:", err);

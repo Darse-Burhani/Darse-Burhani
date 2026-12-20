@@ -1,0 +1,1810 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 15,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration (src=\"assets/logo.png\", data-start=\"\", data-duration=\"\").",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#pulse-1\" for attr between 11.20s and 11.70s.",
+        "selector": "#pulse-1",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#pulse-2\" for attr between 11.35s and 12.20s.",
+        "selector": "#pulse-2",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#pulse-3\" for attr between 11.75s and 12.25s.",
+        "selector": "#pulse-3",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#pulse-4\" for attr between 12.05s and 12.55s.",
+        "selector": "#pulse-4",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#pulse-5\" for attr between 12.20s and 12.80s.",
+        "selector": "#pulse-5",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 590 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 7 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-1\"> is a timeline element that contains nested <div id=\"s1-logo\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-1",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-2\"> is a timeline element that contains nested <div id=\"s2-hdr\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-2",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-3\"> is a timeline element that contains nested <div id=\"s3-hdr\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-3",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-4\"> is a timeline element that contains nested <div id=\"s4-hdr\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-4",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-5\"> is a timeline element that contains nested <div id=\"s5-hdr\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-5",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-6\"> is a timeline element that contains nested <div id=\"s6-hdr\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-6",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-6\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"scene-7\"> is a timeline element that contains nested <div id=\"s7-logo\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-7",
+        "dataAttributes": {},
+        "sourceFile": "D:\\Darse-Burhani\\brag-output-2027-architecture\\composition\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"scene-7\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 2,
+    "warningCount": 0,
+    "infoCount": 13,
+    "findings": [
+      {
+        "code": "text_box_overflow",
+        "severity": "error",
+        "time": 10,
+        "selector": "#n-users > div:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 140.88,
+          "top": 259.09,
+          "right": 246.07,
+          "bottom": 316.69,
+          "width": 105.19,
+          "height": 57.6
+        },
+        "containerSelector": "#n-users",
+        "text": "Phones & Desktops",
+        "fixHint": "Text is 105px x 58px inside 250px x 128px and overflows by up to 7px; increase the container height to at least ~135px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 116.88,
+          "top": 266.19,
+          "right": 366.88,
+          "bottom": 394.19,
+          "width": 250,
+          "height": 128
+        },
+        "overflow": {
+          "top": 7.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 140.88,
+          "y": 259.09,
+          "width": 105.19,
+          "height": 57.6
+        },
+        "firstSeen": 10,
+        "lastSeen": 14,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          10,
+          14
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "error",
+        "time": 10,
+        "selector": "#n-users > div:nth-of-type(3)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 140.88,
+          "top": 376.28,
+          "right": 306.31,
+          "bottom": 399.28,
+          "width": 165.43,
+          "height": 23
+        },
+        "containerSelector": "#n-users",
+        "text": "React Query + PWA",
+        "fixHint": "Text is 165px x 23px inside 250px x 128px and overflows by up to 5px; increase the container height to at least ~133px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 116.88,
+          "top": 266.19,
+          "right": 366.88,
+          "bottom": 394.19,
+          "width": 250,
+          "height": 128
+        },
+        "overflow": {
+          "bottom": 5.09
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 140.88,
+          "y": 376.28,
+          "width": 165.43,
+          "height": 23
+        },
+        "firstSeen": 10,
+        "lastSeen": 14,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          10,
+          14
+        ]
+      },
+      {
+        "code": "connector_detached",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(6)",
+        "message": "Connector path endpoints render 191px from the nearest anchorable element — a marked shaft that meets no node.",
+        "rect": {
+          "left": 1001,
+          "top": 529.19,
+          "right": 1081,
+          "bottom": 589.19,
+          "width": 80,
+          "height": 60
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Measure the settled node boxes and write `d` in the SVG's user space (invert getScreenCTM), or grow a layout-owned shaft from the source node.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1001,
+          "y": 529.19,
+          "width": 80,
+          "height": 60
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_detached",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(7)",
+        "message": "Connector path endpoints render 80px from the nearest anchorable element — a marked shaft that meets no node.",
+        "rect": {
+          "left": 1376,
+          "top": 384.19,
+          "right": 1456,
+          "bottom": 384.19,
+          "width": 80,
+          "height": 0
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Measure the settled node boxes and write `d` in the SVG's user space (invert getScreenCTM), or grow a layout-owned shaft from the source node.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1376,
+          "y": 384.19,
+          "width": 80,
+          "height": 0
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_detached",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(9)",
+        "message": "Connector path endpoints render 330px from the nearest anchorable element — a marked shaft that meets no node.",
+        "rect": {
+          "left": 1596,
+          "top": 644.19,
+          "right": 1596,
+          "bottom": 739.19,
+          "width": 0,
+          "height": 95
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Measure the settled node boxes and write `d` in the SVG's user space (invert getScreenCTM), or grow a layout-owned shaft from the source node.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1596,
+          "y": 644.19,
+          "width": 0,
+          "height": 95
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_detached",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(10)",
+        "message": "Connector path endpoints render 111px from the nearest anchorable element — a marked shaft that meets no node.",
+        "rect": {
+          "left": 1226,
+          "top": 669.19,
+          "right": 1461,
+          "bottom": 789.19,
+          "width": 235,
+          "height": 120
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Measure the settled node boxes and write `d` in the SVG's user space (invert getScreenCTM), or grow a layout-owned shaft from the source node.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1226,
+          "y": 669.19,
+          "width": 235,
+          "height": 120
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(2)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 686,
+          "top": 329.19,
+          "right": 771,
+          "bottom": 424.19,
+          "width": 85,
+          "height": 95
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 686,
+          "y": 329.19,
+          "width": 85,
+          "height": 95
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(3)",
+        "message": "Connector shaft is visible while its endpoint #p-card-1 is not on stage.",
+        "rect": {
+          "left": 371,
+          "top": 489.19,
+          "right": 771,
+          "bottom": 594.19,
+          "width": 400,
+          "height": 105
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 371,
+          "y": 489.19,
+          "width": 400,
+          "height": 105
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(4)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 371,
+          "top": 539.19,
+          "right": 771,
+          "bottom": 789.19,
+          "width": 400,
+          "height": 250
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 371,
+          "y": 539.19,
+          "width": 400,
+          "height": 250
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(5)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 1001,
+          "top": 394.19,
+          "right": 1081,
+          "bottom": 459.19,
+          "width": 80,
+          "height": 65
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1001,
+          "y": 394.19,
+          "width": 80,
+          "height": 65
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(6)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 1001,
+          "top": 529.19,
+          "right": 1081,
+          "bottom": 589.19,
+          "width": 80,
+          "height": 60
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1001,
+          "y": 529.19,
+          "width": 80,
+          "height": 60
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(7)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 1376,
+          "top": 384.19,
+          "right": 1456,
+          "bottom": 384.19,
+          "width": 80,
+          "height": 0
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1376,
+          "y": 384.19,
+          "width": 80,
+          "height": 0
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(8)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 1376,
+          "top": 439.19,
+          "right": 1456,
+          "bottom": 549.19,
+          "width": 80,
+          "height": 110
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1376,
+          "y": 439.19,
+          "width": 80,
+          "height": 110
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(9)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 1596,
+          "top": 644.19,
+          "right": 1596,
+          "bottom": 739.19,
+          "width": 0,
+          "height": 95
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1596,
+          "y": 644.19,
+          "width": 0,
+          "height": 95
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      },
+      {
+        "code": "connector_orphan",
+        "severity": "info",
+        "time": 10,
+        "selector": "#s3-arch > svg:nth-of-type(1) > path:nth-of-type(10)",
+        "message": "Connector shaft is visible while both endpoints are not on stage.",
+        "rect": {
+          "left": 1226,
+          "top": 669.19,
+          "right": 1461,
+          "bottom": 789.19,
+          "width": 235,
+          "height": 120
+        },
+        "containerSelector": "#s3-arch > svg:nth-of-type(1)",
+        "fixHint": "Show the shaft only after both ends are on, and hide it with the earlier exit. Do not give the line its own clock.",
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"marker-end\",\"localName\":\"marker-end\",\"namespaceURI\":null,\"before\":\"url(#arrowGold)\",\"after\":\"url(#arrowGold)\"}]"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1226,
+          "y": 669.19,
+          "width": 235,
+          "height": 120
+        },
+        "firstSeen": 10,
+        "lastSeen": 10,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10
+        ]
+      }
+    ],
+    "duration": 36,
+    "samples": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22,
+      26,
+      30,
+      34,
+      35.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 15,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2,
+      10,
+      18,
+      26,
+      34
+    ],
+    "checked": 82,
+    "passed": 82
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Replacing Northflank & Supabase with a 24/7 Mumbai VPS — ...\" (20 words) is on screen 3.13 s (±0.01 s), under its 4.88 s floor: hold it about 0.5 s + 0.3 s a word (6.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Replacing Northflank & Supabase with a 24/7 Mumbai VPS — faster, cheaper, and fully live even when your PC shuts down.",
+        "selector": "#s1-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 467.22,
+          "y": 731.72,
+          "width": 985.56,
+          "height": 88.88999999999999
+        },
+        "time": 0.867,
+        "words": 20,
+        "seconds": 3.133,
+        "floorSeconds": 4.875,
+        "measured": [
+          {
+            "time": 0.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.875,
+            "opacity": 0.59,
+            "heightPx": 89
+          },
+          {
+            "time": 1,
+            "opacity": 0.91,
+            "heightPx": 89
+          },
+          {
+            "time": 1.125,
+            "opacity": 0.99,
+            "heightPx": 89
+          },
+          {
+            "time": 1.25,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 3.5,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 3.625,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 3.75,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 3.875,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 4,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Zero client caching means repeated DB hits on every tab s...\" (20 words) is on screen 4.56 s (±0.01 s), under its 4.88 s floor: hold it about 0.5 s + 0.3 s a word (6.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Zero client caching means repeated DB hits on every tab switch; 343 KB single CSS + 733 KB Three.js bundle.",
+        "selector": "#p-card-4 > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1016,
+          "y": 706.27,
+          "width": 773.81,
+          "height": 63.110000000000014
+        },
+        "time": 4.938,
+        "words": 20,
+        "seconds": 4.563,
+        "floorSeconds": 4.875,
+        "measured": [
+          {
+            "time": 4.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.875,
+            "opacity": 0.12,
+            "heightPx": 63
+          },
+          {
+            "time": 5,
+            "opacity": 0.76,
+            "heightPx": 63
+          },
+          {
+            "time": 5.125,
+            "opacity": 0.95,
+            "heightPx": 63
+          },
+          {
+            "time": 5.25,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 5.375,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.125,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.25,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.375,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 89 text elements stay under it for 0.5 s or more, the smallest \"Zstd/Gzip · Zero-buffer SSE · Static ...\" at 17 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Zstd/Gzip · Zero-buffer SSE · Static NVMe",
+        "selector": "#n-caddy > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 797.61,
+          "y": 481.56,
+          "width": 149.4,
+          "height": 67.04
+        },
+        "time": 10.375,
+        "times": [
+          0.375,
+          4.25,
+          4.375,
+          4.625,
+          4.75,
+          5,
+          9.5,
+          9.5,
+          9.5,
+          9.75,
+          9.875,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10.125,
+          10.125,
+          10.125,
+          10.25,
+          10.25,
+          10.25,
+          10.375,
+          10.375,
+          10.375,
+          10.625,
+          10.625,
+          10.625,
+          10.75,
+          10.75,
+          10.75,
+          10.875,
+          10.875,
+          10.875,
+          11,
+          11,
+          11,
+          11.125,
+          11.125,
+          11.125,
+          16.75,
+          16.875,
+          17.125,
+          17.125,
+          17.375,
+          17.375,
+          17.5,
+          17.5,
+          17.75,
+          17.75,
+          17.875,
+          17.875,
+          18,
+          18,
+          22.25,
+          22.375,
+          22.375,
+          22.375,
+          22.375,
+          22.5,
+          22.5,
+          22.5,
+          22.5,
+          22.625,
+          22.625,
+          22.625,
+          22.625,
+          22.75,
+          22.75,
+          22.75,
+          22.75,
+          26.75,
+          26.875,
+          27,
+          27.125,
+          27.25,
+          27.375,
+          27.5,
+          32.125,
+          32.125,
+          32.125,
+          32.125,
+          32.25,
+          32.25,
+          32.25,
+          32.25,
+          32.75,
+          32.75
+        ],
+        "fontPx": 17.49,
+        "floorPx": 28,
+        "seconds": 6.125,
+        "elements": [
+          {
+            "selector": "#n-caddy > div:nth-of-type(3)",
+            "text": "Zstd/Gzip · Zero-buffer SSE · Static NVMe",
+            "fontPx": 17.49,
+            "time": 10.375,
+            "seconds": 6.125
+          },
+          {
+            "selector": "#sc-1 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "LIVE 24/7",
+            "fontPx": 17.71,
+            "time": 17.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#sc-6 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "LIVE 24/7",
+            "fontPx": 17.71,
+            "time": 18,
+            "seconds": 4
+          },
+          {
+            "selector": "#sc-3 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "LIVE 24/7",
+            "fontPx": 17.82,
+            "time": 17.5,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#sc-5 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "LIVE 24/7",
+            "fontPx": 17.83,
+            "time": 17.875,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#sc-2 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "LIVE 24/7",
+            "fontPx": 17.9,
+            "time": 17.375,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#sc-4 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "LIVE 24/7",
+            "fontPx": 17.92,
+            "time": 17.75,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#n-users > div:nth-of-type(3)",
+            "text": "React Query + PWA",
+            "fontPx": 18,
+            "time": 10,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n-hik > div:nth-of-type(3)",
+            "text": "Direct HTTPS 443 Push",
+            "fontPx": 18,
+            "time": 10,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n-tv > div:nth-of-type(3)",
+            "text": "Live SSE · $0/mo SaaS",
+            "fontPx": 18,
+            "time": 10.125,
+            "seconds": 6.375
+          },
+          {
+            "selector": "#n-vercel > div:nth-of-type(3)",
+            "text": "Serves UI instantly",
+            "fontPx": 18,
+            "time": 10.25,
+            "seconds": 6.25
+          },
+          {
+            "selector": "#n-api > div:nth-of-type(3)",
+            "text": "Auth · Attendance · Hifz · Library · Isolated WA Bot",
+            "fontPx": 18,
+            "time": 10.625,
+            "seconds": 5.875
+          },
+          {
+            "selector": "#n-files > div:nth-of-type(3)",
+            "text": "Served straight by Caddy (bypasses Node!)",
+            "fontPx": 18,
+            "time": 10.75,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#n-pg > div:nth-of-type(3)",
+            "text": "40+ GB NVMe · No 500 MB cap · Indexed",
+            "fontPx": 18,
+            "time": 10.875,
+            "seconds": 5.625
+          },
+          {
+            "selector": "#n-valkey > div:nth-of-type(3)",
+            "text": "Instant alerts if any service drops",
+            "fontPx": 18,
+            "time": 11,
+            "seconds": 5.5
+          },
+          {
+            "selector": "#n-r2 > div:nth-of-type(3)",
+            "text": "Nightly 02:30 IST pg_dump + uploads archive (30d)",
+            "fontPx": 18,
+            "time": 11.125,
+            "seconds": 5.375
+          },
+          {
+            "selector": "#br-1 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "2026",
+            "fontPx": 18,
+            "time": 22.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#br-1 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "2027",
+            "fontPx": 18,
+            "time": 22.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#br-2 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "2026",
+            "fontPx": 18,
+            "time": 22.5,
+            "seconds": 4
+          },
+          {
+            "selector": "#br-2 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "2027",
+            "fontPx": 18,
+            "time": 22.5,
+            "seconds": 4
+          },
+          {
+            "selector": "#br-3 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "2026",
+            "fontPx": 18,
+            "time": 22.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#br-3 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "2027",
+            "fontPx": 18,
+            "time": 22.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#br-4 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "2026",
+            "fontPx": 18,
+            "time": 22.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#br-4 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "2027",
+            "fontPx": 18,
+            "time": 22.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#n-caddy > div:nth-of-type(2)",
+            "text": "Auto SSL + HTTP/3",
+            "fontPx": 18.46,
+            "time": 10.375,
+            "seconds": 6.125
+          },
+          {
+            "selector": "#n-users > div:nth-of-type(2)",
+            "text": "Students · Faculty · Parents",
+            "fontPx": 19,
+            "time": 10,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n-hik > div:nth-of-type(2)",
+            "text": "192.168.0.4 / .5",
+            "fontPx": 19,
+            "time": 10,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n-tv > div:nth-of-type(2)",
+            "text": "Library · Gate · Class",
+            "fontPx": 19,
+            "time": 10.125,
+            "seconds": 6.375
+          },
+          {
+            "selector": "#n-vercel > div:nth-of-type(2)",
+            "text": "Free Global CDN",
+            "fontPx": 19,
+            "time": 10.25,
+            "seconds": 6.25
+          },
+          {
+            "selector": "#n-api > div:nth-of-type(2)",
+            "text": "2 GB Heap (was 320 MB)",
+            "fontPx": 19,
+            "time": 10.625,
+            "seconds": 5.875
+          },
+          {
+            "selector": "#n-files > div:nth-of-type(2)",
+            "text": "WebP NVMe Volume",
+            "fontPx": 19,
+            "time": 10.75,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#n-pg > div:nth-of-type(2)",
+            "text": "PgBouncer · 0.2 ms RTT",
+            "fontPx": 19,
+            "time": 10.875,
+            "seconds": 5.625
+          },
+          {
+            "selector": "#n-valkey > div:nth-of-type(2)",
+            "text": "Shared Cache & Alerts",
+            "fontPx": 19,
+            "time": 11,
+            "seconds": 5.5
+          },
+          {
+            "selector": "#n-r2 > div:nth-of-type(2)",
+            "text": "10 GB Free · $0 Egress · Encrypted",
+            "fontPx": 19,
+            "time": 11.125,
+            "seconds": 5.375
+          },
+          {
+            "selector": "#dc-3 > div:nth-of-type(3)",
+            "text": "Sub-150 ms golden welcome pulse on every biometric scan.",
+            "fontPx": 19.54,
+            "time": 27.125,
+            "seconds": 4.375
+          },
+          {
+            "selector": "#dc-1 > div:nth-of-type(3)",
+            "text": "Live SSE arrivals, Hijri ribbon, QR lookup & burn-in protection.",
+            "fontPx": 19.57,
+            "time": 26.875,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#dc-4 > div:nth-of-type(3)",
+            "text": "Iconic pure-SVG Fatimi rosette tracking every memorized Juz.",
+            "fontPx": 19.6,
+            "time": 27.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#dc-2 > div:nth-of-type(3)",
+            "text": "Crisp WebP pages; teachers flip slides from their phone QR.",
+            "fontPx": 19.63,
+            "time": 27,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#dc-5 > div:nth-of-type(3)",
+            "text": "Lazy WebGL + 2D fallback & gold availability heatmap.",
+            "fontPx": 19.66,
+            "time": 27.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#dc-6 > div:nth-of-type(3)",
+            "text": "Offline barcode/QR ID with gold holographic shimmer.",
+            "fontPx": 19.71,
+            "time": 27.5,
+            "seconds": 4
+          },
+          {
+            "selector": "#br-1 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Same-VPS NVMe vs remote cloud hop",
+            "fontPx": 20,
+            "time": 22.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#br-1 > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "was 45–180 ms",
+            "fontPx": 20,
+            "time": 22.375,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#br-2 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Sharp WebP resize vs raw JPEGs",
+            "fontPx": 20,
+            "time": 22.5,
+            "seconds": 4
+          },
+          {
+            "selector": "#br-2 > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "was ~591 KB (96%↓)",
+            "fontPx": 20,
+            "time": 22.5,
+            "seconds": 4
+          },
+          {
+            "selector": "#br-3 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Hostinger KVM 2 vs Northflank 512 MB",
+            "fontPx": 20,
+            "time": 22.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#br-3 > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "16× more memory",
+            "fontPx": 20,
+            "time": 22.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#br-4 > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "React Query vs 483 raw fetch() calls",
+            "fontPx": 20,
+            "time": 22.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#br-4 > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "fewer API requests",
+            "fontPx": 20,
+            "time": 22.75,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#sc-1 > div:nth-of-type(2)",
+            "text": "Admin, Faculty, Talabat & Parent portals stay instant from anywhere.",
+            "fontPx": 20.66,
+            "time": 17.125,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#sc-6 > div:nth-of-type(2)",
+            "text": "Library TV, Projector remote & Gate display update live over SSE.",
+            "fontPx": 20.66,
+            "time": 18,
+            "seconds": 4
+          },
+          {
+            "selector": "#sc-3 > div:nth-of-type(2)",
+            "text": "Avatars, book covers & Tilawat PDFs stream fast off VPS NVMe storage.",
+            "fontPx": 20.79,
+            "time": 17.5,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#sc-5 > div:nth-of-type(2)",
+            "text": "Nightly attendance reconciliation, leave emails & daily Google Sheet sync.",
+            "fontPx": 20.8,
+            "time": 17.875,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#sc-2 > div:nth-of-type(2)",
+            "text": "MinMoe terminals push scans directly via HTTPS 443 to your VPS webhook.",
+            "fontPx": 20.89,
+            "time": 17.375,
+            "seconds": 4.625
+          },
+          {
+            "selector": "#sc-4 > div:nth-of-type(2)",
+            "text": "Isolated Baileys container keeps multi-device messaging online cleanly.",
+            "fontPx": 20.9,
+            "time": 17.75,
+            "seconds": 4.25
+          },
+          {
+            "selector": "div.badge-solid",
+            "text": "Recommended 2027 Plan",
+            "fontPx": 21.58,
+            "time": 32.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s1-pill",
+            "text": "2027 Infrastructure & Display Proposal",
+            "fontPx": 22,
+            "time": 0.375,
+            "seconds": 3.625
+          },
+          {
+            "selector": "span.badge-alert",
+            "text": "Before Upgrade",
+            "fontPx": 22,
+            "time": 4.25,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#s3-hdr > span:nth-of-type(1)",
+            "text": "Single Mumbai VPS",
+            "fontPx": 22,
+            "time": 9.75,
+            "seconds": 6.75
+          },
+          {
+            "selector": "#s4-hdr > span:nth-of-type(1)",
+            "text": "100% Live 24/7",
+            "fontPx": 22,
+            "time": 16.75,
+            "seconds": 5.25
+          },
+          {
+            "selector": "#s5-hdr > span:nth-of-type(1)",
+            "text": "Before → After",
+            "fontPx": 22,
+            "time": 22.25,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s6-hdr > span:nth-of-type(1)",
+            "text": "$0/mo Signage Software",
+            "fontPx": 22,
+            "time": 26.75,
+            "seconds": 4.75
+          },
+          {
+            "selector": "div.badge-alert",
+            "text": "Paid Multi-Cloud Path",
+            "fontPx": 22,
+            "time": 32.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#n-caddy > div:nth-of-type(1)",
+            "text": "Caddy Proxy",
+            "fontPx": 23.32,
+            "time": 10.375,
+            "seconds": 6.125
+          },
+          {
+            "selector": "#s7-new > ul:nth-of-type(1) > li:nth-of-type(1)",
+            "text": "Hostinger KVM 2 Mumbai (8 GB RAM · 100 GB NVMe)",
+            "fontPx": 23.54,
+            "time": 32.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s7-new > ul:nth-of-type(1) > li:nth-of-type(2)",
+            "text": "$0 Vercel Edge · $0 Caddy SSL · $0 R2 Backups",
+            "fontPx": 23.54,
+            "time": 32.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#s7-new > ul:nth-of-type(1) > li:nth-of-type(3)",
+            "text": "24/7 live even when your local PC is shut down",
+            "fontPx": 23.54,
+            "time": 32.25,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#n-vps-box > div:nth-of-type(1)",
+            "text": "Hostinger KVM 2 · Mumbai, India (2 vCPU · 8 GB RAM · 100 GB NVMe · Docker Compose)",
+            "fontPx": 23.82,
+            "time": 9.875,
+            "seconds": 6.625
+          },
+          {
+            "selector": "#p-card-1 > div:nth-of-type(3)",
+            "text": "Express + WhatsApp Baileys + Excel/PDF exports + Schedulers share a 320 MB V8 heap — high crash risk.",
+            "fontPx": 24,
+            "time": 4.375,
+            "seconds": 5.125
+          },
+          {
+            "selector": "#p-card-2 > div:nth-of-type(3)",
+            "text": "Raw uploaded photos stored as BYTEA blobs inside Postgres plus max 5–15 pooled connections on port 5432.",
+            "fontPx": 24,
+            "time": 4.625,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#p-card-3 > div:nth-of-type(3)",
+            "text": "Duplicated uploads (115 MB + 75 MB) & unreferenced Quran files slow every deploy and mobile login.",
+            "fontPx": 24,
+            "time": 4.75,
+            "seconds": 4.75
+          },
+          {
+            "selector": "#p-card-4 > div:nth-of-type(3)",
+            "text": "Zero client caching means repeated DB hits on every tab switch; 343 KB single CSS + 733 KB Three.js bundle.",
+            "fontPx": 24,
+            "time": 5,
+            "seconds": 4.5
+          },
+          {
+            "selector": "#s3-arch > div:nth-of-type(12)",
+            "text": "API, Database, Cache & Files live on the — zero cloud hops, zero OOM crashes.",
+            "fontPx": 24,
+            "time": 9.5,
+            "seconds": 7
+          },
+          {
+            "selector": "#s3-arch > div:nth-of-type(12) > span:nth-of-type(1)",
+            "text": "Result:",
+            "fontPx": 24,
+            "time": 9.5,
+            "seconds": 7
+          },
+          {
+            "selector": "#s3-arch > div:nth-of-type(12) > span:nth-of-type(2)",
+            "text": "same NVMe box in Mumbai",
+            "fontPx": 24,
+            "time": 9.5,
+            "seconds": 7
+          },
+          {
+            "selector": "#n-users > div:nth-of-type(1)",
+            "text": "Phones & Desktops",
+            "fontPx": 24,
+            "time": 10,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n-hik > div:nth-of-type(1)",
+            "text": "Hikvision MinMoe",
+            "fontPx": 24,
+            "time": 10,
+            "seconds": 6.5
+          },
+          {
+            "selector": "#n-tv > div:nth-of-type(1)",
+            "text": "TVs & Projectors",
+            "fontPx": 24,
+            "time": 10.125,
+            "seconds": 6.375
+          },
+          {
+            "selector": "#n-vercel > div:nth-of-type(1)",
+            "text": "Vercel Edge SPA",
+            "fontPx": 24,
+            "time": 10.25,
+            "seconds": 6.25
+          },
+          {
+            "selector": "#n-api > div:nth-of-type(1)",
+            "text": "Express API + SSE",
+            "fontPx": 24,
+            "time": 10.625,
+            "seconds": 5.875
+          },
+          {
+            "selector": "#n-files > div:nth-of-type(1)",
+            "text": "/srv/darse/uploads",
+            "fontPx": 24,
+            "time": 10.75,
+            "seconds": 5.75
+          },
+          {
+            "selector": "#n-pg > div:nth-of-type(1)",
+            "text": "PostgreSQL 16",
+            "fontPx": 24,
+            "time": 10.875,
+            "seconds": 5.625
+          },
+          {
+            "selector": "#n-valkey > div:nth-of-type(1)",
+            "text": "Valkey + Uptime Kuma",
+            "fontPx": 24,
+            "time": 11,
+            "seconds": 5.5
+          },
+          {
+            "selector": "#n-r2 > div:nth-of-type(1)",
+            "text": "Cloudflare R2 Off-Site Backups",
+            "fontPx": 24,
+            "time": 11.125,
+            "seconds": 5.375
+          },
+          {
+            "selector": "#s4-pc > div:nth-of-type(2)",
+            "text": "No local server needed. Only campus Wi-Fi & Hikvision terminals need power (use a small UPS).",
+            "fontPx": 24,
+            "time": 16.875,
+            "seconds": 5.125
+          },
+          {
+            "selector": "#s7-old > ul:nth-of-type(1) > li:nth-of-type(1)",
+            "text": "Supabase Pro + Northflank Paid + Vercel Pro",
+            "fontPx": 24,
+            "time": 32.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s7-old > ul:nth-of-type(1) > li:nth-of-type(2)",
+            "text": "Paid digital signage fees per TV screen",
+            "fontPx": 24,
+            "time": 32.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s7-old > ul:nth-of-type(1) > li:nth-of-type(3)",
+            "text": "Remote DB hop latency & capped storage",
+            "fontPx": 24,
+            "time": 32.125,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s7-foot",
+            "text": "Darse Burhani · Mahad al-Zahra, Galiakot ·",
+            "fontPx": 26,
+            "time": 32.75,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s7-foot > span:nth-of-type(1)",
+            "text": "Ready for 2027 Migration",
+            "fontPx": 26,
+            "time": 32.75,
+            "seconds": 3.25
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 288
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

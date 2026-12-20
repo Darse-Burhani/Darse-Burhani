@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tahfeez Academic Progress Report — Taher bhai Hatim bhai Maccawala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    :root {
+      --bg-canvas: #FAF7F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F4EFE5;
+      --ink-primary: #221C12;
+      --ink-secondary: #6B5F4B;
+      --ink-muted: #8C7F6A;
+      --border-hairline: #E2DAC8;
+      --border-strong: #D0C3A8;
+
+      --gold-primary: #B8861B;
+      --gold-bright: #D49E2A;
+      --gold-soft: #FDF5E0;
+      --gold-border: #E8CF92;
+
+      --navy-primary: #1E3A5F;
+      --navy-soft: #EEF3F8;
+
+      --ochre-fill: #C98236;
+      --ochre-soft: #FCF1E4;
+      --ochre-text: #8F5319;
+
+      --crimson-fill: #B9382C;
+      --crimson-soft: #FCECEB;
+      --crimson-text: #8E231A;
+
+      --stone-fill: #ECE6D8;
+      --stone-text: #6B5F4B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 9.5px;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm 11mm 8mm 11mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      background: var(--bg-canvas);
+      position: relative;
+    }
+
+    .top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--navy-primary) 0%, var(--gold-primary) 50%, var(--navy-primary) 100%);
+    }
+
+    /* Masthead with Profile Photo */
+    .masthead {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr 224px;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(34, 28, 18, 0.04);
+    }
+
+    .photo-frame {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold-primary);
+      overflow: hidden;
+      background: var(--bg-subtle);
+      box-shadow: 0 2px 8px rgba(34, 28, 18, 0.08);
+      flex-shrink: 0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .student-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .student-arabic {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.2;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 8.3px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .meta-pill span {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .meta-pill.gold-pill {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold-primary);
+      font-weight: 700;
+    }
+
+    .milestone-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--gold-border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .milestone-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .milestone-sub {
+      font-size: 8.3px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #E4DCCB;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 83.3%;
+      background: linear-gradient(90deg, var(--gold-primary), var(--gold-bright));
+      border-radius: 99px;
+    }
+
+    .milestone-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* 4-KPI Architectural Strip */
+    .kpi-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: 0 2px 8px rgba(34, 28, 18, 0.03);
+    }
+
+    .kpi-cell {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: relative;
+    }
+
+    .kpi-cell:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 1px;
+      background: var(--border-hairline);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-value.accent-gold { color: var(--gold-primary); }
+    .kpi-value.accent-navy { color: var(--navy-primary); }
+
+    .kpi-detail {
+      font-size: 8px;
+      color: var(--ink-secondary);
+      line-height: 1.3;
+    }
+
+    .kpi-detail strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Middle Split */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.72fr 1fr;
+      gap: 9px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: 0 2px 8px rgba(34, 28, 18, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--ink-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 8px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    /* Juz 1-30 Tiles */
+    .juz-matrix {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+
+    .juz-tile {
+      height: 24px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 8.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .juz-good {
+      background: var(--gold-bright);
+      color: #FFFFFF;
+      border-color: #B8861B;
+    }
+
+    .juz-avg {
+      background: var(--ochre-soft);
+      color: var(--ochre-text);
+      border-color: #E3BD93;
+    }
+
+    .juz-unrevised {
+      background: var(--crimson-fill);
+      color: #FFFFFF;
+      border-color: #8E231A;
+    }
+
+    .juz-remaining {
+      background: var(--stone-fill);
+      color: var(--stone-text);
+      border-color: var(--border-strong);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2.5px;
+      display: inline-block;
+    }
+
+    /* Breakdown */
+    .breakdown-body {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bd-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .bd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.2px;
+      font-weight: 600;
+    }
+
+    .bd-bar {
+      height: 5px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bd-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* Chart Legend */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chart-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .leg-swatch-bar {
+      width: 10px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--navy-primary);
+    }
+
+    .leg-swatch-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+    }
+
+    /* Table Panel */
+    .table-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8px;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 7.8px;
+      padding: 6px 7px;
+      text-align: left;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    thead th.num, tbody td.num, tfoot td.num {
+      text-align: center;
+    }
+
+    tbody td {
+      padding: 5.8px 7px;
+      border-bottom: 1px solid #EFE9DA;
+      color: var(--ink-primary);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #FCFBF7;
+    }
+
+    tfoot td {
+      padding: 6.8px 7px;
+      background: var(--gold-soft);
+      border-top: 1.5px solid var(--gold-primary);
+      border-bottom: 1px solid var(--gold-border);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .badge-pass {
+      display: inline-block;
+      background: var(--gold-bright);
+      color: #FFFFFF;
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.03em;
+    }
+
+    .month-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .muted-dash {
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.8px;
+      color: var(--ink-secondary);
+      padding: 2px 2px 0 2px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .footer strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="top-accent"></div>
+
+    <!-- MASTHEAD WITH PROFILE PHOTO -->
+    <header class="masthead">
+      <div class="photo-frame">
+        <img src="file:///D:/Darse-Burhani/public/uploads/Talabat/30922957.jpg" alt="Taher bhai Hatim bhai Maccawala" />
+      </div>
+
+      <div class="student-info">
+        <div class="name-row">
+          <h1 class="student-name">Taher bhai Hatim bhai Maccawala</h1>
+          <span class="student-arabic" lang="ar" dir="rtl">طاهر بهائي حاتم بهائي مكة والا</span>
+        </div>
+        <div class="meta-pills">
+          <div class="meta-pill"><span>ITS:</span> 30922957</div>
+          <div class="meta-pill"><span>Darajah:</span> 12 · Div A</div>
+          <div class="meta-pill"><span>Age:</span> 17</div>
+          <div class="meta-pill"><span>Jamaat:</span> Shareqa</div>
+          <div class="meta-pill gold-pill">Nihaee Done</div>
+        </div>
+      </div>
+
+      <div class="milestone-box">
+        <div class="milestone-title">Juz 25 · Page 502</div>
+        <div class="milestone-sub">Surah al-Jathiya, Ayah 37 · Marhala 8</div>
+        <div class="progress-track">
+          <div class="progress-fill"></div>
+        </div>
+        <div class="milestone-foot">
+          <span>25 / 30 Ajza Reached</span>
+          <span>83.3%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4-COLUMN KPI STRIP -->
+    <section class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>Attendance</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#B8861B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="kpi-value accent-gold">100.0%</div>
+        <div class="kpi-detail"><strong>128 / 128 Days</strong> · Absent: 0<br/>Holidays: 19 · Pending: 16</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>New Jadeed Hifz</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <div class="kpi-value accent-navy">218p, 1l</div>
+        <div class="kpi-detail"><strong>111 Active Days</strong> (7 Months)<br/>Avg JH Target Met: <strong>84.6%</strong></div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>Ikhtebaar Exams</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#B8861B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        </div>
+        <div class="kpi-value accent-gold">4 PASSED</div>
+        <div class="kpi-detail"><strong>Marhala Nihaiya</strong> (24/11/2026)<br/>Khamesa A+ · Sadesa A · Sabea B+</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span>Murajaat Revision</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F5319" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <div class="kpi-value">84.9% Avg</div>
+        <div class="kpi-detail">Latest Cycle: <strong>22 Ajza Revised</strong><br/>8 Unrevised (Jamada II)</div>
+      </div>
+    </section>
+
+    <!-- JUZ 1-30 GRID & BREAKDOWN -->
+    <section class="mid-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Juz 1–30 Revision Mastery Grid</h2>
+          <span class="panel-subtitle">Jamadal Ukhra 1448 Record</span>
+        </div>
+        <div class="juz-matrix" id="juzMatrix"></div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--gold-bright);"></span>Good (22 Ajza)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--ochre-soft);border:1px solid #E3BD93;"></span>Average (0)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--crimson-fill);"></span>Not Revised (8 Ajza)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--stone-fill);border:1px solid var(--border-strong);"></span>Remaining (0)</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Juz Revision Breakdown</h2>
+          <span class="panel-subtitle">Share of 30 Ajza</span>
+        </div>
+        <div class="breakdown-body">
+          <svg width="88" height="88" viewBox="0 0 100 100">
+            <!-- Circumference = 2 * pi * 38 = 238.76 -->
+            <!-- Good: 22/30 = 73.33% => 175.09 -->
+            <!-- Not Revised: 8/30 = 26.67% => 63.67 -->
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#ECE6D8" stroke-width="13" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#D49E2A" stroke-width="13"
+              stroke-dasharray="175.09 238.76" stroke-dashoffset="0" transform="rotate(-90 50 50)" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#B9382C" stroke-width="13"
+              stroke-dasharray="63.67 238.76" stroke-dashoffset="-175.09" transform="rotate(-90 50 50)" />
+            <text x="50" y="47" text-anchor="middle" font-family="Outfit, sans-serif" font-size="14" font-weight="800" fill="#221C12">30</text>
+            <text x="50" y="59" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#6B5F4B">Ajza</text>
+          </svg>
+
+          <div class="breakdown-list">
+            <div class="bd-row">
+              <div class="bd-top"><span>Good (22)</span><span>73.3%</span></div>
+              <div class="bd-bar"><div class="bd-bar-fill" style="width:73.3%;background:var(--gold-bright);"></div></div>
+            </div>
+            <div class="bd-row">
+              <div class="bd-top"><span>Average (0)</span><span>0%</span></div>
+              <div class="bd-bar"><div class="bd-bar-fill" style="width:0%;background:var(--ochre-fill);"></div></div>
+            </div>
+            <div class="bd-row">
+              <div class="bd-top"><span>Not Revised (8)</span><span>26.7%</span></div>
+              <div class="bd-bar"><div class="bd-bar-fill" style="width:26.7%;background:var(--crimson-fill);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MONTHLY PROGRESS & REVISION TREND CHART -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Monthly Progress &amp; Revision Trend (Shawwal 1447 – Jamadal Ukhra 1448)</h2>
+        <div class="chart-legend">
+          <div class="chart-leg-item"><span class="leg-swatch-bar"></span>Jadeed Hifz Pages</div>
+          <div class="chart-leg-item"><span class="leg-swatch-line" style="background:var(--gold-bright);"></span>Murajaat %</div>
+          <div class="chart-leg-item"><span class="leg-swatch-line" style="background:var(--ink-primary);"></span>Juz Hali %</div>
+        </div>
+      </div>
+      <div id="trendChart"></div>
+    </section>
+
+    <!-- COMPLETE MONTHLY ACADEMIC RECORD -->
+    <section class="panel table-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Complete Monthly Academic Record &amp; Ikhtebaar History</h2>
+        <span class="panel-subtitle">7-Month Excel Record Summary</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="num">Attendance</th>
+            <th class="num">New Hifz Pages</th>
+            <th class="num">Juz Hali %</th>
+            <th class="num">Murajaat %</th>
+            <th class="num">Tested Marhala</th>
+            <th class="num">Exam Result</th>
+            <th class="num">Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="month-name">Shawwal 1447</td>
+            <td class="num">6 / 6 Days</td>
+            <td class="num">12 Pages</td>
+            <td class="num">73%</td>
+            <td class="num">82%</td>
+            <td class="num muted-dash">—</td>
+            <td class="num muted-dash">—</td>
+            <td class="num muted-dash">—</td>
+          </tr>
+          <tr>
+            <td class="month-name">Zilqaada 1447</td>
+            <td class="num">21 / 21 Days</td>
+            <td class="num">37 Pages, 8 Lines</td>
+            <td class="num">79%</td>
+            <td class="num">82%</td>
+            <td class="num" style="font-weight:600;">Marhala Khamesa</td>
+            <td class="num"><span class="badge-pass">Pass</span></td>
+            <td class="num" style="font-weight:600;">A+ (Hifz) · A (Makharij)</td>
+          </tr>
+          <tr>
+            <td class="month-name">Zilhijja 1447</td>
+            <td class="num">20 / 20 Days</td>
+            <td class="num">39 Pages, 12 Lines</td>
+            <td class="num">86%</td>
+            <td class="num">88%</td>
+            <td class="num" style="font-weight:600;">Marhala Sadesa</td>
+            <td class="num"><span class="badge-pass">Pass</span></td>
+            <td class="num" style="font-weight:600;">A (Hifz &amp; Makharij)</td>
+          </tr>
+          <tr>
+            <td class="month-name">Safar 1448</td>
+            <td class="num">24 / 24 Days</td>
+            <td class="num">48 Pages, 13 Lines</td>
+            <td class="num">94%</td>
+            <td class="num">89%</td>
+            <td class="num muted-dash">—</td>
+            <td class="num muted-dash">—</td>
+            <td class="num muted-dash">—</td>
+          </tr>
+          <tr>
+            <td class="month-name">Rabi al-Awwal 1448</td>
+            <td class="num">23 / 23 Days</td>
+            <td class="num">34 Pages, 12 Lines</td>
+            <td class="num">84%</td>
+            <td class="num">84%</td>
+            <td class="num" style="font-weight:600;">Marhala Sabea</td>
+            <td class="num"><span class="badge-pass">Pass</span></td>
+            <td class="num" style="font-weight:600;">B+ (Hifz &amp; Makharij)</td>
+          </tr>
+          <tr>
+            <td class="month-name">Rabi al-Akhar 1448</td>
+            <td class="num">18 / 18 Days</td>
+            <td class="num">24 Pages, 1 Line</td>
+            <td class="num">89%</td>
+            <td class="num">88%</td>
+            <td class="num muted-dash">—</td>
+            <td class="num muted-dash">—</td>
+            <td class="num muted-dash">—</td>
+          </tr>
+          <tr>
+            <td class="month-name">Jamadal Ukhra 1448</td>
+            <td class="num">16 / 16 Days</td>
+            <td class="num">21 Pages</td>
+            <td class="num">87%</td>
+            <td class="num">81%</td>
+            <td class="num" style="font-weight:600;">Marhala Nihaiya</td>
+            <td class="num"><span class="badge-pass">Pass</span></td>
+            <td class="num" style="font-weight:600;">Nihaee Done</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>7-Month Totals &amp; Averages</td>
+            <td class="num">128 / 128 (100%)</td>
+            <td class="num">218 Pages, 1 Line</td>
+            <td class="num">84.6% Avg</td>
+            <td class="num">84.9% Avg</td>
+            <td class="num">Khamesa – Nihaiya</td>
+            <td class="num">4 Tests Passed</td>
+            <td class="num">Nihaiya Completed</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div><strong>Aljamea-tus-Saifiyah</strong> · Mahad al Zahra · Tahfeez Academic Progress Report (1447–1448 H)</div>
+      <div><strong>Page 1 of 1</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    // Juz 1-30 Grid from Jamadal Ukhra 1448 record (Row 49: 30922957)
+    const goodAjza = new Set([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 19, 20, 24, 25, 26, 27, 30]);
+    const unrevisedAjza = new Set([1, 13, 16, 21, 22, 23, 28, 29]);
+
+    const matrix = document.getElementById('juzMatrix');
+    for (let i = 1; i <= 30; i++) {
+      const tile = document.createElement('div');
+      let cls = 'juz-remaining';
+      if (goodAjza.has(i)) cls = 'juz-good';
+      else if (unrevisedAjza.has(i)) cls = 'juz-unrevised';
+      tile.className = `juz-tile ${cls}`;
+      tile.textContent = `Juz ${i}`;
+      matrix.appendChild(tile);
+    }
+
+    // Combo Chart for 7 Months
+    const months = [
+      { name: 'Shawwal', pages: 12.0, label: '12p', mur: 82, jh: 73 },
+      { name: 'Zilqaada', pages: 37.53, label: '37p 8l', mur: 82, jh: 79 },
+      { name: 'Zilhijja', pages: 39.8, label: '39p 12l', mur: 88, jh: 86 },
+      { name: 'Safar', pages: 48.87, label: '48p 13l', mur: 89, jh: 94 },
+      { name: 'Rabi I', pages: 34.8, label: '34p 12l', mur: 84, jh: 84 },
+      { name: 'Rabi II', pages: 24.07, label: '24p 1l', mur: 88, jh: 89 },
+      { name: 'Jamada II', pages: 21.0, label: '21p', mur: 81, jh: 87 }
+    ];
+
+    const W = 695, H = 178;
+    const padL = 32, padR = 34, padT = 20, padB = 24;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxPages = 55;
+    const maxPct = 105;
+
+    const xStep = plotW / months.length;
+    const barW = 34;
+
+    const yPages = (v) => padT + plotH - (v / maxPages) * plotH;
+    const yPct = (v) => padT + plotH - (v / maxPct) * plotH;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="178" xmlns="http://www.w3.org/2000/svg">`;
+
+    // Horizontal gridlines (0, 10, 20, 30, 40, 50 pages)
+    [0, 10, 20, 30, 40, 50].forEach((val) => {
+      const y = yPages(val);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${val === 0 ? '#D0C3A8' : '#EFE9DA'}" stroke-width="1"/>`;
+      svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="8" fill="#6B5F4B" font-family="Plus Jakarta Sans, sans-serif">${val}</text>`;
+    });
+
+    // Right axis % labels
+    [0, 20, 40, 60, 80, 100].forEach((pct) => {
+      const y = yPct(pct);
+      svg += `<text x="${W - padR + 6}" y="${y + 3}" text-anchor="start" font-size="8" fill="#6B5F4B" font-family="Plus Jakarta Sans, sans-serif">${pct}%</text>`;
+    });
+
+    // Bars (Jadeed Hifz Pages)
+    months.forEach((m, i) => {
+      const cx = padL + i * xStep + xStep / 2;
+      const bx = cx - barW / 2;
+      const by = yPages(m.pages);
+      const bh = yPages(0) - by;
+      svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="3.5" fill="#1E3A5F" opacity="0.92"/>`;
+
+      // Put label near bottom inside bar so it never collides with top percentage lines
+      svg += `<text x="${cx}" y="${yPages(0) - 7}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FFFFFF" font-family="Outfit, sans-serif">${m.label}</text>`;
+
+      // X-axis month label
+      svg += `<text x="${cx}" y="${H - 5}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#221C12" font-family="Plus Jakarta Sans, sans-serif">${m.name}</text>`;
+    });
+
+    // Line: Juz Hali %
+    const jhPts = months.map((m, i) => `${padL + i * xStep + xStep / 2},${yPct(m.jh)}`).join(' ');
+    svg += `<polyline points="${jhPts}" fill="none" stroke="#221C12" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    // Line: Murajaat %
+    const murPts = months.map((m, i) => `${padL + i * xStep + xStep / 2},${yPct(m.mur)}`).join(' ');
+    svg += `<polyline points="${murPts}" fill="none" stroke="#D49E2A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    // Points & non-overlapping labels
+    months.forEach((m, i) => {
+      const cx = padL + i * xStep + xStep / 2;
+      const yJ = yPct(m.jh);
+      const yM = yPct(m.mur);
+
+      let dyJ = -7, dyM = -7;
+      if (Math.abs(yJ - yM) < 14) {
+        if (yJ <= yM) { dyJ = -7; dyM = 13; }
+        else { dyM = -7; dyJ = 13; }
+      }
+
+      svg += `<circle cx="${cx}" cy="${yJ}" r="3.4" fill="#FFFFFF" stroke="#221C12" stroke-width="1.9"/>`;
+      svg += `<text x="${cx}" y="${yJ + dyJ}" text-anchor="middle" font-size="8" font-weight="700" fill="#221C12" stroke="#FFFFFF" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-family="Outfit, sans-serif">${m.jh}%</text>`;
+
+      svg += `<circle cx="${cx}" cy="${yM}" r="3.4" fill="#D49E2A" stroke="#FFFFFF" stroke-width="1.6"/>`;
+      svg += `<text x="${cx}" y="${yM + dyM}" text-anchor="middle" font-size="8" font-weight="700" fill="#9A6B0C" stroke="#FFFFFF" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-family="Outfit, sans-serif">${m.mur}%</text>`;
+    });
+
+    svg += `</svg>`;
+    document.getElementById('trendChart').innerHTML = svg;
+  </script>
+</body>
+</html>

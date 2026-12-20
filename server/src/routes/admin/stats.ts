@@ -23,19 +23,18 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
           (async () => {
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            const [present, total] = await Promise.all([
-              prisma.attendanceRecord.count({
-                where: {
-                  date: { gte: today, lt: new Date(today.getTime() + 86400000) },
-                  status: "PRESENT",
-                },
-              }),
-              prisma.attendanceRecord.count({
-                where: {
-                  date: { gte: today, lt: new Date(today.getTime() + 86400000) },
-                },
-              }),
-            ]);
+            const tomorrow = new Date(today.getTime() + 86400000);
+            const groups = await prisma.attendanceRecord.groupBy({
+              by: ["status"],
+              where: { date: { gte: today, lt: tomorrow } },
+              _count: { _all: true },
+            });
+            let present = 0;
+            let total = 0;
+            for (const g of groups) {
+              total += g._count._all;
+              if (g.status === "PRESENT") present = g._count._all;
+            }
             return total > 0 ? ((present / total) * 100).toFixed(1) : "0";
           })(),
           prisma.studentProfile.aggregate({
@@ -74,7 +73,7 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
       },
       {
         ttl: 30_000, // 30 seconds — stats change frequently
-        tags: ["stats", "studentprofile", "attendanceRecord"],
+        tags: ["stats", "studentprofile", "attendancerecord"],
       },
     );
 

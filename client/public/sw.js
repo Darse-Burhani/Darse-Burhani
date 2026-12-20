@@ -4,7 +4,7 @@
 // Instant load (<10ms) via Stale-While-Revalidate SPA Shell & Navigation Preload
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = "darse-burhani-pwa-v15-20261207";
+const CACHE_NAME = "darse-burhani-pwa-v16-20261220";
 const OFFLINE_URL = "/offline.html";
 
 // Essential lightweight static shell assets to pre-cache on install (never cache index.html here)
@@ -100,11 +100,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Bypass API requests, uploads, websocket HMR, version manifest, or backend proxies
+  // Bypass API requests, uploads, websocket HMR, Vercel observability, version manifest, or backend proxies
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/uploads/") ||
     url.pathname.startsWith("/socket.io/") ||
+    url.pathname.startsWith("/_vercel/") ||
     url.pathname === "/version.json"
   ) {
     return;
@@ -180,7 +181,7 @@ self.addEventListener("fetch", (event) => {
           event.waitUntil(
             fetch(request)
               .then((networkResponse) => {
-                if (networkResponse && networkResponse.status === 200) {
+                if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
                   const ct = networkResponse.headers.get("content-type") || "";
                   if (!ct.includes("text/html")) {
                     cache.put(request, networkResponse);
@@ -200,7 +201,7 @@ self.addEventListener("fetch", (event) => {
         // Not in cache: fetch from network and store valid assets in cache
         try {
           const networkResponse = await fetch(request);
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
             const ct = networkResponse.headers.get("content-type") || "";
             if (!ct.includes("text/html")) {
               cache.put(request, networkResponse.clone());

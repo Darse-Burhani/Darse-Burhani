@@ -64,6 +64,7 @@ import {
 } from "@/components/ui/modal";
 import { toast } from "@/components/ui/toast";
 import { getInitials } from "@/lib/utils";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 import { getSubjectTheme, SUBJECT_PALETTE } from "@/lib/timetable-theme";
 import { aiFillTimetable, quickToggleTeacherFreeTime } from "@/lib/api";
 
@@ -308,7 +309,8 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
   const [slotTeacherFilter, setSlotTeacherFilter] = useState<"ALL" | "FREE" | "SUBJECT">("FREE");
   const [slotTeacherSearch, setSlotTeacherSearch] = useState("");
 
-  const [loading, setLoading] = useState(true);
+  const cachedTimetable = useMemo(() => getCachedData<any>("admin_timetable_v1"), []);
+  const [loading, setLoading] = useState(() => !cachedTimetable);
   const [refreshing, setRefreshing] = useState(false);
   const [syncingMaster, setSyncingMaster] = useState(false);
 
@@ -319,17 +321,17 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
   const [badalSubjectFilter, setBadalSubjectFilter] = useState<string>("ALL");
 
   // Timetable core data
-  const [slots, setSlots] = useState<any[]>([]);
-  const [classes, setClasses] = useState<any[]>([]);
-  const [teachers, setTeachers] = useState<any[]>([]);
-  const [todayBadals, setTodayBadals] = useState<any[]>([]);
-  const [takhteetList, setTakhteetList] = useState<any[]>([]);
-  const [takhteetTeachers, setTakhteetTeachers] = useState<any[]>([]);
+  const [slots, setSlots] = useState<any[]>(() => cachedTimetable?.slots || []);
+  const [classes, setClasses] = useState<any[]>(() => cachedTimetable?.classes || []);
+  const [teachers, setTeachers] = useState<any[]>(() => cachedTimetable?.teachers || []);
+  const [todayBadals, setTodayBadals] = useState<any[]>(() => cachedTimetable?.todayBadals || []);
+  const [takhteetList, setTakhteetList] = useState<any[]>(() => cachedTimetable?.takhteetList || []);
+  const [takhteetTeachers, setTakhteetTeachers] = useState<any[]>(() => cachedTimetable?.takhteetTeachers || []);
   const [takhteetViewMode, setTakhteetViewMode] = useState<"by-teacher" | "all-portions">("by-teacher");
 
   // Selection states
   const [selectedClassName, setSelectedClassName] = useState<string>("1 A");
-  const [selectedTeacherId, setSelectedTeacherId] = useState<string>("");
+  const [selectedTeacherId, setSelectedTeacherId] = useState<string>(() => cachedTimetable?.teachers?.[0]?.id || "");
   const [overviewDay, setOverviewDay] = useState<number>(1);
 
   // Refs for horizontal scroll
@@ -394,7 +396,7 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
 
   // Badal Modal / Assistant State
   const [showBadalModal, setShowBadalModal] = useState(false);
-  const [unavailableTeachers, setUnavailableTeachers] = useState<any[]>([]);
+  const [unavailableTeachers, setUnavailableTeachers] = useState<any[]>(() => cachedTimetable?.unavailableTeachers || []);
   const [showUnavailableFacultyModal, setShowUnavailableFacultyModal] = useState(false);
   const [selectedSlotForBadal, setSelectedSlotForBadal] = useState<any>(null);
   const [availableTeachers, setAvailableTeachers] = useState<any[]>([]);
@@ -528,10 +530,10 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
   const [aiFillScope, setAiFillScope] = useState<"ALL" | "SELECTED">("ALL");
   const [aiPreserveExisting, setAiPreserveExisting] = useState(true);
 
-  // Load core data
-  const fetchTimetableData = useCallback(async (isManual = false) => {
+  // Load core data (stable callback — never re-triggers mount fetch when teacher auto-selects)
+  const fetchTimetableData = useCallback(async (isManual = false, silent = false) => {
     if (isManual) setRefreshing(true);
-    else setLoading(true);
+    else if (!silent) setLoading((prev) => (getCachedData<any>("admin_timetable_v1") ? false : prev));
 
     try {
       const [resTimetable, resTakhteet] = await Promise.all([
@@ -539,57 +541,85 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
         fetch(`/api/admin/takhteet${isManual ? `?_t=${Date.now()}` : ""}`),
       ]);
 
-      const dataT = await resTimetable.json();
-      const dataTak = await resTakhteet.json();
+      const [dataT, dataTak] = await Promise.all([resTimetable.json(), resTakhteet.json()]);
+
+      let nextSlots: any[] = [];
+      let nextClasses: any[] = [];
+      let nextTeachers: any[] = [];
+      let nextTodayBadals: any[] = [];
+      let nextUnavailable: any[] = [];
 
       if (dataT.success && dataT.data) {
-        setSlots(Array.isArray(dataT.data.slots) ? dataT.data.slots : []);
-        setClasses(Array.isArray(dataT.data.classes) ? dataT.data.classes : []);
-        setTodayBadals(Array.isArray(dataT.data.todayBadals) ? dataT.data.todayBadals : []);
-        setUnavailableTeachers(Array.isArray(dataT.data.unavailableTeachers) ? dataT.data.unavailableTeachers : []);
-        const teacherList = Array.isArray(dataT.data.teachers) ? dataT.data.teachers : [];
-        setTeachers(teacherList);
-        if (!selectedTeacherId && teacherList.length > 0) {
-          setSelectedTeacherId(teacherList[0].id);
+        nextSlots = Array.isArray(dataT.data.slots) ? dataT.data.slots : [];
+        nextClasses = Array.isArray(dataT.data.classes) ? dataT.data.classes : [];
+        nextTodayBadals = Array.isArray(dataT.data.todayBadals) ? dataT.data.todayBadals : [];
+        nextUnavailable = Array.isArray(dataT.data.unavailableTeachers) ? dataT.data.unavailableTeachers : [];
+        nextTeachers = Array.isArray(dataT.data.teachers) ? dataT.data.teachers : [];
+        setSlots(nextSlots);
+        setClasses(nextClasses);
+        setTodayBadals(nextTodayBadals);
+        setUnavailableTeachers(nextUnavailable);
+        setTeachers(nextTeachers);
+        if (nextTeachers.length > 0) {
+          setSelectedTeacherId((prev) => prev || nextTeachers[0].id);
         }
-      } else {
+      } else if (!silent && !getCachedData<any>("admin_timetable_v1")) {
         setSlots([]);
         setClasses([]);
         setTeachers([]);
         setTodayBadals([]);
       }
 
+      let nextTakhteetList: any[] = [];
+      let nextTakhteetTeachers: any[] = [];
       if (dataTak.success && dataTak.data) {
-        const rawPlans = Array.isArray(dataTak.data)
+        nextTakhteetList = Array.isArray(dataTak.data)
           ? dataTak.data
           : Array.isArray(dataTak.data.plans)
           ? dataTak.data.plans
           : [];
-        setTakhteetList(rawPlans);
-        if (Array.isArray(dataTak.data.teachers)) {
-          setTakhteetTeachers(dataTak.data.teachers);
+        nextTakhteetTeachers = Array.isArray(dataTak.data.teachers) ? dataTak.data.teachers : [];
+        setTakhteetList(nextTakhteetList);
+        if (nextTakhteetTeachers.length > 0) {
+          setTakhteetTeachers(nextTakhteetTeachers);
         }
-      } else {
+      } else if (!silent && !getCachedData<any>("admin_timetable_v1")) {
         setTakhteetList([]);
         setTakhteetTeachers([]);
+      }
+
+      if (dataT.success && dataT.data) {
+        setCachedData("admin_timetable_v1", {
+          slots: nextSlots,
+          classes: nextClasses,
+          teachers: nextTeachers,
+          todayBadals: nextTodayBadals,
+          unavailableTeachers: nextUnavailable,
+          takhteetList: nextTakhteetList,
+          takhteetTeachers: nextTakhteetTeachers,
+        });
       }
 
       if (isManual) {
         toast({ variant: "success", title: "Synced", description: "Timetable, Badal, & Asatezah allocations refreshed." });
       }
     } catch {
-      setSlots([]);
-      setClasses([]);
-      setTeachers([]);
-      setTodayBadals([]);
-      setTakhteetList([]);
-      setTakhteetTeachers([]);
-      toast({ variant: "destructive", title: "Sync Error", description: "Could not load timetable data." });
+      if (!silent && !getCachedData<any>("admin_timetable_v1")) {
+        setSlots([]);
+        setClasses([]);
+        setTeachers([]);
+        setTodayBadals([]);
+        setTakhteetList([]);
+        setTakhteetTeachers([]);
+      }
+      if (!silent) {
+        toast({ variant: "destructive", title: "Sync Error", description: "Could not load timetable data." });
+      }
     } finally {
       setLoading(false);
       if (isManual) setRefreshing(false);
     }
-  }, [selectedTeacherId]);
+  }, []);
 
   const handleSyncMasterTimetable = async () => {
     if (!window.confirm("Initialize / Synchronize Master Timetable (240 slots) across Darajah 1A–4B, assign Class Masools, and auto-enroll Talabat?")) return;
@@ -678,13 +708,13 @@ export default function AdminTimetableMasterPage({ initialTab = "classes" }: { i
   }, []);
 
   useEffect(() => {
-    fetchTimetableData();
-    // Live dynamic synchronization: auto-refreshes every 45 seconds when tab is visible
+    fetchTimetableData(false, Boolean(cachedTimetable));
+    // Live dynamic synchronization: auto-refreshes silently every 45 seconds when tab is visible
     const interval = setInterval(() => {
-      if (!document.hidden) fetchTimetableData(false);
+      if (!document.hidden) fetchTimetableData(false, true);
     }, 45000);
     return () => clearInterval(interval);
-  }, [fetchTimetableData]);
+  }, [fetchTimetableData, cachedTimetable]);
 
   useEffect(() => {
     if (activeTab === "badal") {

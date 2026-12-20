@@ -57,6 +57,7 @@ import ReturnBooksLog from "@/components/admin/ReturnBooksLog";
 import MonthlyCirculationRecords from "@/components/admin/MonthlyCirculationRecords";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { getCachedData, setCachedData } from "@/lib/fast-cache";
 
 // ── Types ──
 interface MemberInfo {
@@ -143,9 +144,9 @@ export interface ActiveIssuedLoan {
   whatsAppUrl: string | null;
 }
 
-// Module-level caches for 0ms instantaneous borrower picking
-let _cachedTalabat: MemberInfo[] | null = null;
-let _cachedFaculty: MemberInfo[] | null = null;
+// Persistent SWR keys (cleared automatically on logout via fast-cache)
+const CHECKOUT_MEMBERS_CACHE_KEY = "lib_checkout_members_v1";
+const CHECKOUT_LOANS_CACHE_KEY = "lib_checkout_active_loans_v1";
 
 const DARJAH_OPTIONS = [
   { id: "all", label: "All Talabat", labelAr: "جميع الطلبة", shortLabel: "All" },
@@ -226,8 +227,12 @@ export default function CheckoutPage() {
   const [selectedSection, setSelectedSection] = useState<string>("all");
   const [selectedDept, setSelectedDept] = useState<string>("all");
 
-  // All Active Issued Loans state
-  const [allActiveLoans, setAllActiveLoans] = useState<ActiveIssuedLoan[]>([]);
+  // All Active Issued Loans state (SWR instant hydrate)
+  const cachedLoans = useMemo(
+    () => getCachedData<{ data: ActiveIssuedLoan[]; stats: any }>(CHECKOUT_LOANS_CACHE_KEY),
+    []
+  );
+  const [allActiveLoans, setAllActiveLoans] = useState<ActiveIssuedLoan[]>(() => cachedLoans?.data || []);
   const [loadingActiveLoans, setLoadingActiveLoans] = useState(false);
   const [issuedSearchQuery, setIssuedSearchQuery] = useState("");
   const [issuedFilter, setIssuedFilter] = useState<
@@ -236,7 +241,7 @@ export default function CheckoutPage() {
   const [issuedViewMode, setIssuedViewMode] = useState<"table" | "grid">("table");
   const [returnModalLoan, setReturnModalLoan] = useState<ActiveIssuedLoan | null>(null);
   const [waiveChoice, setWaiveChoice] = useState<"COLLECT" | "WAIVE">("WAIVE");
-  const [activeLoansStats, setActiveLoansStats] = useState({
+  const [activeLoansStats, setActiveLoansStats] = useState(() => cachedLoans?.stats || {
     totalActive: 0,
     overdueCount: 0,
     thursdayGraceCount: 0,
@@ -244,10 +249,17 @@ export default function CheckoutPage() {
     totalReturned: 0,
   });
 
-  // Fast In-Memory Member Caches for 0ms Instant Borrower Picking
-  const [allTalabat, setAllTalabat] = useState<MemberInfo[]>(_cachedTalabat || []);
-  const [allFaculty, setAllFaculty] = useState<MemberInfo[]>(_cachedFaculty || []);
-  const [loadingMemberCache, setLoadingMemberCache] = useState(!_cachedTalabat);
+  // Fast In-Memory Member Caches for 0ms Instant Borrower Picking (cleared on logout)
+  const cachedMembers = useMemo(
+    () =>
+      getCachedData<{ talabat: MemberInfo[]; faculty: MemberInfo[]; depts?: any[] }>(
+        CHECKOUT_MEMBERS_CACHE_KEY
+      ),
+    []
+  );
+  const [allTalabat, setAllTalabat] = useState<MemberInfo[]>(() => cachedMembers?.talabat || []);
+  const [allFaculty, setAllFaculty] = useState<MemberInfo[]>(() => cachedMembers?.faculty || []);
+  const [loadingMemberCache, setLoadingMemberCache] = useState(() => !cachedMembers?.talabat?.length);
 
   // Today's Returns Summary & Live Names
   const [todayReturnSummary, setTodayReturnSummary] = useState<{
@@ -408,26 +420,40 @@ export default function CheckoutPage() {
     ].slice(0, 50));
   }, []);
 
-  // Preload Talabat & Faculty on mount into memory for 0ms instantaneous borrower picking
+  // Preload Talabat & Faculty on mount into fast-cache for 0ms instantaneous borrower picking
   const preloadMembers = useCallback(async () => {
     try {
-      setLoadingMemberCache(true);
+      const existing = getCachedData<{ talabat: MemberInfo[]; faculty: MemberInfo[]; depts?: any[] }>(
+        CHECKOUT_MEMBERS_CACHE_KEY
+      );
+      if (!existing?.talabat?.length) {
+        setLoadingMemberCache(true);
+      }
       const [tRes, fRes] = await Promise.all([
         fetch("/api/admin/library/students?type=talabat&limit=1000"),
         fetch("/api/admin/library/students?type=faculty&limit=1000"),
       ]);
       const [tData, fData] = await Promise.all([tRes.json(), fRes.json()]);
 
+      const nextTalabat = tData.success && Array.isArray(tData.data) ? tData.data : existing?.talabat || [];
+      const nextFaculty = fData.success && Array.isArray(fData.data) ? fData.data : existing?.faculty || [];
+      const nextDepts = fData.availableDepartments || existing?.depts;
+
       if (tData.success && Array.isArray(tData.data)) {
-        _cachedTalabat = tData.data;
         setAllTalabat(tData.data);
       }
       if (fData.success && Array.isArray(fData.data)) {
-        _cachedFaculty = fData.data;
         setAllFaculty(fData.data);
         if (fData.availableDepartments) {
           setAvailableDepts(fData.availableDepartments);
         }
+      }
+      if (nextTalabat.length > 0 || nextFaculty.length > 0) {
+        setCachedData(CHECKOUT_MEMBERS_CACHE_KEY, {
+          talabat: nextTalabat,
+          faculty: nextFaculty,
+          depts: nextDepts,
+        });
       }
     } catch {
       // Non-critical background caching error
@@ -438,7 +464,9 @@ export default function CheckoutPage() {
 
   // Fetch all active loans across the library
   const fetchAllActiveLoans = useCallback(async () => {
-    setLoadingActiveLoans(true);
+    if (!getCachedData(CHECKOUT_LOANS_CACHE_KEY)) {
+      setLoadingActiveLoans(true);
+    }
     try {
       const res = await fetch("/api/admin/library/checkout/all-active-loans");
       const json = await res.json();
@@ -447,6 +475,10 @@ export default function CheckoutPage() {
         if (json.stats) {
           setActiveLoansStats(json.stats);
         }
+        setCachedData(CHECKOUT_LOANS_CACHE_KEY, {
+          data: json.data,
+          stats: json.stats,
+        });
       }
     } catch {
       // Ignore
