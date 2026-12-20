@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>Darse Burhani — 2027 Budget &amp; Upgrade Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --obsidian: #110e0b;
+      --charcoal: #191512;
+      --card: #221c16;
+      --card-border: rgba(243, 184, 51, 0.36);
+      --cream: #faf7f0;
+      --cream-soft: #e6dfd1;
+      --muted: #b5a892;
+      --gold: #f3b833;
+      --gold-bright: #ffd873;
+      --gold-deep: #c59b27;
+      --amber: #d97706;
+      --alert: #d95d39;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: var(--cream);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--obsidian);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    .display { font-family: "Outfit", "Plus Jakarta Sans", sans-serif; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .gold { color: var(--gold); }
+    .gold-bright { color: var(--gold-bright); }
+    .alert { color: #ff9c7d; }
+
+    .girih-bg {
+      background-color: var(--obsidian);
+      background-image:
+        radial-gradient(ellipse 80% 58% at 50% 16%, rgba(243, 184, 51, 0.14), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 82% 88%, rgba(197, 155, 39, 0.08), transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f3b833' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Cpath d='M48 16L80 48L48 80L16 48Z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .stage-pad {
+      display: flex;
+      flex-direction: column;
+      padding: 44px 80px;
+      gap: 28px;
+    }
+
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 58px 110px;
+      gap: 26px;
+    }
+
+    .scene-header {
+      width: 1760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-radius: 20px;
+      background: rgba(25, 21, 18, 0.92);
+      border: 1.5px solid var(--card-border);
+    }
+
+    .section-title {
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--cream);
+    }
+
+    .pill-solid {
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-outline {
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(243, 184, 51, 0.14);
+      border: 1.5px solid rgba(243, 184, 51, 0.55);
+      color: var(--gold-bright);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-alert {
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(217, 93, 57, 0.2);
+      border: 1.5px solid rgba(217, 93, 57, 0.7);
+      color: #ffb199;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .emblem-box {
+      width: 152px;
+      height: 152px;
+      border-radius: 36px;
+      background: var(--cream);
+      border: 3px solid var(--gold);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .emblem-box img {
+      width: 124px;
+      height: 124px;
+      object-fit: contain;
+    }
+
+    .hero-title {
+      font-size: 84px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      max-width: 1500px;
+    }
+
+    .hero-sub {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--cream-soft);
+      max-width: 1280px;
+      line-height: 1.38;
+    }
+
+    .footer-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+      width: 0px;
+    }
+
+    /* Scene 2: Lighthouse Score Grid */
+    .lh-top {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .score-card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 26px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .score-card.perfect {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, #2b2214 0%, #1d1711 100%);
+    }
+
+    .score-num {
+      font-size: 82px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .score-delta {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .wins-grid {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .win-box {
+      background: #1b1612;
+      border: 1.5px solid rgba(243, 184, 51, 0.28);
+      border-radius: 22px;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .win-val {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+
+    .win-old {
+      font-size: 20px;
+      color: #ff9c7d;
+      font-weight: 700;
+    }
+
+    .win-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream-soft);
+    }
+
+    /* Scene 3: DB Proof */
+    .proof-grid {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .proof-card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .proof-before {
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: rgba(217, 93, 57, 0.14);
+      border: 1.5px solid rgba(217, 93, 57, 0.45);
+    }
+
+    .proof-after {
+      padding: 24px;
+      border-radius: 18px;
+      background: rgba(243, 184, 51, 0.14);
+      border: 2px solid var(--gold);
+    }
+
+    .proof-tag {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .proof-num-old {
+      font-size: 56px;
+      font-weight: 900;
+      color: #ff9c7d;
+      line-height: 1.05;
+      margin-top: 6px;
+    }
+
+    .proof-num-new {
+      font-size: 62px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.05;
+      margin-top: 6px;
+    }
+
+    /* Scene 4: Locked Stack */
+    .stack-grid {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 26px;
+    }
+
+    .stack-card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 26px;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 315px;
+      justify-content: space-between;
+    }
+
+    .stack-card.highlight {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, #2c2214 0%, #1c1610 100%);
+    }
+
+    .stack-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .stack-title {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--cream);
+    }
+
+    .stack-price {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .stack-desc {
+      font-size: 23px;
+      color: var(--cream-soft);
+      line-height: 1.42;
+    }
+
+    .stack-foot {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* Scene 5: Budget Table */
+    .budget-table {
+      width: 1760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .bt-row {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 0.72fr 0.72fr 0.85fr;
+      align-items: center;
+      padding: 20px 34px;
+      border-bottom: 1px solid rgba(243, 184, 51, 0.16);
+      font-size: 24px;
+      gap: 16px;
+    }
+
+    .bt-row:last-child { border-bottom: none; }
+
+    .bt-head {
+      background: #17130f;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 18px 34px;
+    }
+
+    .bt-total {
+      background: linear-gradient(90deg, rgba(243, 184, 51, 0.18), rgba(197, 155, 39, 0.1));
+      border-top: 2px solid var(--gold);
+      font-weight: 900;
+      font-size: 28px;
+      color: var(--gold-bright);
+      padding: 24px 34px;
+    }
+
+    .bt-tip {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .tip-card {
+      background: #1b1612;
+      border: 1.5px solid rgba(243, 184, 51, 0.35);
+      border-radius: 20px;
+      padding: 22px 28px;
+      font-size: 23px;
+      color: var(--cream-soft);
+      line-height: 1.38;
+    }
+
+    /* Scene 6: Cost Bar Race */
+    .race-list {
+      width: 1760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .race-row {
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 36px;
+      display: grid;
+      grid-template-columns: 450px 1fr 290px;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .race-row.winner {
+      border: 2.5px solid var(--gold);
+      background: linear-gradient(145deg, #2c2214 0%, #1d1711 100%);
+    }
+
+    .race-track {
+      height: 36px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .race-fill-gold {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+    }
+
+    .race-fill-muted {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8c7a5b, #b5a892);
+    }
+
+    .race-fill-alert {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber), var(--alert));
+    }
+
+    .race-cost {
+      text-align: right;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .savings-banner {
+      width: 1760px;
+      margin: 0 auto;
+      padding: 24px 36px;
+      border-radius: 22px;
+      background: linear-gradient(90deg, rgba(243, 184, 51, 0.2), rgba(217, 119, 6, 0.14));
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    /* Scene 7: Data Saving + Hardware */
+    .split-two {
+      width: 1760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      flex: 1;
+    }
+
+    .panel-box {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-title {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .item-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: #181410;
+      border: 1px solid rgba(243, 184, 51, 0.22);
+      gap: 18px;
+    }
+
+    .item-left {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .item-sub {
+      font-size: 19px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .item-right {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    /* Scene 8: Closing */
+    .close-strip {
+      width: 1520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      margin-top: 12px;
+    }
+
+    .close-kpi {
+      background: linear-gradient(145deg, #2b2214 0%, #1b1610 100%);
+      border: 2px solid var(--gold);
+      border-radius: 26px;
+      padding: 34px 26px;
+    }
+
+    .close-num {
+      font-size: 58px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+
+    .close-lbl {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--cream-soft);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="42" data-fps="30">
+    <!-- Audio Layer -->
+    <audio
+      id="bg-music"
+      data-start="0"
+      data-duration="42"
+      data-track-index="10"
+      data-volume="0.24"
+      data-fade-in="0.6"
+      data-fade-out="2.0"
+      src="assets/music/bg.mp3"
+    ></audio>
+    <audio id="sfx-1" data-start="0.15" data-duration="0.11" data-track-index="11" data-volume="0.55" src="assets/sfx/drop.ogg"></audio>
+    <audio id="sfx-2" data-start="4.0" data-duration="0.18" data-track-index="12" data-volume="0.52" src="assets/sfx/impact.ogg"></audio>
+    <audio id="sfx-3" data-start="9.5" data-duration="0.18" data-track-index="13" data-volume="0.52" src="assets/sfx/impact.ogg"></audio>
+    <audio id="sfx-4" data-start="14.5" data-duration="0.11" data-track-index="14" data-volume="0.52" src="assets/sfx/drop.ogg"></audio>
+    <audio id="sfx-5" data-start="20.0" data-duration="0.02" data-track-index="15" data-volume="0.55" src="assets/sfx/click.ogg"></audio>
+    <audio id="sfx-6" data-start="26.5" data-duration="0.18" data-track-index="16" data-volume="0.55" src="assets/sfx/impact.ogg"></audio>
+    <audio id="sfx-7" data-start="32.5" data-duration="0.11" data-track-index="17" data-volume="0.52" src="assets/sfx/drop.ogg"></audio>
+    <audio id="sfx-8" data-start="37.5" data-duration="1.48" data-track-index="18" data-volume="0.60" src="assets/sfx/bell.ogg"></audio>
+
+    <!-- ═══════════════ SCENE 1: HERO (0.0 – 4.0s) ═══════════════ -->
+    <section id="scene-1" class="clip girih-bg center-stage" data-start="0" data-duration="4.0">
+      <div class="emblem-box" id="s1-logo">
+        <img src="assets/logo.png" alt="Darse Burhani Logo" />
+      </div>
+      <div class="pill-outline" id="s1-pill">2027 Budget &amp; Upgrade Digest</div>
+      <h1 class="hero-title display" id="s1-title">
+        Faster, Safer, <span class="gold">Cheaper.</span><br />
+        Full 2027 Cost Breakdown.
+      </h1>
+      <p class="hero-sub" id="s1-sub">
+        Verified live Lighthouse wins · Locked-in Mumbai VPS stack ·<br />
+        Exact monthly &amp; yearly INR pricing (incl. 18% GST)
+      </p>
+    </section>
+
+    <!-- ═══════════════ SCENE 2: LIVE LIGHTHOUSE WINS (4.0 – 9.5s) ═══════════════ -->
+    <section id="scene-2" class="clip girih-bg stage-pad" data-start="4.0" data-duration="5.5">
+      <div class="scene-header" id="s2-hdr">
+        <div class="section-title display">Already Live &amp; <span class="gold">Verified Wins</span></div>
+        <span class="pill-solid">Live Mobile Lighthouse</span>
+      </div>
+
+      <div class="lh-top">
+        <div class="score-card" id="lh-1">
+          <div class="score-num mono">77</div>
+          <div class="score-label display">Performance</div>
+          <div class="score-delta">75 → 77 (95+ after banner fix)</div>
+        </div>
+        <div class="score-card perfect" id="lh-2">
+          <div class="score-num mono">100</div>
+          <div class="score-label display">Accessibility</div>
+          <div class="score-delta">Perfect Score</div>
+        </div>
+        <div class="score-card perfect" id="lh-3">
+          <div class="score-num mono">100</div>
+          <div class="score-label display">Best Practices</div>
+          <div class="score-delta">77 → 100 (+23 pts!)</div>
+        </div>
+        <div class="score-card perfect" id="lh-4">
+          <div class="score-num mono">100</div>
+          <div class="score-label display">SEO</div>
+          <div class="score-delta">Perfect Score</div>
+        </div>
+      </div>
+
+      <div class="wins-grid">
+        <div class="win-box" id="wb-1">
+          <div class="win-name">First-Visit Redirect</div>
+          <div class="win-val mono">0 ms</div>
+          <div class="win-old">was 5,661 ms (?_v= reload)</div>
+        </div>
+        <div class="win-box" id="wb-2">
+          <div class="win-name">Total Page Weight</div>
+          <div class="win-val mono">840 KiB</div>
+          <div class="win-old">was 1,377 KiB (39% lighter)</div>
+        </div>
+        <div class="win-box" id="wb-3">
+          <div class="win-name">Logo Wire Size</div>
+          <div class="win-val mono">11.6 KB</div>
+          <div class="win-old">was 235.5 KB (95.1%↓)</div>
+        </div>
+        <div class="win-box" id="wb-4">
+          <div class="win-name">Main Thread Blocking</div>
+          <div class="win-val mono">20 ms</div>
+          <div class="win-old">was 130 ms (6.5× smoother)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 3: LIVE DB PROOF (9.5 – 14.5s) ═══════════════ -->
+    <section id="scene-3" class="clip girih-bg stage-pad" data-start="9.5" data-duration="5.0">
+      <div class="scene-header" id="s3-hdr">
+        <div class="section-title display">Why Move Off <span class="alert">Northflank + Supabase</span></div>
+        <span class="pill-alert">Live Prod Telemetry</span>
+      </div>
+
+      <div class="proof-grid">
+        <div class="proof-card" id="pr-1">
+          <div>
+            <div class="display" style="font-size:32px; font-weight:800;">Warm DB SELECT 1</div>
+            <div style="font-size:21px; color:#b5a892; margin-top:6px;">Every single query pays this gap today</div>
+          </div>
+          <div class="proof-before">
+            <div class="proof-tag alert">Today (Northflank ↔ Supabase)</div>
+            <div class="proof-num-old mono">759 ms</div>
+          </div>
+          <div class="proof-after">
+            <div class="proof-tag gold">2027 (Same Mumbai VPS NVMe)</div>
+            <div class="proof-num-new mono">0.2 ms</div>
+          </div>
+        </div>
+
+        <div class="proof-card" id="pr-2">
+          <div>
+            <div class="display" style="font-size:32px; font-weight:800;">Library TV API</div>
+            <div style="font-size:21px; color:#b5a892; margin-top:6px;">Tiny JSON payload for lobby screen</div>
+          </div>
+          <div class="proof-before">
+            <div class="proof-tag alert">Today (Sequential Queries)</div>
+            <div class="proof-num-old mono">2.4–4.5 s</div>
+          </div>
+          <div class="proof-after">
+            <div class="proof-tag gold">2027 (Parallel + Cache + VPS)</div>
+            <div class="proof-num-new mono">&lt; 25 ms</div>
+          </div>
+        </div>
+
+        <div class="proof-card" id="pr-3">
+          <div>
+            <div class="display" style="font-size:32px; font-weight:800;">Server Memory (RAM)</div>
+            <div style="font-size:21px; color:#b5a892; margin-top:6px;">Container idle usage measured live</div>
+          </div>
+          <div class="proof-before">
+            <div class="proof-tag alert">Today (512 MB · 52% Used Idle)</div>
+            <div class="proof-num-old mono">265 / 512</div>
+          </div>
+          <div class="proof-after">
+            <div class="proof-tag gold">2027 (16× Total Headroom)</div>
+            <div class="proof-num-new mono">8 GB RAM</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 4: LOCKED-IN STACK (14.5 – 20.0s) ═══════════════ -->
+    <section id="scene-4" class="clip girih-bg stage-pad" data-start="14.5" data-duration="5.5">
+      <div class="scene-header" id="s4-hdr">
+        <div class="section-title display">The Locked-In <span class="gold">2027 Stack</span></div>
+        <span class="pill-solid">No Oracle · No AWS Trap</span>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-card highlight" id="st-1">
+          <div class="stack-head">
+            <div class="stack-title display">Hostinger KVM 2 · Mumbai</div>
+            <div class="stack-price mono">₹799/mo*</div>
+          </div>
+          <div class="stack-desc">2 vCPU · <strong>8 GB RAM</strong> · 100 GB NVMe · 2 TB bandwidth. Runs Express API, PostgreSQL 16, PgBouncer, Valkey, WhatsApp Bot &amp; all files.</div>
+          <div class="stack-foot">~25 ms ping to Galiakot · UPI &amp; GST invoice · 24/7 PC-OFF</div>
+        </div>
+
+        <div class="stack-card" id="st-2">
+          <div class="stack-head">
+            <div class="stack-title display">Cloudflare Free + R2</div>
+            <div class="stack-price mono">₹0 / mo</div>
+          </div>
+          <div class="stack-desc">Global DNS, CDN proxy, DDoS shield &amp; <strong>R2 Object Storage</strong> (10 GB free · 1M writes · 10M reads · <strong>$0 egress forever</strong>).</div>
+          <div class="stack-foot">Holds compressed media + nightly encrypted DB backups</div>
+        </div>
+
+        <div class="stack-card" id="st-3">
+          <div class="stack-head">
+            <div class="stack-title display">Vercel Hobby (Frontend)</div>
+            <div class="stack-price mono">₹0 / mo</div>
+          </div>
+          <div class="stack-desc">Keeps serving your React + Vite SPA from the Mumbai edge (<code>bom1</code>) at <strong>50 ms TTFB</strong> with zero setup changes.</div>
+          <div class="stack-foot">Accessibility 100 · Best Practices 100 · SEO 100</div>
+        </div>
+
+        <div class="stack-card" id="st-4">
+          <div class="stack-head">
+            <div class="stack-title display">Open-Source Docker Suite</div>
+            <div class="stack-price mono">₹0 / mo</div>
+          </div>
+          <div class="stack-desc">PostgreSQL 16 + PgBouncer + Valkey Cache + Caddy Auto-SSL + Uptime Kuma alerts + Isolated Baileys WhatsApp worker.</div>
+          <div class="stack-foot">Replaces Supabase Pro + Northflank Paid + Signage SaaS</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 5: MONTHLY & YEARLY BUDGET TABLE (20.0 – 26.5s) ═══════════════ -->
+    <section id="scene-5" class="clip girih-bg stage-pad" data-start="20.0" data-duration="6.5">
+      <div class="scene-header" id="s5-hdr">
+        <div class="section-title display">Full Costing: <span class="gold">Monthly &amp; Yearly</span></div>
+        <span class="pill-solid">Incl. 18% GST</span>
+      </div>
+
+      <div class="budget-table" id="bt-main">
+        <div class="bt-row bt-head">
+          <div>Service</div>
+          <div>Plan / Limit</div>
+          <div>Monthly</div>
+          <div>Yearly</div>
+          <div>Incl. 18% GST</div>
+        </div>
+        <div class="bt-row" id="br-a">
+          <div><strong>Hostinger KVM 2 (Mumbai)</strong></div>
+          <div style="color:#b5a892;">8 GB RAM · 100 GB NVMe</div>
+          <div class="mono">₹799</div>
+          <div class="mono">₹9,588</div>
+          <div class="mono gold-bright"><strong>₹11,314/yr</strong></div>
+        </div>
+        <div class="bt-row" id="br-b">
+          <div><strong>Vercel Hobby</strong></div>
+          <div style="color:#b5a892;">Frontend SPA Edge CDN</div>
+          <div class="mono">₹0</div>
+          <div class="mono">₹0</div>
+          <div class="mono gold-bright">₹0/yr</div>
+        </div>
+        <div class="bt-row" id="br-c">
+          <div><strong>Cloudflare Free + R2</strong></div>
+          <div style="color:#b5a892;">DNS, CDN, 10 GB / $0 egress</div>
+          <div class="mono">₹0</div>
+          <div class="mono">₹0</div>
+          <div class="mono gold-bright">₹0/yr</div>
+        </div>
+        <div class="bt-row" id="br-d">
+          <div><strong>Docker Stack (PG16, SSL, Alerts)</strong></div>
+          <div style="color:#b5a892;">Open-source self-hosted</div>
+          <div class="mono">₹0</div>
+          <div class="mono">₹0</div>
+          <div class="mono gold-bright">₹0/yr</div>
+        </div>
+        <div class="bt-row bt-total" id="br-tot">
+          <div>TOTAL — Year 1 Promo Term</div>
+          <div style="font-size:21px; color:#e6dfd1; font-weight:600;">excl. existing domain (~₹1.1k–1.4k/yr)</div>
+          <div class="mono">₹799<div style="font-size:17px; color:#e6dfd1; font-weight:600;">(~₹943 w/ GST)</div></div>
+          <div class="mono">₹9,588</div>
+          <div class="mono">₹11,314/yr</div>
+        </div>
+      </div>
+
+      <div class="bt-tip">
+        <div class="tip-card" id="tip-1">
+          <span class="gold"><strong>Year 2+ Standard Renewal:</strong></span><br />
+          ₹1,199/mo ex-GST → <strong>₹16,978/yr incl. 18% GST</strong> (~₹1,415/mo effective).
+        </div>
+        <div class="tip-card" id="tip-2">
+          <span class="gold"><strong>24-Month Promo Tip:</strong></span><br />
+          Locking a 24-month term keeps the ₹779–₹799/mo rate — <strong>saving ~₹9,600+</strong>!
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 6: ANNUAL COST RACE (26.5 – 32.5s) ═══════════════ -->
+    <section id="scene-6" class="clip girih-bg stage-pad" data-start="26.5" data-duration="6.0">
+      <div class="scene-header" id="s6-hdr">
+        <div class="section-title display">Yearly Cost vs <span class="gold">Other Clouds</span></div>
+        <span class="pill-solid">Same 8 GB Class</span>
+      </div>
+
+      <div class="race-list">
+        <div class="race-row winner" id="rr-1">
+          <div>
+            <div class="display" style="font-size:29px; font-weight:900;">Hostinger KVM 2 Mumbai</div>
+            <div style="font-size:20px; color:#ffd873; margin-top:4px;">My #1 Pick · ~25 ms · UPI &amp; GST</div>
+          </div>
+          <div class="race-track"><div class="race-fill-gold" id="rf-1"></div></div>
+          <div class="race-cost mono gold-bright">₹11,314<div style="font-size:18px; color:#b5a892;">Yr 1 / ₹16,978 Yr 2+</div></div>
+        </div>
+
+        <div class="race-row" id="rr-2">
+          <div>
+            <div class="display" style="font-size:28px; font-weight:800;">Hetzner CX33 (Europe)</div>
+            <div style="font-size:20px; color:#b5a892; margin-top:4px;">No lock-in · ~120 ms · Monthly €8.99</div>
+          </div>
+          <div class="race-track"><div class="race-fill-muted" id="rf-2"></div></div>
+          <div class="race-cost mono" style="color:#e6dfd1;">~₹10,800<div style="font-size:18px; color:#b5a892;">fixed per year</div></div>
+        </div>
+
+        <div class="race-row" id="rr-3">
+          <div>
+            <div class="display" style="font-size:28px; font-weight:800;">AWS Lightsail 8 GB Mumbai</div>
+            <div style="font-size:20px; color:#ff9c7d; margin-top:4px;">$44/mo + 18% GST + $0.09/GB overage</div>
+          </div>
+          <div class="race-track"><div class="race-fill-alert" id="rf-3"></div></div>
+          <div class="race-cost mono alert">~₹52,000+<div style="font-size:18px; color:#b5a892;">per year</div></div>
+        </div>
+
+        <div class="race-row" id="rr-4">
+          <div>
+            <div class="display" style="font-size:28px; font-weight:800;">Paid Multi-Cloud SaaS</div>
+            <div style="font-size:20px; color:#ff9c7d; margin-top:4px;">Supabase Pro + Northflank + Vercel Pro</div>
+          </div>
+          <div class="race-track"><div class="race-fill-alert" id="rf-4"></div></div>
+          <div class="race-cost mono alert">~₹60,000+<div style="font-size:18px; color:#b5a892;">per year</div></div>
+        </div>
+      </div>
+
+      <div class="savings-banner" id="s6-save">
+        <span>Total Annual Savings vs AWS / Multi-Cloud:</span>
+        <span class="mono gold-bright" style="font-size:42px;">₹35,000 – ₹48,000 / year</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 7: DATA SAVING + HARDWARE (32.5 – 37.5s) ═══════════════ -->
+    <section id="scene-7" class="clip girih-bg stage-pad" data-start="32.5" data-duration="5.0">
+      <div class="scene-header" id="s7-hdr">
+        <div class="section-title display">Data Saving &amp; <span class="gold">One-Time Hardware</span></div>
+        <span class="pill-outline">3-2-1 Safety · Optional Gear</span>
+      </div>
+
+      <div class="split-two">
+        <div class="panel-box" id="p7-left">
+          <div class="panel-title display">Data Saving &amp; Protection</div>
+          <div class="item-line">
+            <div><div class="item-left">Uploads Compressed (WebP)</div><div class="item-sub">115 MB raw → sharp NVMe volume</div></div>
+            <div class="item-right mono">~4 MB (96%↓)</div>
+          </div>
+          <div class="item-line">
+            <div><div class="item-left">Nightly Encrypted R2 Backup</div><div class="item-sub">02:30 IST · 30 daily + 12 monthly</div></div>
+            <div class="item-right mono">₹0 / mo</div>
+          </div>
+          <div class="item-line">
+            <div><div class="item-left">24/7 Hikvision HTTPS Push</div><div class="item-sub">Terminals push directly to VPS</div></div>
+            <div class="item-right mono">PC OFF OK</div>
+          </div>
+          <div class="item-line">
+            <div><div class="item-left">Security Cleanup (Phase 1)</div><div class="item-sub">Drop plainPassword + rotate secret</div></div>
+            <div class="item-right mono">Zero Risk</div>
+          </div>
+        </div>
+
+        <div class="panel-box" id="p7-right">
+          <div class="panel-title display">Optional Display Hardware (One-Time)</div>
+          <div class="item-line">
+            <div><div class="item-left">Fire TV / Android TV Stick</div><div class="item-sub">Turns any TV into Smart Library Hub</div></div>
+            <div class="item-right mono">₹2.5k–4.2k</div>
+          </div>
+          <div class="item-line">
+            <div><div class="item-left">Gate Kiosk (Monitor + Pi/Mini-PC)</div><div class="item-sub">Live biometric welcome display</div></div>
+            <div class="item-right mono">₹13k–18k</div>
+          </div>
+          <div class="item-line">
+            <div><div class="item-left">Mini UPS (Router + Hikvision)</div><div class="item-sub">Keeps punches flowing on power cut</div></div>
+            <div class="item-right mono">~₹2.5k–3.8k</div>
+          </div>
+          <div class="item-line">
+            <div><div class="item-left">Projector Remote &amp; Signage SaaS</div><div class="item-sub">Phone QR clicker + your own web UI</div></div>
+            <div class="item-right mono">₹0 forever</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SCENE 8: CLOSING LOCKUP (37.5 – 42.0s) ═══════════════ -->
+    <section id="scene-8" class="clip girih-bg center-stage" data-start="37.5" data-duration="4.5">
+      <div class="emblem-box" id="s8-logo" style="width:128px; height:128px; border-radius:30px;">
+        <img src="assets/logo.png" alt="Darse Burhani Logo" style="width:102px; height:102px;" />
+      </div>
+      <h2 class="hero-title display" id="s8-title" style="font-size:74px;">
+        One Smart Upgrade. <span class="gold">Full 2027 Power.</span>
+      </h2>
+
+      <div class="close-strip">
+        <div class="close-kpi" id="ck-1">
+          <div class="close-num mono">~₹943/mo</div>
+          <div class="close-lbl">Year 1 Effective (incl. GST)</div>
+        </div>
+        <div class="close-kpi" id="ck-2">
+          <div class="close-num mono">0.2 ms</div>
+          <div class="close-lbl">Target DB Speed (vs 759 ms)</div>
+        </div>
+        <div class="close-kpi" id="ck-3">
+          <div class="close-num mono">₹48K/yr</div>
+          <div class="close-lbl">Max Savings vs Multi-Cloud</div>
+        </div>
+      </div>
+
+      <p class="hero-sub" id="s8-foot" style="font-size:28px;">
+        Darse Burhani · Mahad al-Zahra, Galiakot &nbsp;·&nbsp; <span class="gold-bright">Hostinger KVM 2 Mumbai + Cloudflare R2 + Vercel</span>
+      </p>
+    </section>
+
+    <div class="footer-progress" id="global-progress"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Continuous bottom gold progress bar (0 -> 42s)
+    tl.fromTo("#global-progress", { width: "0px" }, { width: "1920px", duration: 42, ease: "none" }, 0);
+
+    // Scene 1 (0.0 – 4.0)
+    tl.fromTo("#s1-logo", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 0.1);
+    tl.fromTo("#s1-pill", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.38, ease: "power2.out" }, 0.25);
+    tl.fromTo("#s1-title", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.45);
+    tl.fromTo("#s1-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.78);
+
+    // Scene 2 (4.0 – 9.5)
+    tl.fromTo("#s2-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 4.05);
+    tl.fromTo(["#lh-1", "#lh-2", "#lh-3", "#lh-4"], { opacity: 0, y: 22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, stagger: 0.12, ease: "power3.out" }, 4.25);
+    tl.fromTo(["#wb-1", "#wb-2", "#wb-3", "#wb-4"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.12, ease: "power2.out" }, 4.85);
+
+    // Scene 3 (9.5 – 14.5)
+    tl.fromTo("#s3-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 9.55);
+    tl.fromTo(["#pr-1", "#pr-2", "#pr-3"], { opacity: 0, y: 28, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.48, stagger: 0.18, ease: "power3.out" }, 9.75);
+
+    // Scene 4 (14.5 – 20.0)
+    tl.fromTo("#s4-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 14.55);
+    tl.fromTo(["#st-1", "#st-2", "#st-3", "#st-4"], { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, stagger: 0.14, ease: "power2.out" }, 14.75);
+
+    // Scene 5 (20.0 – 26.5)
+    tl.fromTo("#s5-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 20.05);
+    tl.fromTo("#bt-main", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 20.2);
+    tl.fromTo(["#br-a", "#br-b", "#br-c", "#br-d", "#br-tot"], { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: "power2.out" }, 20.4);
+    tl.fromTo(["#tip-1", "#tip-2"], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.15, ease: "power2.out" }, 21.15);
+
+    // Scene 6 (26.5 – 32.5)
+    tl.fromTo("#s6-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 26.55);
+    tl.fromTo(["#rr-1", "#rr-2", "#rr-3", "#rr-4"], { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.12, ease: "power2.out" }, 26.75);
+    tl.fromTo("#rf-1", { width: "0%" }, { width: "19%", duration: 0.85, ease: "power2.out" }, 27.15);
+    tl.fromTo("#rf-2", { width: "0%" }, { width: "18%", duration: 0.85, ease: "power2.out" }, 27.3);
+    tl.fromTo("#rf-3", { width: "0%" }, { width: "86%", duration: 1.0, ease: "power2.out" }, 27.45);
+    tl.fromTo("#rf-4", { width: "0%" }, { width: "100%", duration: 1.05, ease: "power2.out" }, 27.6);
+    tl.fromTo("#s6-save", { opacity: 0, scale: 0.96, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, 28.45);
+
+    // Scene 7 (32.5 – 37.5)
+    tl.fromTo("#s7-hdr", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 32.55);
+    tl.fromTo("#p7-left", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.48, ease: "power2.out" }, 32.75);
+    tl.fromTo("#p7-right", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.48, ease: "power2.out" }, 32.95);
+
+    // Scene 8 (37.5 – 42.0)
+    tl.fromTo("#s8-logo", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.38, ease: "power3.out" }, 37.58);
+    tl.fromTo("#s8-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 37.75);
+    tl.fromTo(["#ck-1", "#ck-2", "#ck-3"], { opacity: 0, y: 20, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.14, ease: "power3.out" }, 38.0);
+    tl.fromTo("#s8-foot", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 38.55);
+    tl.set("#root", { opacity: 1 }, 42.0);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+  </script>
+</body>
+</html>

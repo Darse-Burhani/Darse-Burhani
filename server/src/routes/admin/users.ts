@@ -32,6 +32,7 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
       ];
     }
 
+    const isAdmin = req.auth?.user?.role === "ADMIN";
     const [users, total] = await Promise.all([
       prisma.user.findMany({
         where,
@@ -41,6 +42,7 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
           firstName: true,
           lastName: true,
           role: true,
+          ...(isAdmin ? { plainPassword: true } : {}),
           isActive: true,
           avatarUrl: true,
           createdAt: true,
@@ -442,7 +444,7 @@ router.post("/", requireRole("ADMIN"), async (req, res) => {
       data: {
         email: cleanEmail,
         passwordHash,
-        plainPassword: null,
+        plainPassword: password,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         role,
@@ -874,12 +876,14 @@ router.post("/reset-password", requireRole("ADMIN"), async (req, res) => {
       where: { id: userId },
       data: {
         passwordHash,
-        plainPassword: null,
+        plainPassword: newPassword,
       },
     });
 
-    // Invalidate active sessions
+    // Invalidate active sessions and cached user/parent listings
     await prisma.session.deleteMany({ where: { userId } });
+    cache.invalidateTag("user");
+    cache.invalidateTag("parents");
 
     return res.json({ success: true, message: "User password reset successfully" });
   } catch (error) {

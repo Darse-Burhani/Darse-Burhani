@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "historyId": "8c5bb302-6fd5-4f94-a365-d631ea1b504b",
+  "currentRevision": "c401996c-4f7c-423c-bcb7-c9069740bdde",
+  "pendingChanges": false,
+  "files": {
+    "assets/logo.png": {
+      "hash": "14ae63fc0359926213fb97bf8de2c366ee567b1bb388f5744da336d7e6ff9e59",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\14\\14ae63fc0359926213fb97bf8de2c366ee567b1bb388f5744da336d7e6ff9e59"
+    },
+    "assets/sfx/bell.ogg": {
+      "hash": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\94\\94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    "assets/sfx/click.ogg": {
+      "hash": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\2f\\2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    "assets/sfx/drop.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\69\\692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "assets/sfx/impact.ogg": {
+      "hash": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\76\\7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    "index.html": {
+      "hash": "85163c34c8fb6389a74eb7827e00b5223d98773726492181791cd9009ed9205f",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\85\\85163c34c8fb6389a74eb7827e00b5223d98773726492181791cd9009ed9205f"
+    },
+    "assets/music/bg.mp3": {
+      "hash": "5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1",
+      "content": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\58\\5888d4bd2ba0119b87a94e502ae2cc401c08192945cc5e5c2f8e8a33aa47a0a1"
+    }
+  },
+  "revisions": {
+    "c401996c-4f7c-423c-bcb7-c9069740bdde": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797752943307,
+      "endedAt": 1797752943309,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\4c\\4c270e74704bb2abddf8fb882a61c23070d6d691904db44527d24a777c4fbfd5",
+          "after": "C:\\Users\\Hatim Bhai Mithai\\.cache\\hyperframes\\history\\8c5bb302-6fd5-4f94-a365-d631ea1b504b\\blobs\\85\\85163c34c8fb6389a74eb7827e00b5223d98773726492181791cd9009ed9205f"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-8"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-0",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-00-at-2s.png",
+        "time": 2,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924088,
+        "contentHash": "231d648fee8c3d1cb6901b1a491ecdf27259b38432b415076aa5ec767a3b3bd5",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-1",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-01-at-7s.png",
+        "time": 7,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924088,
+        "contentHash": "96d93f970d8502fe6edadec6da19477849bc6ca359705e0813e39ff98cd57390",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-2",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-02-at-12s.png",
+        "time": 12,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924088,
+        "contentHash": "3dcc1905f7a9d03b4e5bb0c397e48f3aa7d84ce9b8bc40d92282ec410160b887",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-3",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-03-at-17.5s.png",
+        "time": 17.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924089,
+        "contentHash": "e923c82c08bcf77c18a7fbd9cbc9b2b052d0756dcee7d87e9ea5bcd4e3c3f56c",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-4",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-04-at-23.5s.png",
+        "time": 23.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924089,
+        "contentHash": "efdd8719957c70f53cf8828d938ddfd7ae18d2f011004e63df40cd68101393cb",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-5",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-05-at-30s.png",
+        "time": 30,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924089,
+        "contentHash": "2e081eebd586b0bce855ae8f44812c1e8a0ed71b4d57f7b6b0c468b1cd55bb63",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-6",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-06-at-35s.png",
+        "time": 35,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924089,
+        "contentHash": "30d5d7c775b0fad820e7c564e6b70964b9a5e6841b6445c22649a95de807afaa",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-7",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-07-at-40s.png",
+        "time": 40,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924089,
+        "contentHash": "2cc466caba64de5f7f798372546d4162b69e7f982a656b27391a90decc3f9016",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "74da1b2e-5a47-43cd-a1fe-8ce261737967-8",
+        "image": "D:\\Darse-Burhani\\brag-output-2027-budget\\composition\\.hyperframes\\artifacts\\snapshots\\375e82c5-115c-4c08-b6e4-5df304caaf90\\frame-08-at-41.75s.png",
+        "time": 41.75,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797752924089,
+        "contentHash": "4d194a843bf54aceba291f75df610b61238b2fa0c6296988cb32f59c64ef99e0",
+        "revision": null,
+        "inputFingerprint": "58f0d763abaf7c334afe4e6566d733c0f9721647c39f988c136804d8560c4e0f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "04d851a4-c297-4720-aecf-5cb632b9620d",
+      "completedAt": 1797753051986,
+      "output": "D:\\Darse-Burhani\\brag-output-2027-budget\\darse-burhani-2027-budget-upgrade.mp4",
+      "status": "completed",
+      "revision": "c401996c-4f7c-423c-bcb7-c9069740bdde"
+    },
+    "retainedRevisions": [
+      "c401996c-4f7c-423c-bcb7-c9069740bdde"
+    ]
+  }
+}

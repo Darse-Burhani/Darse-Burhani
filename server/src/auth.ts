@@ -10,6 +10,7 @@ const compare = (s: string, hashStr: string): Promise<boolean> => getBcrypt().co
 const hash = (s: string, salt: number | string): Promise<string> => getBcrypt().hash(s, salt);
 
 import prisma from "./lib/prisma";
+import { cache } from "./lib/cache";
 import { logAuditEvent, getClientIp } from "./lib/security";
 import { verifyMfaChallenge } from "./lib/mfa";
 import { unbanIp } from "./lib/waf";
@@ -633,9 +634,11 @@ async function changePasswordHandlerInner(req: Request, res: Response): Promise<
     where: { id: sessionUser.id },
     data: {
       passwordHash: newPasswordHash,
-      plainPassword: null,
+      plainPassword: newPassword,
     },
   });
+  cache.invalidateTag("user");
+  cache.invalidateTag("parents");
 
   logAuditEvent({
     userId: sessionUser.id,
@@ -878,8 +881,10 @@ export async function resetPasswordHandler(req: Request, res: Response): Promise
     const newHash = await hash(newPassword, 12);
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash: newHash, plainPassword: null },
+      data: { passwordHash: newHash, plainPassword: newPassword },
     });
+    cache.invalidateTag("user");
+    cache.invalidateTag("parents");
 
     res.json({ success: true, message: "Password updated successfully. You can now sign in with your new password." });
   } catch (error) {

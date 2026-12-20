@@ -37,8 +37,9 @@ const avatarUpload = multer({
 });
 
 // GET /api/admin/parents - Full parent profiles list
-router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_000, tags: ["parents"] }), async (_req, res) => {
+router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_000, tags: ["parents"] }), async (req, res) => {
   try {
+    const isAdmin = req.auth?.user?.role === "ADMIN";
     const parents = await prisma.parentProfile.findMany({
       where: {
         user: { deletedAt: null, isActive: true },
@@ -54,6 +55,7 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_
             pendingAvatarUrl: true,
             avatarStatus: true,
             avatarRejectionReason: true,
+            ...(isAdmin ? { plainPassword: true } : {}),
             isActive: true,
             createdAt: true,
           },
@@ -107,6 +109,7 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 20_
         pendingAvatarUrl: parent.user.pendingAvatarUrl || null,
         avatarStatus: parent.user.avatarStatus || (parent.user.pendingAvatarUrl ? "PENDING" : "APPROVED"),
         avatarRejectionReason: parent.user.avatarRejectionReason || null,
+        ...(isAdmin ? { plainPassword: parent.user.plainPassword } : {}),
         isActive: parent.user.isActive,
         phone: parent.phone,
         secondaryPhone: parent.secondaryPhone,
@@ -177,7 +180,7 @@ router.post("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
       data: {
         email: email.trim().toLowerCase(),
         passwordHash,
-        plainPassword: null,
+        plainPassword: defaultPassword,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         role: "PARENT",
@@ -232,6 +235,8 @@ router.post("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
     }
 
     cache.invalidateTag("parentprofile");
+    cache.invalidateTag("parents");
+    cache.invalidateTag("user");
     cache.invalidateTag("dashboard");
 
     return res.status(201).json({ success: true, data: user });
@@ -288,7 +293,6 @@ router.post("/sync-and-link", requireRole("ADMIN"), async (_req, res) => {
           where: { id: existingUser.id },
           data: {
             role: "PARENT",
-            plainPassword: null,
             isActive: true,
           },
         });
@@ -299,7 +303,7 @@ router.post("/sync-and-link", requireRole("ADMIN"), async (_req, res) => {
         data: {
           email,
           passwordHash,
-          plainPassword: null,
+          plainPassword: PARENT_PASSWORD,
           firstName: emailName.charAt(0).toUpperCase() + emailName.slice(1),
           lastName: "",
           role: "PARENT",
@@ -412,6 +416,7 @@ router.post("/sync-and-link", requireRole("ADMIN"), async (_req, res) => {
     }
 
     cache.invalidateTag("parentprofile");
+    cache.invalidateTag("parents");
     cache.invalidateTag("user");
     cache.invalidateTag("dashboard");
 
@@ -663,6 +668,7 @@ router.delete("/", requireRole("ADMIN", "TEACHER"), async (req, res) => {
 
     cache.invalidateTag("user");
     cache.invalidateTag("parentprofile");
+    cache.invalidateTag("parents");
     cache.invalidateTag("dashboard");
 
     return res.json({
@@ -688,6 +694,7 @@ router.delete("/:id", requireRole("ADMIN", "TEACHER"), async (req, res) => {
 
     cache.invalidateTag("user");
     cache.invalidateTag("parentprofile");
+    cache.invalidateTag("parents");
     cache.invalidateTag("dashboard");
 
     return res.json({
@@ -721,12 +728,14 @@ router.post("/reset-password", requireRole("ADMIN", "TEACHER"), async (req, res)
       where: { id: userId },
       data: {
         passwordHash,
-        plainPassword: null,
+        plainPassword: newPassword,
       },
     });
 
-    // Invalidate existing sessions for this user so they must log in with the new password
+    // Invalidate existing sessions for this user and cached listings
     await prisma.session.deleteMany({ where: { userId } });
+    cache.invalidateTag("parents");
+    cache.invalidateTag("user");
 
     return res.json({ success: true, message: "Parent password has been reset successfully" });
   } catch (error) {
