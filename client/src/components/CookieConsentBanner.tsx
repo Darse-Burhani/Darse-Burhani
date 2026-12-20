@@ -15,7 +15,15 @@ interface CookiePreferences {
 const STORAGE_KEY = "db_cookie_consent_v1";
 
 export function CookieConsentBanner() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (isPWAStandalone()) return false;
+    try {
+      return !localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return true;
+    }
+  });
   const [showPreferences, setShowPreferences] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
     essential: true,
@@ -31,10 +39,7 @@ export function CookieConsentBanner() {
     }
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        const timer = setTimeout(() => setIsOpen(true), 800);
-        return () => clearTimeout(timer);
-      } else {
+      if (saved) {
         const parsed = JSON.parse(saved);
         setPreferences(parsed);
         if (parsed.analytics) {
