@@ -876,6 +876,7 @@ router.put("/me", requireAuth, async (req, res) => {
       where: { id: targetUserId },
       data: { avatarUrl: effectiveNewStudentPhoto },
     }).catch(() => {});
+    cache.invalidateTag("user");
   }
 
   // Sync parent photos to linked ParentProfile user accounts
@@ -966,6 +967,8 @@ router.put("/me", requireAuth, async (req, res) => {
 
   cache.invalidateTag("talabatprofile1447");
   cache.invalidateTag("studentprofile");
+  cache.invalidateTag("user");
+  cache.invalidateTag("parents");
   cache.invalidateTag("talabat-dashboard");
   cache.invalidateTag("parent-dashboard");
   cache.invalidateTag("dashboard");
@@ -1649,6 +1652,8 @@ router.put("/remarks/:studentId", requireAuth, async (req, res) => {
   });
   cache.invalidateTag("talabatprofile1447");
   cache.invalidateTag("studentprofile");
+  cache.invalidateTag("user");
+  cache.invalidateTag("parents");
   cache.invalidateTag("talabat-dashboard");
   cache.invalidateTag("parent-dashboard");
   cache.invalidateTag("dashboard");
@@ -1750,6 +1755,8 @@ router.put("/admin/profile/:studentId", requireAuth, async (req, res) => {
   });
   cache.invalidateTag("talabatprofile1447");
   cache.invalidateTag("studentprofile");
+  cache.invalidateTag("user");
+  cache.invalidateTag("parents");
   cache.invalidateTag("talabat-dashboard");
   cache.invalidateTag("parent-dashboard");
   cache.invalidateTag("dashboard");
@@ -1780,6 +1787,7 @@ router.put("/admin/profile/:studentId", requireAuth, async (req, res) => {
       where: { id: student.user.id },
       data: { avatarUrl: effectiveAdminStudentPhoto },
     }).catch(() => {});
+    cache.invalidateTag("user");
   }
 
   // Sync parent photos to linked ParentProfile user accounts

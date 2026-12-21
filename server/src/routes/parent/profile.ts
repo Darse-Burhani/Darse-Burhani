@@ -8,6 +8,7 @@ import { parentsUploadsDir, clientPublicParentsDir, clientDistParentsDir } from 
 import { cache } from "../../lib/cache";
 import { sendPushToUser } from "../../lib/push";
 import { getProfilePermissions } from "../../lib/profile-permissions";
+import { savePersistentUpload } from "../../lib/persistent-uploads";
 
 const router = Router();
 
@@ -540,6 +541,25 @@ router.post(["/avatar", "/avatar/upload", "/"], requireRole("PARENT", "ADMIN"), 
       }
 
       const filePath = path.join(parentsUploadsDir, req.file.filename);
+
+      // Persist in Supabase Postgres so avatars survive ephemeral container restarts/redeploys
+      try {
+        const fileBuffer = await fs.promises.readFile(filePath);
+        const rawMime = (req.file.mimetype || "image/jpeg").toLowerCase();
+        const normalizedMime =
+          rawMime === "image/jpg" || rawMime === "image/pjpeg" || rawMime === "image/jfif"
+            ? "image/jpeg"
+            : rawMime === "image/x-png"
+              ? "image/png"
+              : rawMime;
+        await savePersistentUpload(req.file.filename, normalizedMime, fileBuffer);
+      } catch (persistErr) {
+        console.error("[parent:avatar] Failed to persist avatar to Supabase:", persistErr);
+        return res.status(500).json({
+          success: false,
+          error: "Failed to save avatar to database storage. Please try again.",
+        });
+      }
 
       // Replicate image to client public & dist upload folders for immediate preview
       try {

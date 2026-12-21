@@ -412,6 +412,7 @@ export function TalabatProfileEditModal({
       const data = await res.json();
       if (data.success && data.url) {
         setAvatarUrl(data.url);
+        if (onSaved) onSaved();
         toast({ title: "Photo Updated", description: "Profile photo uploaded successfully.", variant: "success" });
       } else {
         toast({ title: "Upload Failed", description: data.error || "Failed to upload photo", variant: "destructive" });

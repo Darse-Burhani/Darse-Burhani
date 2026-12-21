@@ -1,15 +1,17 @@
 import { Router } from "express";
 import multer from "multer";
+import path from "path";
 import fs from "fs";
 import ExcelJS from "exceljs";
 import prisma from "../../lib/prisma";
 import { requireRole } from "../../middleware";
 import { apiCacheMiddleware, cache } from "../../lib/cache";
 import { sendPushToUser } from "../../lib/push";
+import { savePersistentUpload } from "../../lib/persistent-uploads";
 
 const router = Router();
 
-import { talabatUploadsDir } from "../../lib/paths";
+import { talabatUploadsDir, clientPublicTalabatDir, clientDistTalabatDir } from "../../lib/paths";
 
 
 const avatarUpload = multer({
@@ -91,7 +93,7 @@ router.get("/", requireRole("ADMIN", "TEACHER"), apiCacheMiddleware({ ttlMs: 30_
         lastName: s.user.lastName,
         email: s.user.email,
         isActive: s.user.isActive,
-        avatarUrl: safeImg(s.user.avatarUrl),
+        avatarUrl: safeImg(s.user.avatarUrl) || safeImg(s.talabatProfile1447?.studentPhotoUrl),
         fatherPhotoUrl: safeImg(s.talabatProfile1447?.fatherPhotoUrl),
         motherPhotoUrl: safeImg(s.talabatProfile1447?.motherPhotoUrl),
         talabatProfile1447: s.talabatProfile1447
@@ -460,6 +462,37 @@ router.post("/:userId/avatar", requireRole("ADMIN"), (req, res) => {
       if (!student) {
         fs.unlinkSync(req.file.path);
         return res.status(404).json({ success: false, error: "Student not found" });
+      }
+
+      const filePath = path.join(talabatUploadsDir, req.file.filename);
+
+      // Persist in Supabase Postgres so avatars survive ephemeral container restarts/redeploys
+      try {
+        const fileBuffer = await fs.promises.readFile(filePath);
+        const rawMime = (req.file.mimetype || "image/jpeg").toLowerCase();
+        const normalizedMime =
+          rawMime === "image/jpg" || rawMime === "image/pjpeg" || rawMime === "image/jfif"
+            ? "image/jpeg"
+            : rawMime === "image/x-png"
+              ? "image/png"
+              : rawMime;
+        await savePersistentUpload(req.file.filename, normalizedMime, fileBuffer);
+      } catch (persistErr) {
+        console.error("[admin:student:avatar] Failed to persist avatar to Supabase:", persistErr);
+        return res.status(500).json({
+          success: false,
+          error: "Failed to save avatar to database storage. Please try again.",
+        });
+      }
+
+      // Replicate to client public/dist directories for immediate local preview
+      try {
+        fs.mkdirSync(clientPublicTalabatDir, { recursive: true });
+        fs.copyFileSync(filePath, path.join(clientPublicTalabatDir, req.file.filename));
+        fs.mkdirSync(clientDistTalabatDir, { recursive: true });
+        fs.copyFileSync(filePath, path.join(clientDistTalabatDir, req.file.filename));
+      } catch (copyErr) {
+        console.warn("[admin:student:avatar] Replication copy notice:", copyErr);
       }
 
       const url = `/uploads/talabat/${req.file.filename}`;

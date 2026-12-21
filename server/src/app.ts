@@ -24,7 +24,6 @@ import procurementRoutes from "./routes/procurement";
 import healthRoutes from "./lib/health";
 import devAccessRoutes from "./routes/dev-access";
 import tilawatDuaRoutes from "./routes/tilawat-dua";
-import imtehanRoutes from "./routes/imtehan";
 
 // ── Admin routes ──
 import adminClassesRoutes from "./routes/admin/classes";
@@ -557,8 +556,6 @@ export function createApp() {
   app.use("/api/procurement", procurementRoutes);
   app.use("/api/tilawat-dua", tilawatDuaRoutes);
   app.use("/api/admin/tilawat-dua", tilawatDuaRoutes);
-  app.use("/api/imtehan", imtehanRoutes);
-  app.use("/api/admin/imtehan", imtehanRoutes);
 
   // ── Admin routes ──
   app.use("/api/admin/classes", adminClassesRoutes);

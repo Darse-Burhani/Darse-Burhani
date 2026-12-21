@@ -108,7 +108,11 @@ export const EVALUATION_TABS = [
   { id: "ratings", label: "5-Star Ratings", arLabel: "التقييم العام", icon: Star, desc: "Behaviour, Communication, Dedication, Discipline" },
 ];
 
-export default function TeacherTalabatProfilesPage() {
+export default function TeacherTalabatProfilesPage({
+  initialWorkspaceTab = "COHORT",
+}: {
+  initialWorkspaceTab?: "COHORT" | "TRACKING";
+} = {}) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date>(new Date());
@@ -161,7 +165,22 @@ export default function TeacherTalabatProfilesPage() {
   }>({ canEditRemarks: false, canManage: false, assignedTabs: [], isAllTabs: false });
 
   // Management Workspace & Modals (visible when permissions.canManage is true)
-  const [workspaceTab, setWorkspaceTab] = useState<"COHORT" | "TRACKING">("COHORT");
+  const [workspaceTab, setWorkspaceTab] = useState<"COHORT" | "TRACKING">(initialWorkspaceTab);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const tab = new URLSearchParams(window.location.search).get("tab")?.toLowerCase();
+      if (tab === "tracking" || tab === "management") {
+        setWorkspaceTab("TRACKING");
+        return;
+      }
+      if (tab === "cohort") {
+        setWorkspaceTab("COHORT");
+        return;
+      }
+    }
+    setWorkspaceTab(initialWorkspaceTab);
+  }, [initialWorkspaceTab]);
   const [showDelegationModal, setShowDelegationModal] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
 
