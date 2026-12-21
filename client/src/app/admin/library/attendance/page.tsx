@@ -64,6 +64,11 @@ interface ClassStudent {
   isCheckedIn: boolean;
   checkInTime: string | null;
   attendanceId: string | null;
+  overdueCount?: number;
+  pendingGaramat?: number;
+  collectedGaramat?: number;
+  waivedGaramat?: number;
+  totalGaramat?: number;
 }
 
 interface ClassItem {
@@ -258,7 +263,15 @@ export default function MaktabatAttendancePage() {
   });
 
   // ── Monthly (Fatimi Hijri) / Leaders / Stacking / Yearly Profile state ──
-  const [mainTab, setMainTab] = useState<MainTab>("daily");
+  const [mainTab, setMainTab] = useState<MainTab>(() => {
+    if (typeof window !== "undefined") {
+      const t = new URLSearchParams(window.location.search).get("tab")?.toLowerCase();
+      if (t === "daily" || t === "monthly" || t === "leaders" || t === "stacking" || t === "garamat") {
+        return t;
+      }
+    }
+    return "daily";
+  });
   const [hijriSel, setHijriSel] = useState<{ month: number; year: number } | null>(null);
   const [hijriMonthsList, setHijriMonthsList] = useState<{ month: number; name: string }[]>([]);
   const [monthMeta, setMonthMeta] = useState<HijriMonthMeta | null>(null);
@@ -1248,7 +1261,28 @@ export default function MaktabatAttendancePage() {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="font-bold text-xs text-slate-900 truncate">{s.name}</p>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="font-bold text-xs text-slate-900 truncate">{s.name}</p>
+                            {(s.pendingGaramat || 0) > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setGaramatScope("all");
+                                  setGaramatQuery(s.name);
+                                  setMainTab("garamat");
+                                }}
+                                className="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 shrink-0 cursor-pointer transition-colors"
+                                title="View Garamat details for this student"
+                              >
+                                Garamat ₹{s.pendingGaramat}
+                              </button>
+                            )}
+                            {(s.pendingGaramat || 0) === 0 && (s.collectedGaramat || 0) > 0 && (
+                              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+                                Paid ₹{s.collectedGaramat}
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[11px] text-slate-500 font-mono">
                             ITS: {s.its} &middot; {s.darjah}
                           </p>

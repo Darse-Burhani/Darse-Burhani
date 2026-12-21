@@ -2,7 +2,7 @@ import { Router } from "express";
 import prisma from "../../../lib/prisma";
 import { requireRole } from "../../../middleware";
 import { apiCacheMiddleware } from "../../../lib/cache";
-import { calculateGaramatDetails } from "./garamat-rules";
+import { calculateGaramatDetails, evaluateLoanGaramat } from "./garamat-rules";
 import {
   gregorianToJulianDay,
   julianDayToHijri,
@@ -267,16 +267,50 @@ router.get("/class-students", requireRole("ADMIN", "TEACHER"), async (req, res) 
       take: isAll ? 300 : 100,
     });
 
-    // Check who is already checked-in today
+    // Check who is already checked-in today + compute per-student Garamat summary
     const studentUserIds = enrollments.map((e) => e.student.userId);
     const studentProfileIds = enrollments.map((e) => e.student.id);
+    const lookupIds = Array.from(new Set([...studentUserIds, ...studentProfileIds]));
 
-    const todayAttendances = await (prisma as any).libraryAttendance.findMany({
-      where: {
-        studentId: { in: [...studentUserIds, ...studentProfileIds] },
-        date: { gte: startOfDay, lte: endOfDay },
-      },
-    });
+    const [todayAttendances, studentLoans] = await Promise.all([
+      (prisma as any).libraryAttendance.findMany({
+        where: {
+          studentId: { in: lookupIds },
+          date: { gte: startOfDay, lte: endOfDay },
+        },
+      }),
+      lookupIds.length > 0
+        ? prisma.bookLoan.findMany({
+            where: { studentId: { in: lookupIds } },
+            select: {
+              studentId: true,
+              status: true,
+              dueAt: true,
+              returnedAt: true,
+              notes: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const garamatByStudent = new Map<
+      string,
+      { overdueCount: number; pendingGaramat: number; collectedGaramat: number; waivedGaramat: number; totalGaramat: number }
+    >();
+    for (const loan of studentLoans) {
+      const ev = evaluateLoanGaramat(loan);
+      if (ev.garamatAmount <= 0 && ev.displayStatus !== "OVERDUE") continue;
+      let acc = garamatByStudent.get(loan.studentId);
+      if (!acc) {
+        acc = { overdueCount: 0, pendingGaramat: 0, collectedGaramat: 0, waivedGaramat: 0, totalGaramat: 0 };
+        garamatByStudent.set(loan.studentId, acc);
+      }
+      if (ev.displayStatus === "OVERDUE") acc.overdueCount++;
+      if (ev.garamatStatus === "PENDING") acc.pendingGaramat += ev.garamatAmount;
+      else if (ev.garamatStatus === "COLLECTED") acc.collectedGaramat += ev.garamatAmount;
+      else if (ev.garamatStatus === "WAIVED") acc.waivedGaramat += ev.garamatAmount;
+      acc.totalGaramat = acc.pendingGaramat + acc.collectedGaramat;
+    }
 
     const attendedStudentIds = new Set((todayAttendances as any[]).map((a: any) => a.studentId));
 
@@ -285,6 +319,12 @@ router.get("/class-students", requireRole("ADMIN", "TEACHER"), async (req, res) 
       const fullName = `${s.user?.firstName || ""} ${s.user?.lastName || ""}`.trim() || (s as any).name || s.studentId || "Talabat";
       const isCheckedIn = attendedStudentIds.has(s.userId) || attendedStudentIds.has(s.id);
       const existingRecord = (todayAttendances as any[]).find((a: any) => a.studentId === s.userId || a.studentId === s.id);
+      const gUser = garamatByStudent.get(s.userId);
+      const gProf = s.id !== s.userId ? garamatByStudent.get(s.id) : undefined;
+      const overdueCount = (gUser?.overdueCount || 0) + (gProf?.overdueCount || 0);
+      const pendingGaramat = (gUser?.pendingGaramat || 0) + (gProf?.pendingGaramat || 0);
+      const collectedGaramat = (gUser?.collectedGaramat || 0) + (gProf?.collectedGaramat || 0);
+      const waivedGaramat = (gUser?.waivedGaramat || 0) + (gProf?.waivedGaramat || 0);
 
       return {
         studentId: s.userId || s.id,
@@ -296,6 +336,11 @@ router.get("/class-students", requireRole("ADMIN", "TEACHER"), async (req, res) 
         isCheckedIn,
         checkInTime: existingRecord?.checkInTime || null,
         attendanceId: existingRecord?.id || null,
+        overdueCount,
+        pendingGaramat,
+        collectedGaramat,
+        waivedGaramat,
+        totalGaramat: pendingGaramat + collectedGaramat,
       };
     });
 
@@ -622,36 +667,11 @@ router.get("/garamat-per-person", requireRole("ADMIN", "TEACHER"), apiCacheMiddl
       const dueAt = new Date(l.dueAt);
       const returnedAt = l.returnedAt ? new Date(l.returnedAt) : null;
 
-      let daysLate = 0;
-      let garamatAmount = 0;
-      let garamatStatus: "PENDING" | "COLLECTED" | "WAIVED" | "NONE" = "NONE";
-      let displayStatus = l.status;
-
-      if (l.status === "ACTIVE") {
-        const g = calculateGaramatDetails({ dueAt });
-        if (g.isLate) {
-          displayStatus = "OVERDUE";
-          daysLate = g.daysLate;
-          garamatAmount = g.amount;
-          garamatStatus = "PENDING";
-        }
-      } else if (meta?.garamat) {
-        const gMeta = meta.garamat;
-        const amt = Number(gMeta.collectedAmount ?? gMeta.calculatedAmount ?? 0);
-        daysLate = Number(gMeta.daysLate ?? 0);
-        if (amt > 0) {
-          garamatAmount = amt;
-          const act = String(gMeta.action || "PENDING").toUpperCase();
-          garamatStatus = act === "COLLECTED" ? "COLLECTED" : act === "WAIVED" ? "WAIVED" : "PENDING";
-        }
-      } else if (returnedAt && returnedAt.getTime() > dueAt.getTime()) {
-        const g = calculateGaramatDetails({ dueAt, returnDate: returnedAt });
-        if (g.isLate) {
-          daysLate = g.daysLate;
-          garamatAmount = g.amount;
-          garamatStatus = "PENDING";
-        }
-      }
+      const evaluated = evaluateLoanGaramat(l);
+      const daysLate = evaluated.daysLate;
+      const garamatAmount = evaluated.garamatAmount;
+      const garamatStatus = evaluated.garamatStatus;
+      const displayStatus = evaluated.displayStatus;
 
       const key = l.studentId || `${role}:${l.studentName}`;
       let acc = byPerson.get(key);

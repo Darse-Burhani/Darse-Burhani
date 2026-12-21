@@ -2,6 +2,7 @@ import { Router } from "express";
 import prisma from "../../../lib/prisma";
 import { cache } from "../../../lib/cache";
 import { requireRole } from "../../../middleware";
+import { evaluateLoanGaramat } from "./garamat-rules";
 
 const router = Router();
 
@@ -115,7 +116,7 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
         ...teachers.map((t) => t.userId),
       ];
 
-      const [talabatProfiles, activeLoans] = await Promise.all([
+      const [talabatProfiles, memberLoans] = await Promise.all([
         students.length > 0
           ? prisma.talabatProfile1447.findMany({
               where: { studentId: { in: students.map((s) => s.id) } },
@@ -126,11 +127,13 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
           ? prisma.bookLoan.findMany({
               where: {
                 studentId: { in: allUserIds },
-                status: "ACTIVE",
               },
               select: {
                 studentId: true,
+                status: true,
                 dueAt: true,
+                returnedAt: true,
+                notes: true,
               },
             })
           : Promise.resolve([]),
@@ -138,14 +141,30 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
 
       const photoByProfileId = new Map(talabatProfiles.map((tp) => [tp.studentId, tp.studentPhotoUrl]));
 
-      const now = new Date();
       const loanCountMap = new Map<string, number>();
-      const overdueMap = new Map<string, boolean>();
+      const overdueCountMap = new Map<string, number>();
+      const garamatMap = new Map<
+        string,
+        { pending: number; collected: number; waived: number }
+      >();
 
-      for (const l of activeLoans) {
-        loanCountMap.set(l.studentId, (loanCountMap.get(l.studentId) || 0) + 1);
-        if (new Date(l.dueAt) < now) {
-          overdueMap.set(l.studentId, true);
+      for (const l of memberLoans) {
+        if (l.status === "ACTIVE") {
+          loanCountMap.set(l.studentId, (loanCountMap.get(l.studentId) || 0) + 1);
+        }
+        const ev = evaluateLoanGaramat(l);
+        if (ev.displayStatus === "OVERDUE") {
+          overdueCountMap.set(l.studentId, (overdueCountMap.get(l.studentId) || 0) + 1);
+        }
+        if (ev.garamatAmount > 0) {
+          let g = garamatMap.get(l.studentId);
+          if (!g) {
+            g = { pending: 0, collected: 0, waived: 0 };
+            garamatMap.set(l.studentId, g);
+          }
+          if (ev.garamatStatus === "PENDING") g.pending += ev.garamatAmount;
+          else if (ev.garamatStatus === "COLLECTED") g.collected += ev.garamatAmount;
+          else if (ev.garamatStatus === "WAIVED") g.waived += ev.garamatAmount;
         }
       }
 
@@ -190,7 +209,12 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
             motherName: s.motherName,
             motherPhone: s.motherPhone,
             activeLoans: loanCountMap.get(s.userId) || 0,
-            hasOverdue: overdueMap.get(s.userId) || false,
+            overdueCount: overdueCountMap.get(s.userId) || 0,
+            hasOverdue: (overdueCountMap.get(s.userId) || 0) > 0,
+            pendingGaramat: garamatMap.get(s.userId)?.pending || 0,
+            collectedGaramat: garamatMap.get(s.userId)?.collected || 0,
+            waivedGaramat: garamatMap.get(s.userId)?.waived || 0,
+            totalGaramat: (garamatMap.get(s.userId)?.pending || 0) + (garamatMap.get(s.userId)?.collected || 0),
             maxAllowed: 5,
           };
         }),
@@ -222,7 +246,12 @@ router.get("/", requireRole("ADMIN"), async (req, res) => {
           motherName: null,
           motherPhone: null,
           activeLoans: loanCountMap.get(t.userId) || 0,
-          hasOverdue: overdueMap.get(t.userId) || false,
+          overdueCount: overdueCountMap.get(t.userId) || 0,
+          hasOverdue: (overdueCountMap.get(t.userId) || 0) > 0,
+          pendingGaramat: garamatMap.get(t.userId)?.pending || 0,
+          collectedGaramat: garamatMap.get(t.userId)?.collected || 0,
+          waivedGaramat: garamatMap.get(t.userId)?.waived || 0,
+          totalGaramat: (garamatMap.get(t.userId)?.pending || 0) + (garamatMap.get(t.userId)?.collected || 0),
           maxAllowed: 10,
         })),
       ];

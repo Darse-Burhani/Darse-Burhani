@@ -64,3 +64,93 @@ export function calculateGaramatDetails({
     isThursdayGrace: false,
   };
 }
+
+export interface EvaluatedLoanGaramat {
+  displayStatus: string;
+  daysLate: number;
+  garamatAmount: number;
+  garamatStatus: "PENDING" | "COLLECTED" | "WAIVED" | "NONE";
+}
+
+/**
+ * Shared Garamat evaluator for both ACTIVE loans (live calculation respecting Thursday grace)
+ * and RETURNED loans (persisted notes.garamat JSON). Reads both `status`/`action` and
+ * `paidAmount`/`collectedAmount`/`calculatedAmount` for full backward compatibility.
+ */
+export function evaluateLoanGaramat(loan: {
+  status: string;
+  dueAt: Date | string;
+  returnedAt?: Date | string | null;
+  notes?: string | null;
+}): EvaluatedLoanGaramat {
+  let meta: any = {};
+  if (loan.notes && loan.notes.startsWith("{")) {
+    try {
+      meta = JSON.parse(loan.notes);
+    } catch {
+      meta = {};
+    }
+  }
+
+  const dueAt = new Date(loan.dueAt);
+  const returnedAt = loan.returnedAt ? new Date(loan.returnedAt) : null;
+
+  if (loan.status === "ACTIVE") {
+    const g = calculateGaramatDetails({ dueAt });
+    if (g.isLate) {
+      return {
+        displayStatus: "OVERDUE",
+        daysLate: g.daysLate,
+        garamatAmount: g.amount,
+        garamatStatus: "PENDING",
+      };
+    }
+    return {
+      displayStatus: "ACTIVE",
+      daysLate: 0,
+      garamatAmount: 0,
+      garamatStatus: "NONE",
+    };
+  }
+
+  if (meta?.garamat) {
+    const gMeta = meta.garamat;
+    const rawStatus = String(gMeta.status || gMeta.action || "PENDING").toUpperCase();
+    const garamatStatus: "PENDING" | "COLLECTED" | "WAIVED" =
+      rawStatus === "COLLECTED" || rawStatus === "PAID"
+        ? "COLLECTED"
+        : rawStatus === "WAIVED"
+          ? "WAIVED"
+          : "PENDING";
+    const daysLate = Number(gMeta.daysLate ?? 0);
+    const amt =
+      garamatStatus === "WAIVED"
+        ? Number(gMeta.calculatedAmount ?? gMeta.amount ?? 0)
+        : Number(gMeta.paidAmount ?? gMeta.collectedAmount ?? gMeta.calculatedAmount ?? gMeta.amount ?? 0);
+    if (amt > 0) {
+      return {
+        displayStatus: loan.status,
+        daysLate,
+        garamatAmount: amt,
+        garamatStatus,
+      };
+    }
+  } else if (returnedAt && returnedAt.getTime() > dueAt.getTime()) {
+    const g = calculateGaramatDetails({ dueAt, returnDate: returnedAt });
+    if (g.isLate) {
+      return {
+        displayStatus: loan.status,
+        daysLate: g.daysLate,
+        garamatAmount: g.amount,
+        garamatStatus: "PENDING",
+      };
+    }
+  }
+
+  return {
+    displayStatus: loan.status,
+    daysLate: 0,
+    garamatAmount: 0,
+    garamatStatus: "NONE",
+  };
+}

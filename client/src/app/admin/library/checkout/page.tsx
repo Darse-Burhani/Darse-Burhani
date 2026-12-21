@@ -31,6 +31,7 @@ import {
   ChevronRight,
   Filter,
   DollarSign,
+  IndianRupee,
   Sparkles,
   Phone,
   Calendar,
@@ -83,7 +84,12 @@ interface MemberInfo {
   fatherName?: string | null;
   fatherPhone?: string | null;
   activeLoans: number;
+  overdueCount?: number;
   hasOverdue: boolean;
+  pendingGaramat?: number;
+  collectedGaramat?: number;
+  waivedGaramat?: number;
+  totalGaramat?: number;
   maxAllowed: number;
   photo?: string | null;
   avatarUrl?: string | null;
@@ -1975,6 +1981,26 @@ export default function CheckoutPage() {
                                 <span>Has Overdue Loans Pending</span>
                               </span>
                             )}
+                            {(member.pendingGaramat || 0) > 0 && (
+                              <a
+                                href="/admin/library/attendance?tab=garamat"
+                                className="text-[10.5px] font-extrabold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-300 px-2.5 py-0.5 rounded-lg inline-flex items-center gap-1 transition-colors"
+                                title="Open full Garamat & Stacking register"
+                              >
+                                <IndianRupee className="w-3 h-3 shrink-0" />
+                                <span>Pending Garamat: ₹{member.pendingGaramat}</span>
+                              </a>
+                            )}
+                            {(member.collectedGaramat || 0) > 0 && (
+                              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
+                                Paid Garamat: ₹{member.collectedGaramat}
+                              </span>
+                            )}
+                            {(member.waivedGaramat || 0) > 0 && (
+                              <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
+                                Waived: ₹{member.waivedGaramat}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -2285,11 +2311,21 @@ export default function CheckoutPage() {
                                   {m.firstName ? m.firstName[0] : ""}{m.lastName ? m.lastName[0] : ""}
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
                                     <p className="font-bold text-xs text-slate-900 truncate group-hover:text-emerald-900">{m.name}</p>
                                     {m.nameAr && (
                                       <span className="text-[10px] text-emerald-700 font-arabic truncate hidden sm:inline" dir="rtl">
                                         {m.nameAr}
+                                      </span>
+                                    )}
+                                    {(m.pendingGaramat || 0) > 0 && (
+                                      <span className="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
+                                        Garamat ₹{m.pendingGaramat}
+                                      </span>
+                                    )}
+                                    {(m.pendingGaramat || 0) === 0 && (m.collectedGaramat || 0) > 0 && (
+                                      <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+                                        Paid ₹{m.collectedGaramat}
                                       </span>
                                     )}
                                   </div>
