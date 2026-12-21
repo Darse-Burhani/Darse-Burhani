@@ -632,9 +632,32 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#221C12]">{t.departmentLabel}</div>
+                          {t.tabBreakdown && t.tabBreakdown.length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {t.tabBreakdown.map((tb) => (
+                                <span
+                                  key={tb.tabId}
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] font-bold border ${
+                                    tb.isComplete
+                                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                      : tb.completedCount > 0
+                                        ? "bg-[#FEF7E0] text-[#92400E] border-[#F3B833]/60"
+                                        : "bg-rose-50 text-rose-800 border-rose-200"
+                                  }`}
+                                >
+                                  {tb.isComplete && <CheckCircle2 className="w-3 h-3 shrink-0" />}
+                                  <span>{tb.label}</span>
+                                  <span className="font-mono opacity-80">
+                                    {tb.completedCount}/{tb.totalCount}
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="font-semibold text-[#221C12]">{t.departmentLabel}</div>
+                          )}
                           {t.sectionNote && (
-                            <div className="text-[11px] text-[#92400E] font-medium mt-0.5">{t.sectionNote}</div>
+                            <div className="text-[11px] text-[#92400E] font-medium mt-1">{t.sectionNote}</div>
                           )}
                           {t.pendingStudents && t.pendingStudents.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
@@ -660,7 +683,9 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                         <td className="py-3.5 px-4 min-w-[160px]">
                           <div className="flex items-center justify-between text-[11px] font-bold text-[#221C12] mb-1">
                             <span>
-                              {t.completedCount}/{t.totalCount} done
+                              {t.totalTabSlots && t.tabBreakdown && t.tabBreakdown.length > 1
+                                ? `${t.completedTabSlots ?? 0}/${t.totalTabSlots} tasks`
+                                : `${t.completedCount}/${t.totalCount} done`}
                             </span>
                             <span className="font-mono">{t.completionPct}%</span>
                           </div>
@@ -695,6 +720,7 @@ export function TrackingAutomationPanel({ onOpenStudent }: Props) {
                               type="button"
                               onClick={() => handleRemindTeacher(t.teacherId)}
                               disabled={sendingId === t.teacherId}
+                              title={`Remind for pending department(s): ${t.pendingDepartmentLabel || t.departmentLabel}`}
                               className="px-3 py-1.5 bg-[#18181B] hover:bg-[#221C12] text-[#F3B833] rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                             >
                               <Mail className="w-3 h-3" />

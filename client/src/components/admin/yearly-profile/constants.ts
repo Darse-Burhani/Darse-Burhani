@@ -165,6 +165,16 @@ export interface TeachingFacultyMember {
   isMasterAdmin: boolean;
 }
 
+export interface TeacherTabProgress {
+  tabId: string;
+  label: string;
+  totalCount: number;
+  completedCount: number;
+  pendingCount: number;
+  completionPct: number;
+  isComplete: boolean;
+}
+
 export interface TeacherTrackingItem {
   teacherId: string;
   userId: string;
@@ -173,11 +183,18 @@ export interface TeacherTrackingItem {
   avatarUrl: string | null;
   assignedTabs: string[];
   departmentLabel: string;
+  completedTabs?: string[];
+  pendingTabs?: string[];
+  completedDepartmentLabel?: string;
+  pendingDepartmentLabel?: string;
+  tabBreakdown?: TeacherTabProgress[];
   sectionNote: string | null;
   masoolSections: string[];
   totalCount: number;
   completedCount: number;
   pendingCount: number;
+  completedTabSlots?: number;
+  totalTabSlots?: number;
   completionPct: number;
   status: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED";
   lastRemindedAt: string | null;

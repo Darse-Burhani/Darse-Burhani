@@ -1,6 +1,7 @@
 export interface RemarksReminderEmailParams {
   facultyName: string;
   departmentLabel: string;
+  completedDepartmentLabel?: string;
   deadlineText?: string;
   portalUrl?: string;
   logoUrl?: string;
@@ -55,6 +56,9 @@ export function buildRemarksReminderEmailHtml(params: RemarksReminderEmailParams
   const sectionLine = params.sectionNote
     ? `<div style="margin-top:6px;font-size:12px;color:#78350f;font-weight:600;">Assigned Section: ${escapeHtml(params.sectionNote)}</div>`
     : "";
+  const completedLine = params.completedDepartmentLabel
+    ? `<div style="margin-top:8px;padding:6px 10px;border-radius:8px;background-color:#ecfdf5;border:1px solid #a7f3d0;font-size:11.5px;color:#065f46;font-weight:700;">✓ Already Completed (no action needed): ${escapeHtml(params.completedDepartmentLabel)}</div>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -93,10 +97,11 @@ export function buildRemarksReminderEmailHtml(params: RemarksReminderEmailParams
 
               <!-- Department Card -->
               <div style="background-color:#faf7f0;border:1px solid #e6dcc5;border-left:4px solid #f59e0b;border-radius:10px;padding:14px 16px;margin-bottom:20px;">
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#78350f;font-weight:700;">Department</div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#78350f;font-weight:700;">Pending Department</div>
                 <div style="margin-top:4px;font-size:16px;font-weight:800;color:#1c1c1c;">${departmentLabel}</div>
                 ${sectionLine}
                 ${pendingLine}
+                ${completedLine}
               </div>
 
               <!-- Process: Faculty Portal Guide -->

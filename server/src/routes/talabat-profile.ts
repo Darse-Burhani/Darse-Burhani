@@ -2016,124 +2016,29 @@ router.post("/assign-faculty-remarks", requireAuth, async (req, res) => {
   });
 });
 
-// ── Helper: Build designated Janabs/Masools reminder targets with live pending counts ──
+// ── Helper: Build designated Janabs/Masools reminder targets from the single tracking source of truth ──
 async function buildReminderTargets() {
-  const rabeaStudents = await prisma.studentProfile.findMany({
-    where: {
-      user: { isActive: true, deletedAt: null },
-      OR: [
-        { grade: "4" },
-        { grade: "4th" },
-        { grade: "IV" },
-        { grade: { contains: "4" } },
-        { grade: { contains: "rabea", mode: "insensitive" } },
-        { grade: { contains: "rabia", mode: "insensitive" } },
-      ],
-    },
-    select: {
-      id: true,
-      section: true,
-      talabatProfile1447: true,
-    },
-  });
-
-  const teachers = await prisma.teacherProfile.findMany({
-    where: { user: { isActive: true, deletedAt: null } },
-    include: {
-      user: { select: { id: true, firstName: true, lastName: true, email: true } },
-      masoolClasses: { select: { name: true, grade: true, section: true } },
-      portalAssignments: { where: { isActive: true } },
-    },
-    orderBy: [{ user: { firstName: "asc" } }],
-  });
-
-  const targets: Array<{
-    teacherId: string;
-    userId: string;
-    name: string;
-    email: string;
-    assignedTabs: string[];
-    departmentLabel: string;
-    sectionNote: string | null;
-    masoolSections: string[];
-    pendingCount: number;
-    totalCount: number;
-  }> = [];
-
-  for (const tp of teachers) {
-    const rawTypes = tp.portalAssignments.map((a) => a.portalType.trim().toLowerCase());
-    const assignedTabs: string[] = [];
-    for (const raw of rawTypes) {
-      const tabMatch = raw.match(/^(?:tab:)?(?:yearly[-_]profile:?|yearly[-_]profile[-_]tab:?)(.+)$/);
-      if (tabMatch) {
-        const canonical = ALL_YEARLY_PROFILE_TABS.find((t) => t.toLowerCase() === tabMatch[1].trim().toLowerCase());
-        if (canonical && !assignedTabs.includes(canonical)) {
-          assignedTabs.push(canonical);
-        }
-      }
-    }
-    if (assignedTabs.length === 0) continue;
-
-    const masoolSections = tp.masoolClasses
-      .filter((c) => {
-        const g = (c.grade || c.name || "").toLowerCase();
-        return g.includes("4") || g.includes("rabea") || g.includes("rabia");
-      })
-      .map((c) => (c.section || "").trim().toUpperCase())
-      .filter(Boolean);
-
-    let pendingCount = 0;
-    let totalCount = 0;
-
-    for (const st of rabeaStudents) {
-      const prof: any = st.talabatProfile1447;
-      // If teacher only has masool tab and has masoolSections, scope count to their section(s)
-      const isOnlyMasool = assignedTabs.length === 1 && assignedTabs[0] === "masool";
-      if (isOnlyMasool && masoolSections.length > 0) {
-        const sec = (st.section || "").trim().toUpperCase();
-        if (!masoolSections.includes(sec)) continue;
-      }
-
-      totalCount++;
-      let anyMissing = false;
-      for (const tab of assignedTabs) {
-        if (tab === "masool" && masoolSections.length > 0) {
-          const sec = (st.section || "").trim().toUpperCase();
-          if (!masoolSections.includes(sec)) continue;
-        }
-        const fields = TAB_FIELD_MAP[tab as YearlyProfileTabId] || [];
-        const hasVal = prof ? fields.some((f) => Boolean(prof[f])) : false;
-        if (!hasVal) {
-          anyMissing = true;
-          break;
-        }
-      }
-      if (anyMissing) pendingCount++;
-    }
-
-    const deptParts = assignedTabs.map((t) => TAB_DEPARTMENT_LABELS[t] || t);
-    const sectionNote =
-      masoolSections.length > 0
-        ? masoolSections
-            .map((s) => (s === "A" ? "Darajah 4 A (Rabea Alif)" : s === "B" ? "Darajah 4 B (Rabea Ba)" : `Darajah 4 ${s}`))
-            .join(", ")
-        : null;
-
-    targets.push({
-      teacherId: tp.id,
-      userId: tp.user.id,
-      name: `${tp.user.firstName} ${tp.user.lastName}`.trim(),
-      email: tp.user.email,
-      assignedTabs,
-      departmentLabel: deptParts.join(" / "),
-      sectionNote,
-      masoolSections,
-      pendingCount,
-      totalCount,
-    });
-  }
-
-  return targets;
+  const snapshot = await getYearlyProfileTrackingSnapshot();
+  return snapshot.teachers.map((t) => ({
+    teacherId: t.teacherId,
+    userId: t.userId,
+    name: t.name,
+    email: t.email,
+    assignedTabs: t.assignedTabs,
+    departmentLabel: t.departmentLabel,
+    completedTabs: t.completedTabs,
+    pendingTabs: t.pendingTabs,
+    completedDepartmentLabel: t.completedDepartmentLabel,
+    pendingDepartmentLabel: t.pendingDepartmentLabel,
+    tabBreakdown: t.tabBreakdown,
+    sectionNote: t.sectionNote,
+    masoolSections: t.masoolSections,
+    pendingCount: t.pendingCount,
+    totalCount: t.totalCount,
+    completedCount: t.completedCount,
+    completionPct: t.completionPct,
+    status: t.status,
+  }));
 }
 
 // ── GET /api/talabat-profile/remarks-reminder/targets (Admin only) ──
@@ -2159,12 +2064,16 @@ router.post("/remarks-reminder/preview", requireAuth, async (req, res) => {
     const targets = await buildReminderTargets();
     const target = teacherId ? targets.find((t) => t.teacherId === teacherId) : targets[0];
 
-    const finalDept = departmentLabel || target?.departmentLabel || "Tadreeb al fanni";
+    const finalDept =
+      departmentLabel || target?.pendingDepartmentLabel || target?.departmentLabel || "Tadreeb al fanni";
+    const finalCompletedDept =
+      departmentLabel ? undefined : target?.completedDepartmentLabel || undefined;
     const finalName = target?.name ? `Janab ${target.name}` : "Janab Faculty Member";
 
     const html = buildRemarksReminderEmailHtml({
       facultyName: finalName,
       departmentLabel: finalDept,
+      completedDepartmentLabel: finalCompletedDept,
       deadlineText: deadlineText || "8 December",
       pendingCount: target?.pendingCount,
       totalCount: target?.totalCount,

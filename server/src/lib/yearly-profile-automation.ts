@@ -107,6 +107,16 @@ interface ReminderTimestampsMap {
   talabat: Record<string, string>;
 }
 
+export interface TeacherTabProgress {
+  tabId: string;
+  label: string;
+  totalCount: number;
+  completedCount: number;
+  pendingCount: number;
+  completionPct: number;
+  isComplete: boolean;
+}
+
 export interface TeacherTrackingItem {
   teacherId: string;
   userId: string;
@@ -115,11 +125,18 @@ export interface TeacherTrackingItem {
   avatarUrl: string | null;
   assignedTabs: string[];
   departmentLabel: string;
+  completedTabs: string[];
+  pendingTabs: string[];
+  completedDepartmentLabel: string;
+  pendingDepartmentLabel: string;
+  tabBreakdown: TeacherTabProgress[];
   sectionNote: string | null;
   masoolSections: string[];
   totalCount: number;
   completedCount: number;
   pendingCount: number;
+  completedTabSlots: number;
+  totalTabSlots: number;
   completionPct: number;
   status: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED";
   lastRemindedAt: string | null;
@@ -397,11 +414,59 @@ export async function getYearlyProfileTrackingSnapshot() {
           )
         : rabeaStudents;
 
+    // Build accurate per-department breakdown (scoping "masool" to masoolSections even when combined with other tabs)
+    const tabBreakdown: TeacherTabProgress[] = assignedTabs.map((tabId) => {
+      const tabScopedStudents =
+        tabId === "masool" && masoolSections.length > 0
+          ? rabeaStudents.filter((s) =>
+              masoolSections.includes((s.section || "").trim().toUpperCase())
+            )
+          : rabeaStudents;
+
+      const tabTotal = tabScopedStudents.length;
+      let tabCompleted = 0;
+      for (const s of tabScopedStudents) {
+        if (isTabFilledOnProfile(s.talabatProfile1447, tabId)) {
+          tabCompleted++;
+        }
+      }
+      const tabPending = Math.max(0, tabTotal - tabCompleted);
+      return {
+        tabId,
+        label: TAB_DEPARTMENT_LABELS[tabId] || tabId,
+        totalCount: tabTotal,
+        completedCount: tabCompleted,
+        pendingCount: tabPending,
+        completionPct: tabTotal > 0 ? Math.round((tabCompleted / tabTotal) * 100) : 100,
+        isComplete: tabPending === 0,
+      };
+    });
+
+    const completedTabs = tabBreakdown.filter((t) => t.isComplete).map((t) => t.tabId);
+    const pendingTabs = tabBreakdown.filter((t) => !t.isComplete).map((t) => t.tabId);
+    const completedDepartmentLabel = tabBreakdown
+      .filter((t) => t.isComplete)
+      .map((t) => t.label)
+      .join(" / ");
+    const pendingDepartmentLabel = tabBreakdown
+      .filter((t) => !t.isComplete)
+      .map((t) => t.label)
+      .join(" / ");
+
+    const totalTabSlots = tabBreakdown.reduce((acc, t) => acc + t.totalCount, 0);
+    const completedTabSlots = tabBreakdown.reduce((acc, t) => acc + t.completedCount, 0);
+
     let pendingCount = 0;
     const pendingStudents: Array<{ studentId: string; name: string; section: string }> = [];
     for (const s of scopedStudents) {
       const prof = s.talabatProfile1447;
-      const needsAny = assignedTabs.some((tabId) => !isTabFilledOnProfile(prof, tabId));
+      const sec = (s.section || "").trim().toUpperCase();
+      const needsAny = assignedTabs.some((tabId) => {
+        if (tabId === "masool" && masoolSections.length > 0 && !masoolSections.includes(sec)) {
+          return false;
+        }
+        return !isTabFilledOnProfile(prof, tabId);
+      });
       if (needsAny) {
         pendingCount++;
         pendingStudents.push({
@@ -414,18 +479,20 @@ export async function getYearlyProfileTrackingSnapshot() {
 
     const totalCount = scopedStudents.length;
     const completedCount = Math.max(0, totalCount - pendingCount);
-    const completionPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 100;
+    const completionPct =
+      totalTabSlots > 0 ? Math.round((completedTabSlots / totalTabSlots) * 100) : 100;
     const status: TeacherTrackingItem["status"] =
-      pendingCount === 0
+      pendingTabs.length === 0
         ? "COMPLETED"
-        : completedCount > 0
+        : completedTabSlots > 0
           ? "IN_PROGRESS"
           : "NOT_STARTED";
 
     const deptParts = assignedTabs.map((t) => TAB_DEPARTMENT_LABELS[t] || t);
     const sectionNote =
-      isMasoolOnly && masoolSections.length > 0
-        ? masoolSections
+      assignedTabs.includes("masool") && masoolSections.length > 0
+        ? (isMasoolOnly ? "" : "Masool: ") +
+          masoolSections
             .map((s) =>
               s === "A"
                 ? "Darajah 4 A (Rabea Alif)"
@@ -444,11 +511,18 @@ export async function getYearlyProfileTrackingSnapshot() {
       avatarUrl: tp.user.avatarUrl || tp.photoUrl || null,
       assignedTabs,
       departmentLabel: deptParts.join(" / "),
+      completedTabs,
+      pendingTabs,
+      completedDepartmentLabel,
+      pendingDepartmentLabel,
+      tabBreakdown,
       sectionNote,
       masoolSections,
       totalCount,
       completedCount,
       pendingCount,
+      completedTabSlots,
+      totalTabSlots,
       completionPct,
       status,
       lastRemindedAt: timestamps.teachers[tp.id] || null,
@@ -607,12 +681,17 @@ export async function dispatchTeacherReminders(options: {
     const dept =
       options.departmentLabelOverride && selected.length === 1
         ? options.departmentLabelOverride
-        : target.departmentLabel;
+        : target.pendingDepartmentLabel || target.departmentLabel;
+    const completedDept =
+      options.departmentLabelOverride && selected.length === 1
+        ? undefined
+        : target.completedDepartmentLabel || undefined;
 
     if (channels.email && target.email && isDeliverableEmail(target.email)) {
       const html = buildRemarksReminderEmailHtml({
         facultyName: `Janab ${target.name}`,
         departmentLabel: dept,
+        completedDepartmentLabel: completedDept,
         deadlineText,
         pendingCount: target.pendingCount,
         totalCount: target.totalCount,
@@ -629,7 +708,7 @@ export async function dispatchTeacherReminders(options: {
       notificationRows.push({
         userId: target.userId,
         title: `Yearly Profile Remarks Pending (${dept})`,
-        body: `${target.pendingCount} of ${target.totalCount} Darajah 4 Talabat await your ${dept} remarks before ${deadlineText}.`,
+        body: `${target.pendingCount} of ${target.totalCount} Darajah 4 Talabat await your ${dept} remarks before ${deadlineText}.${completedDept ? ` (${completedDept} already completed.)` : ""}`,
         type: "ANNOUNCEMENT",
         link: "/teacher/talabat-profiles",
         priority: "HIGH",
@@ -640,7 +719,7 @@ export async function dispatchTeacherReminders(options: {
       pushPromises.push(
         sendPushToUsers([target.userId], {
           title: `Yearly Profile Remarks Pending (${dept})`,
-          body: `${target.pendingCount} Darajah 4 Talabat await your remarks before ${deadlineText}.`,
+          body: `${target.pendingCount} Darajah 4 Talabat await your ${dept} remarks before ${deadlineText}.`,
           url: "/teacher/talabat-profiles",
         }).catch(() => {}),
       );

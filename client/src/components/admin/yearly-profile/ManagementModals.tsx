@@ -388,6 +388,16 @@ export function ReminderModal({ isOpen, onClose }: ReminderModalProps) {
       name: string;
       email: string;
       departmentLabel: string;
+      completedDepartmentLabel?: string;
+      pendingDepartmentLabel?: string;
+      tabBreakdown?: Array<{
+        tabId: string;
+        label: string;
+        totalCount: number;
+        completedCount: number;
+        pendingCount: number;
+        isComplete: boolean;
+      }>;
       sectionNote?: string | null;
       pendingCount: number;
       totalCount: number;
@@ -395,6 +405,7 @@ export function ReminderModal({ isOpen, onClose }: ReminderModalProps) {
   >([]);
   const [loadingTargets, setLoadingTargets] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [previewTeacherId, setPreviewTeacherId] = useState<string | undefined>(undefined);
   const [deadline, setDeadline] = useState("8 December");
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewSubject, setPreviewSubject] = useState("");
@@ -432,9 +443,13 @@ export function ReminderModal({ isOpen, onClose }: ReminderModalProps) {
       .then((data) => {
         if (data.success && Array.isArray(data.targets)) {
           setTargets(data.targets);
-          const pending = data.targets.filter((t: any) => t.pendingCount > 0).map((t: any) => t.teacherId);
-          setSelectedIds(new Set(pending.length > 0 ? pending : data.targets.map((t: any) => t.teacherId)));
-          if (data.targets[0]) loadPreview(data.targets[0].teacherId, deadline);
+          const pendingTargets = data.targets.filter((t: any) => t.pendingCount > 0);
+          setSelectedIds(new Set(pendingTargets.map((t: any) => t.teacherId)));
+          const initialPreview = pendingTargets[0] || data.targets[0];
+          if (initialPreview) {
+            setPreviewTeacherId(initialPreview.teacherId);
+            loadPreview(initialPreview.teacherId, deadline);
+          }
         }
       })
       .finally(() => setLoadingTargets(false));
@@ -503,7 +518,7 @@ export function ReminderModal({ isOpen, onClose }: ReminderModalProps) {
                 />
                 <button
                   type="button"
-                  onClick={() => loadPreview(targets[0]?.teacherId, deadline)}
+                  onClick={() => loadPreview(previewTeacherId || targets[0]?.teacherId, deadline)}
                   className="px-3 py-1.5 bg-[#18181B] text-[#F3B833] rounded-xl text-xs font-bold cursor-pointer"
                 >
                   Refresh
@@ -519,20 +534,52 @@ export function ReminderModal({ isOpen, onClose }: ReminderModalProps) {
                 <div className="py-8 text-center text-xs text-[#6B5F4B]">Loading targets...</div>
               ) : (
                 targets.map((t) => (
-                  <label
+                  <div
                     key={t.teacherId}
-                    onClick={() => loadPreview(t.teacherId, deadline)}
-                    className="flex items-center justify-between p-2.5 rounded-xl border border-[#DDD5C4]/60 hover:bg-[#FAF7F0] cursor-pointer"
+                    onClick={() => {
+                      setPreviewTeacherId(t.teacherId);
+                      loadPreview(t.teacherId, deadline);
+                    }}
+                    className={`flex items-start justify-between p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                      previewTeacherId === t.teacherId
+                        ? "bg-[#FEF7E0]/60 border-[#C59B27]"
+                        : "border-[#DDD5C4]/60 hover:bg-[#FAF7F0]"
+                    }`}
                   >
-                    <div className="min-w-0 pr-2">
+                    <div className="min-w-0 pr-2 flex-1">
                       <div className="text-xs font-bold text-[#221C12] truncate">{t.name}</div>
-                      <div className="text-[11px] text-[#6B5F4B] truncate">
-                        {t.departmentLabel} • {t.pendingCount}/{t.totalCount} pending
-                      </div>
+                      {t.tabBreakdown && t.tabBreakdown.length > 0 ? (
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {t.tabBreakdown.map((tb) => (
+                            <span
+                              key={tb.tabId}
+                              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
+                                tb.isComplete
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                  : "bg-rose-50 text-rose-800 border-rose-200"
+                              }`}
+                            >
+                              {tb.isComplete ? "✓ " : ""}
+                              {tb.label} {tb.completedCount}/{tb.totalCount}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-[#6B5F4B] truncate">
+                          {t.pendingDepartmentLabel || t.departmentLabel} • {t.pendingCount}/{t.totalCount} pending
+                        </div>
+                      )}
+                      {t.pendingCount === 0 && (
+                        <div className="text-[10px] font-bold text-emerald-700 mt-1">
+                          All assigned departments completed
+                        </div>
+                      )}
                     </div>
                     <input
                       type="checkbox"
                       checked={selectedIds.has(t.teacherId)}
+                      disabled={t.pendingCount === 0}
+                      onClick={(e) => e.stopPropagation()}
                       onChange={() => {
                         setSelectedIds((prev) => {
                           const next = new Set(prev);
@@ -541,9 +588,9 @@ export function ReminderModal({ isOpen, onClose }: ReminderModalProps) {
                           return next;
                         });
                       }}
-                      className="w-4 h-4 accent-[#C59B27]"
+                      className="w-4 h-4 accent-[#C59B27] mt-0.5 shrink-0 disabled:opacity-40"
                     />
-                  </label>
+                  </div>
                 ))
               )}
             </div>
