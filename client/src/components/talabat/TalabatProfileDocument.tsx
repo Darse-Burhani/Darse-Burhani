@@ -92,6 +92,7 @@ export interface TalabatProfileData {
   remarksMaktabat?: string | null;    // المكتبة
   remarksSkills?: string | null;      // عن الفن والمهارة
   remarksOtherExams?: string | null;  // عن الامتحانات الأخرى
+  assignedMasoolName?: string | null; // Assigned Class Masool name
   knowingMyself?: any;                // Knowing Myself Assessment (Page 2)
 }
 
@@ -270,7 +271,9 @@ export function TalabatProfileDocument({
   const remarkCategories = [
     {
       key: "remarksMasool",
-      labelEn: "Class Masul Remarks",
+      labelEn: data.assignedMasoolName
+        ? `Class Masul Remarks (${data.assignedMasoolName})`
+        : "Class Masul Remarks",
       labelAr: "المسؤول عن الفصل",
       value: data.remarksMasool || data.masoolRemarks,
     },
@@ -1046,7 +1049,9 @@ export function TalabatProfileDocument({
                   </div>
                   <div className="border-t border-slate-400 pt-1">
                     <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Masool</span>
-                    <span className="text-[9px] text-slate-500">(Review &amp; Mentorship)</span>
+                    <span className="text-[9px] text-slate-500">
+                      {data.assignedMasoolName || "(Review & Mentorship)"}
+                    </span>
                   </div>
                   <div className="border-t border-slate-400 pt-1">
                     <span className="font-bold text-slate-800 block text-[10.5px]">Administration Seal</span>
@@ -1196,7 +1201,9 @@ export function TalabatProfileDocument({
                   </div>
                   <div className="border-t border-slate-400 pt-1">
                     <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Masul Signature</span>
-                    <span className="text-[9px] text-slate-500">(Masool al-Darajah)</span>
+                    <span className="text-[9px] text-slate-500">
+                      {data.assignedMasoolName ? `${data.assignedMasoolName} (Masool al-Darajah)` : "(Masool al-Darajah)"}
+                    </span>
                   </div>
                   <div className="border-t border-slate-400 pt-1">
                     <span className="font-bold text-slate-800 block text-[10.5px]">Administration Seal</span>

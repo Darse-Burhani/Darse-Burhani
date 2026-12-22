@@ -95,6 +95,8 @@ interface StudentListItem {
   updatedAt?: string | null;
 }
 
+const DRAFT_STORAGE_PREFIX = "talabat_profile_draft_1447_";
+
 export const EVALUATION_TABS = [
   { id: "masool", label: "Class Masul", arLabel: "المسؤول عن الدرجة", icon: Award, desc: "General conduct, participation & student demeanor" },
   { id: "tahfeez", label: "Tahfeez Department", arLabel: "عن التحفيظ", icon: BookOpen, desc: "Hifz al-Quran progress, sincerity and recitation" },
@@ -190,6 +192,26 @@ export default function TeacherTalabatProfilesPage({
   const [sectionFilter, setSectionFilter] = useState<string>("ALL");
   const [pendingMyDeptOnly, setPendingMyDeptOnly] = useState<boolean>(false);
   const [initialRemarksSnapshot, setInitialRemarksSnapshot] = useState<string>("");
+  const [draftStudentIds, setDraftStudentIds] = useState<Set<string>>(() => {
+    const ids = new Set<string>();
+    if (typeof window !== "undefined") {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(DRAFT_STORAGE_PREFIX)) {
+            ids.add(k.slice(DRAFT_STORAGE_PREFIX.length));
+          }
+        }
+      } catch {
+        // ignore storage access errors
+      }
+    }
+    return ids;
+  });
+  const [draftRestoredAt, setDraftRestoredAt] = useState<string | null>(null);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [refreshingModal, setRefreshingModal] = useState<boolean>(false);
+  const [ratingsTouched, setRatingsTouched] = useState<boolean>(false);
 
   const fetchList = useCallback(async (silent = false) => {
     try {
@@ -205,13 +227,14 @@ export default function TeacherTalabatProfilesPage({
         }
         if (Array.isArray(data.masoolSections)) {
           setMasoolSections(data.masoolSections);
-          if (
-            !silent &&
-            data.masoolSections.length === 1 &&
-            Array.isArray(data.permissions?.assignedTabs) &&
-            data.permissions.assignedTabs.length === 1 &&
-            data.permissions.assignedTabs[0] === "masool"
-          ) {
+          const assigned: string[] = Array.isArray(data.permissions?.assignedTabs)
+            ? data.permissions.assignedTabs
+            : [];
+          const isMasoolScoped =
+            !data.permissions?.canManage &&
+            assigned.length > 0 &&
+            assigned.every((t) => t === "masool" || t === "ratings");
+          if (!silent && data.masoolSections.length === 1 && isMasoolScoped) {
             setSectionFilter(data.masoolSections[0]);
           }
         }
@@ -276,38 +299,75 @@ export default function TeacherTalabatProfilesPage({
         if (data.permissions) {
           setPermissions(data.permissions);
         }
-        setBehaviourRating(p.behaviourRating || 5);
-        setCommunicationRating(p.communicationRating || 5);
-        setDedicationRating(p.dedicationRating || 5);
-        setDisciplineRating(p.disciplineRating || 5);
 
-        setRemarksMasool(p.remarksMasool || p.masoolRemarks || "");
-        setRemarksTahfeez(p.remarksTahfeez || "");
-        setRemarksTaleem(p.remarksTaleem || "");
-        setRemarksTadeeb(p.remarksTadeeb || "");
-        setRemarksTanzeem(p.remarksTanzeem || "");
-        setRemarksSports(p.remarksSports || "");
-        setRemarksMaktabat(p.remarksMaktabat || "");
-        setRemarksSkills(p.remarksSkills || "");
-        setRemarksOtherExams(p.remarksOtherExams || "");
+        const serverSnap = {
+          behaviourRating: p.behaviourRating || 5,
+          communicationRating: p.communicationRating || 5,
+          dedicationRating: p.dedicationRating || 5,
+          disciplineRating: p.disciplineRating || 5,
+          remarksMasool: p.remarksMasool || p.masoolRemarks || "",
+          remarksTahfeez: p.remarksTahfeez || "",
+          remarksTaleem: p.remarksTaleem || "",
+          remarksTadeeb: p.remarksTadeeb || "",
+          remarksTanzeem: p.remarksTanzeem || "",
+          remarksSports: p.remarksSports || "",
+          remarksMaktabat: p.remarksMaktabat || "",
+          remarksSkills: p.remarksSkills || "",
+          remarksOtherExams: p.remarksOtherExams || "",
+        };
+        setInitialRemarksSnapshot(JSON.stringify(serverSnap));
 
-        setInitialRemarksSnapshot(
-          JSON.stringify({
-            behaviourRating: p.behaviourRating || 5,
-            communicationRating: p.communicationRating || 5,
-            dedicationRating: p.dedicationRating || 5,
-            disciplineRating: p.disciplineRating || 5,
-            remarksMasool: p.remarksMasool || p.masoolRemarks || "",
-            remarksTahfeez: p.remarksTahfeez || "",
-            remarksTaleem: p.remarksTaleem || "",
-            remarksTadeeb: p.remarksTadeeb || "",
-            remarksTanzeem: p.remarksTanzeem || "",
-            remarksSports: p.remarksSports || "",
-            remarksMaktabat: p.remarksMaktabat || "",
-            remarksSkills: p.remarksSkills || "",
-            remarksOtherExams: p.remarksOtherExams || "",
-          })
-        );
+        // Restore local draft if one exists for this student
+        let restoredFromDraft = false;
+        try {
+          const rawDraft = localStorage.getItem(DRAFT_STORAGE_PREFIX + studentId);
+          if (rawDraft) {
+            const parsed = JSON.parse(rawDraft);
+            if (parsed && parsed.data) {
+              const d = parsed.data;
+              setBehaviourRating(d.behaviourRating ?? serverSnap.behaviourRating);
+              setCommunicationRating(d.communicationRating ?? serverSnap.communicationRating);
+              setDedicationRating(d.dedicationRating ?? serverSnap.dedicationRating);
+              setDisciplineRating(d.disciplineRating ?? serverSnap.disciplineRating);
+              setRemarksMasool(d.remarksMasool ?? serverSnap.remarksMasool);
+              setRemarksTahfeez(d.remarksTahfeez ?? serverSnap.remarksTahfeez);
+              setRemarksTaleem(d.remarksTaleem ?? serverSnap.remarksTaleem);
+              setRemarksTadeeb(d.remarksTadeeb ?? serverSnap.remarksTadeeb);
+              setRemarksTanzeem(d.remarksTanzeem ?? serverSnap.remarksTanzeem);
+              setRemarksSports(d.remarksSports ?? serverSnap.remarksSports);
+              setRemarksMaktabat(d.remarksMaktabat ?? serverSnap.remarksMaktabat);
+              setRemarksSkills(d.remarksSkills ?? serverSnap.remarksSkills);
+              setRemarksOtherExams(d.remarksOtherExams ?? serverSnap.remarksOtherExams);
+              setRatingsTouched(Boolean(parsed.ratingsTouched));
+              setDraftRestoredAt(parsed.updatedAt || new Date().toISOString());
+              setDraftSavedAt(parsed.updatedAt || new Date().toISOString());
+              restoredFromDraft = true;
+            }
+          }
+        } catch {
+          // ignore malformed draft
+        }
+
+        if (!restoredFromDraft) {
+          setBehaviourRating(serverSnap.behaviourRating);
+          setCommunicationRating(serverSnap.communicationRating);
+          setDedicationRating(serverSnap.dedicationRating);
+          setDisciplineRating(serverSnap.disciplineRating);
+          setRemarksMasool(serverSnap.remarksMasool);
+          setRemarksTahfeez(serverSnap.remarksTahfeez);
+          setRemarksTaleem(serverSnap.remarksTaleem);
+          setRemarksTadeeb(serverSnap.remarksTadeeb);
+          setRemarksTanzeem(serverSnap.remarksTanzeem);
+          setRemarksSports(serverSnap.remarksSports);
+          setRemarksMaktabat(serverSnap.remarksMaktabat);
+          setRemarksSkills(serverSnap.remarksSkills);
+          setRemarksOtherExams(serverSnap.remarksOtherExams);
+          setRatingsTouched(
+            Boolean(p.behaviourRating || p.communicationRating || p.dedicationRating || p.disciplineRating)
+          );
+          setDraftRestoredAt(null);
+          setDraftSavedAt(null);
+        }
 
         // Initialize active department tab to first available
         if (data.permissions) {
@@ -326,7 +386,130 @@ export default function TeacherTalabatProfilesPage({
     }
   };
 
-  const handleSaveRemarks = async (advanceNext: boolean = false) => {
+  const handleRefreshActiveStudent = async () => {
+    if (!selectedStudentId) return;
+    try {
+      setRefreshingModal(true);
+      const [viewRes] = await Promise.all([
+        fetch(`/api/talabat-profile/view/${selectedStudentId}`),
+        fetchList(true),
+      ]);
+      const data = await viewRes.json();
+      if (data.success && data.profile) {
+        const info = data.studentInfo || {};
+        const p = {
+          ...data.profile,
+          name: data.profile.name || info.name,
+          itsNo: data.profile.itsNo || info.its,
+          studentPhotoUrl: data.profile.studentPhotoUrl || info.avatarUrl,
+          motherName: data.profile.motherName || info.motherName,
+          fatherName: data.profile.fatherName || info.fatherName,
+          fatherOccupation: data.profile.fatherOccupation || info.fatherOccupation,
+          standard: data.profile.standard || info.standard || info.grade,
+          grade: data.profile.grade || info.grade,
+          section: data.profile.section || info.section,
+          studentStatus: data.profile.studentStatus || info.studentStatus,
+          admissionYear: data.profile.admissionYear || info.admissionYear,
+          currentYear: data.profile.currentYear || info.currentYear,
+          age: data.profile.age || info.age,
+          watan: data.profile.vatan || data.profile.watan || info.watan,
+          residentCity: data.profile.jamaat || data.profile.residentCity || info.residentCity,
+          address: data.profile.address || info.address,
+          mobileNumber: data.profile.mobileNumber || info.mobileNumber,
+          email: data.profile.email || info.email,
+          externalSchooling: data.profile.externalSchooling || info.externalSchooling,
+          reallyGoodAt: data.profile.reallyGoodAt || info.reallyGoodAt,
+          loveToStudy: data.profile.loveToStudy || info.loveToStudy,
+          loveForFun: data.profile.loveForFun || info.loveForFun,
+        };
+
+        let prevSnap: Record<string, any> = {};
+        try {
+          prevSnap = initialRemarksSnapshot ? JSON.parse(initialRemarksSnapshot) : {};
+        } catch {
+          prevSnap = {};
+        }
+
+        const nextServerSnap = {
+          behaviourRating: p.behaviourRating || 5,
+          communicationRating: p.communicationRating || 5,
+          dedicationRating: p.dedicationRating || 5,
+          disciplineRating: p.disciplineRating || 5,
+          remarksMasool: p.remarksMasool || p.masoolRemarks || "",
+          remarksTahfeez: p.remarksTahfeez || "",
+          remarksTaleem: p.remarksTaleem || "",
+          remarksTadeeb: p.remarksTadeeb || "",
+          remarksTanzeem: p.remarksTanzeem || "",
+          remarksSports: p.remarksSports || "",
+          remarksMaktabat: p.remarksMaktabat || "",
+          remarksSkills: p.remarksSkills || "",
+          remarksOtherExams: p.remarksOtherExams || "",
+        };
+
+        // Preserve any field the teacher has already modified locally; only pull untouched fields from server
+        if (behaviourRating === prevSnap.behaviourRating) setBehaviourRating(nextServerSnap.behaviourRating);
+        if (communicationRating === prevSnap.communicationRating) setCommunicationRating(nextServerSnap.communicationRating);
+        if (dedicationRating === prevSnap.dedicationRating) setDedicationRating(nextServerSnap.dedicationRating);
+        if (disciplineRating === prevSnap.disciplineRating) setDisciplineRating(nextServerSnap.disciplineRating);
+        if (remarksMasool === (prevSnap.remarksMasool ?? "")) setRemarksMasool(nextServerSnap.remarksMasool);
+        if (remarksTahfeez === (prevSnap.remarksTahfeez ?? "")) setRemarksTahfeez(nextServerSnap.remarksTahfeez);
+        if (remarksTaleem === (prevSnap.remarksTaleem ?? "")) setRemarksTaleem(nextServerSnap.remarksTaleem);
+        if (remarksTadeeb === (prevSnap.remarksTadeeb ?? "")) setRemarksTadeeb(nextServerSnap.remarksTadeeb);
+        if (remarksTanzeem === (prevSnap.remarksTanzeem ?? "")) setRemarksTanzeem(nextServerSnap.remarksTanzeem);
+        if (remarksSports === (prevSnap.remarksSports ?? "")) setRemarksSports(nextServerSnap.remarksSports);
+        if (remarksMaktabat === (prevSnap.remarksMaktabat ?? "")) setRemarksMaktabat(nextServerSnap.remarksMaktabat);
+        if (remarksSkills === (prevSnap.remarksSkills ?? "")) setRemarksSkills(nextServerSnap.remarksSkills);
+        if (remarksOtherExams === (prevSnap.remarksOtherExams ?? "")) setRemarksOtherExams(nextServerSnap.remarksOtherExams);
+
+        setActiveProfile(p);
+        setReviewerName(data.reviewerName || null);
+        if (data.permissions) setPermissions(data.permissions);
+        setInitialRemarksSnapshot(JSON.stringify(nextServerSnap));
+        setFeedbackMsg({
+          type: "success",
+          text: "Updated from server — your filled remarks were preserved!",
+        });
+      }
+    } catch (err) {
+      console.error("Failed to refresh active student profile", err);
+      setFeedbackMsg({ type: "error", text: "Failed to refresh latest changes from server." });
+    } finally {
+      setRefreshingModal(false);
+    }
+  };
+
+  const handleDiscardDraft = () => {
+    if (!selectedStudentId || !initialRemarksSnapshot) return;
+    try {
+      const s = JSON.parse(initialRemarksSnapshot);
+      setBehaviourRating(s.behaviourRating ?? 5);
+      setCommunicationRating(s.communicationRating ?? 5);
+      setDedicationRating(s.dedicationRating ?? 5);
+      setDisciplineRating(s.disciplineRating ?? 5);
+      setRemarksMasool(s.remarksMasool ?? "");
+      setRemarksTahfeez(s.remarksTahfeez ?? "");
+      setRemarksTaleem(s.remarksTaleem ?? "");
+      setRemarksTadeeb(s.remarksTadeeb ?? "");
+      setRemarksTanzeem(s.remarksTanzeem ?? "");
+      setRemarksSports(s.remarksSports ?? "");
+      setRemarksMaktabat(s.remarksMaktabat ?? "");
+      setRemarksSkills(s.remarksSkills ?? "");
+      setRemarksOtherExams(s.remarksOtherExams ?? "");
+      localStorage.removeItem(DRAFT_STORAGE_PREFIX + selectedStudentId);
+      setDraftStudentIds((prev) => {
+        const next = new Set(prev);
+        next.delete(selectedStudentId);
+        return next;
+      });
+      setDraftRestoredAt(null);
+      setDraftSavedAt(null);
+      setFeedbackMsg({ type: "success", text: "Local draft discarded and reverted to saved server data." });
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSaveRemarks = async (advanceNext: boolean = false, saveAsDraft: boolean = false) => {
     if (!selectedStudentId) return;
     if (!permissions.canEditRemarks && !permissions.assignedTabs?.length) {
       setFeedbackMsg({
@@ -340,10 +523,21 @@ export default function TeacherTalabatProfilesPage({
       setFeedbackMsg(null);
       const allowed = new Set(permissions.assignedTabs || []);
       const isAll = Boolean(permissions.isAllTabs);
+      const targetStatus = saveAsDraft
+        ? activeProfile?.status === "REVIEWED" || activeProfile?.status === "SUBMITTED"
+          ? activeProfile.status
+          : "DRAFT"
+        : "REVIEWED";
       const payload: Record<string, any> = {
-        status: "REVIEWED",
+        status: targetStatus,
       };
-      if (isAll || allowed.has("ratings")) {
+      const hasExistingServerRatings = Boolean(
+        activeProfile?.behaviourRating ||
+          activeProfile?.communicationRating ||
+          activeProfile?.dedicationRating ||
+          activeProfile?.disciplineRating
+      );
+      if ((isAll || allowed.has("ratings")) && (ratingsTouched || activeDepartmentTab === "ratings" || hasExistingServerRatings)) {
         payload.behaviourRating = behaviourRating;
         payload.communicationRating = communicationRating;
         payload.dedicationRating = dedicationRating;
@@ -369,7 +563,23 @@ export default function TeacherTalabatProfilesPage({
       });
       const data = await res.json();
       if (data.success) {
-        setFeedbackMsg({ type: "success", text: "Remarks and ratings saved successfully!" });
+        try {
+          localStorage.removeItem(DRAFT_STORAGE_PREFIX + selectedStudentId);
+        } catch {
+          // ignore
+        }
+        setDraftStudentIds((prev) => {
+          const next = new Set(prev);
+          next.delete(selectedStudentId);
+          return next;
+        });
+        setDraftRestoredAt(null);
+        setDraftSavedAt(null);
+
+        setFeedbackMsg({
+          type: "success",
+          text: saveAsDraft ? "Draft saved to server!" : "Remarks and ratings saved successfully!",
+        });
         setInitialRemarksSnapshot(
           JSON.stringify({
             behaviourRating,
@@ -390,10 +600,10 @@ export default function TeacherTalabatProfilesPage({
         if (activeProfile) {
           setActiveProfile({
             ...activeProfile,
-            behaviourRating,
-            communicationRating,
-            dedicationRating,
-            disciplineRating,
+            behaviourRating: payload.behaviourRating ?? activeProfile.behaviourRating,
+            communicationRating: payload.communicationRating ?? activeProfile.communicationRating,
+            dedicationRating: payload.dedicationRating ?? activeProfile.dedicationRating,
+            disciplineRating: payload.disciplineRating ?? activeProfile.disciplineRating,
             remarksMasool,
             remarksTahfeez,
             remarksTaleem,
@@ -404,7 +614,7 @@ export default function TeacherTalabatProfilesPage({
             remarksSkills,
             remarksOtherExams,
             masoolRemarks: remarksMasool,
-            status: "REVIEWED",
+            status: targetStatus,
           });
         }
         // Real-time optimistic update of students list and live numbers
@@ -413,12 +623,12 @@ export default function TeacherTalabatProfilesPage({
             if (s.studentId === selectedStudentId) {
               return {
                 ...s,
-                status: "REVIEWED",
+                status: targetStatus,
                 ratings: {
-                  behaviour: behaviourRating,
-                  communication: communicationRating,
-                  dedication: dedicationRating,
-                  discipline: disciplineRating,
+                  behaviour: payload.behaviourRating ?? s.ratings?.behaviour,
+                  communication: payload.communicationRating ?? s.ratings?.communication,
+                  dedication: payload.dedicationRating ?? s.ratings?.dedication,
+                  discipline: payload.disciplineRating ?? s.ratings?.discipline,
                   hasRemarks: true,
                 },
                 updatedAt: new Date().toISOString(),
@@ -650,19 +860,73 @@ export default function TeacherTalabatProfilesPage({
   ]);
 
   useEffect(() => {
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (hasUnsavedRemarksChanges()) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
+    if (!selectedStudentId || modalLoading || !initialRemarksSnapshot) return;
+    const currentObj = {
+      behaviourRating,
+      communicationRating,
+      dedicationRating,
+      disciplineRating,
+      remarksMasool,
+      remarksTahfeez,
+      remarksTaleem,
+      remarksTadeeb,
+      remarksTanzeem,
+      remarksSports,
+      remarksMaktabat,
+      remarksSkills,
+      remarksOtherExams,
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [hasUnsavedRemarksChanges]);
+    const serialized = JSON.stringify(currentObj);
+    try {
+      if (serialized !== initialRemarksSnapshot) {
+        const nowIso = new Date().toISOString();
+        localStorage.setItem(
+          DRAFT_STORAGE_PREFIX + selectedStudentId,
+          JSON.stringify({ updatedAt: nowIso, ratingsTouched, data: currentObj })
+        );
+        setDraftSavedAt(nowIso);
+        setDraftStudentIds((prev) => {
+          if (prev.has(selectedStudentId)) return prev;
+          const next = new Set(prev);
+          next.add(selectedStudentId);
+          return next;
+        });
+      } else {
+        localStorage.removeItem(DRAFT_STORAGE_PREFIX + selectedStudentId);
+        setDraftSavedAt(null);
+        setDraftStudentIds((prev) => {
+          if (!prev.has(selectedStudentId)) return prev;
+          const next = new Set(prev);
+          next.delete(selectedStudentId);
+          return next;
+        });
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [
+    selectedStudentId,
+    modalLoading,
+    initialRemarksSnapshot,
+    ratingsTouched,
+    behaviourRating,
+    communicationRating,
+    dedicationRating,
+    disciplineRating,
+    remarksMasool,
+    remarksTahfeez,
+    remarksTaleem,
+    remarksTadeeb,
+    remarksTanzeem,
+    remarksSports,
+    remarksMaktabat,
+    remarksSkills,
+    remarksOtherExams,
+  ]);
 
   const confirmDiscardUnsaved = () => {
-    if (!hasUnsavedRemarksChanges()) return true;
-    return window.confirm("You have unsaved remarks changes for this student. Discard and continue?");
+    // Drafts are auto-saved locally on every change so switching/closing never loses filled remarks.
+    return true;
   };
 
   const accessibleTabs = useMemo(() => {
@@ -1043,30 +1307,44 @@ export default function TeacherTalabatProfilesPage({
 
         <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
           <div className="flex items-center gap-1 mr-2 pr-2 border-r border-[#DDD5C4]">
-            {[
-              { key: "ALL", label: "All Sections" },
-              { key: "A", label: "4 A · Rabea Alif" },
-              { key: "B", label: "4 B · Rabea Ba" },
-            ].map((sec) => {
-              const isMasoolSec = masoolSections.includes(sec.key);
-              return (
-                <button
-                  key={sec.key}
-                  onClick={() => setSectionFilter(sec.key)}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1 touch-manipulation ${sectionFilter === sec.key
-                    ? "bg-[#F3B833] text-[#18181B] shadow-xs"
-                    : "bg-[#FEF7E0]/60 text-[#92400E] hover:bg-[#FEF7E0] border border-[#F3B833]/40"
-                    }`}
-                >
-                  <span>{sec.label}</span>
-                  {isMasoolSec && (
-                    <span className="text-[9px] px-1 py-0.2 rounded bg-[#18181B] text-[#F3B833] font-extrabold">
-                      My Class
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            {(() => {
+              const assigned = permissions.assignedTabs || [];
+              const isMasoolScopedUser =
+                !permissions.canManage &&
+                masoolSections.length > 0 &&
+                assigned.length > 0 &&
+                assigned.every((t) => t === "masool" || t === "ratings");
+              const allSectionTabs = [
+                { key: "ALL", label: "All Sections" },
+                { key: "A", label: "4 A · Rabea Alif" },
+                { key: "B", label: "4 B · Rabea Ba" },
+              ];
+              const visibleTabs = isMasoolScopedUser
+                ? allSectionTabs.filter((sec) =>
+                    sec.key === "ALL" ? masoolSections.length > 1 : masoolSections.includes(sec.key)
+                  )
+                : allSectionTabs;
+              return visibleTabs.map((sec) => {
+                const isMasoolSec = masoolSections.includes(sec.key);
+                return (
+                  <button
+                    key={sec.key}
+                    onClick={() => setSectionFilter(sec.key)}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1 touch-manipulation ${sectionFilter === sec.key
+                      ? "bg-[#F3B833] text-[#18181B] shadow-xs"
+                      : "bg-[#FEF7E0]/60 text-[#92400E] hover:bg-[#FEF7E0] border border-[#F3B833]/40"
+                      }`}
+                  >
+                    <span>{sec.label}</span>
+                    {isMasoolSec && (
+                      <span className="text-[9px] px-1 py-0.2 rounded bg-[#18181B] text-[#F3B833] font-extrabold">
+                        My Class
+                      </span>
+                    )}
+                  </button>
+                );
+              });
+            })()}
           </div>
 
           <button
@@ -1428,15 +1706,22 @@ export default function TeacherTalabatProfilesPage({
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${s.status === "SUBMITTED"
-                          ? "bg-[#FEF7E0] text-[#92400E] border-[#F3B833]/50"
-                          : s.status === "REVIEWED"
-                            ? "bg-[#18181B] text-[#F3B833] border-[#18181B]"
-                            : "bg-[#F4EFE5] text-[#6B5F4B] border-[#DDD5C4]"
-                          }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${s.status === "SUBMITTED" ? "bg-[#F3B833]" : s.status === "REVIEWED" ? "bg-[#F3B833]" : "bg-[#6B5F4B]"}`} />
-                          {s.status === "REVIEWED" ? "Reviewed" : s.status === "SUBMITTED" ? "Submitted" : s.status === "DRAFT" ? "Draft Saved" : "Not Started"}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${s.status === "SUBMITTED"
+                            ? "bg-[#FEF7E0] text-[#92400E] border-[#F3B833]/50"
+                            : s.status === "REVIEWED"
+                              ? "bg-[#18181B] text-[#F3B833] border-[#18181B]"
+                              : "bg-[#F4EFE5] text-[#6B5F4B] border-[#DDD5C4]"
+                            }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${s.status === "SUBMITTED" ? "bg-[#F3B833]" : s.status === "REVIEWED" ? "bg-[#F3B833]" : "bg-[#6B5F4B]"}`} />
+                            {s.status === "REVIEWED" ? "Reviewed" : s.status === "SUBMITTED" ? "Submitted" : s.status === "DRAFT" ? "Draft Saved" : "Not Started"}
+                          </span>
+                          {draftStudentIds.has(s.studentId) && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                              Local Draft
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -1553,7 +1838,18 @@ export default function TeacherTalabatProfilesPage({
               </div>
 
               {/* Header Actions & Student Navigation */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={handleRefreshActiveStudent}
+                  disabled={refreshingModal || modalLoading}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-[#DDD5C4] hover:text-white rounded-lg text-xs font-bold border border-white/15 transition-colors cursor-pointer disabled:opacity-50"
+                  title="Fetch latest server updates without losing the remarks you filled"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${refreshingModal ? "animate-spin text-[#F3B833]" : ""}`} />
+                  <span className="hidden sm:inline">{refreshingModal ? "Updating..." : "Update"}</span>
+                </button>
+
                 {/* Prev / Next Student arrows in header */}
                 <div className="hidden sm:flex items-center bg-white/10 rounded-lg p-0.5 border border-white/15">
                   <button
@@ -1944,6 +2240,30 @@ export default function TeacherTalabatProfilesPage({
                         </div>
                       )}
 
+                      {(draftRestoredAt || draftSavedAt) && (
+                        <div className="p-3 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 font-medium">
+                            <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <span>
+                              {draftRestoredAt && !hasUnsavedRemarksChanges()
+                                ? "Draft restored"
+                                : "Draft auto-saved locally"}
+                              {draftSavedAt
+                                ? ` (${new Date(draftSavedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`
+                                : ""}
+                              {" — your filled remarks are safe across refreshes."}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleDiscardDraft}
+                            className="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[11px] cursor-pointer"
+                          >
+                            Discard Draft
+                          </button>
+                        </div>
+                      )}
+
                       {/* If no department is assigned to this teacher */}
                       {accessibleTabs.length === 0 ? (
                         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-8 text-center max-w-xl mx-auto my-6">
@@ -2014,7 +2334,10 @@ export default function TeacherTalabatProfilesPage({
                                         <button
                                           key={val}
                                           type="button"
-                                          onClick={() => setBehaviourRating(val)}
+                                          onClick={() => {
+                                            setBehaviourRating(val);
+                                            setRatingsTouched(true);
+                                          }}
                                           className={`flex-1 py-1 rounded text-xs font-bold cursor-pointer ${behaviourRating === val ? "bg-emerald-700 text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
                                             }`}
                                         >
@@ -2040,7 +2363,10 @@ export default function TeacherTalabatProfilesPage({
                                         <button
                                           key={val}
                                           type="button"
-                                          onClick={() => setCommunicationRating(val)}
+                                          onClick={() => {
+                                            setCommunicationRating(val);
+                                            setRatingsTouched(true);
+                                          }}
                                           className={`flex-1 py-1 rounded text-xs font-bold cursor-pointer ${communicationRating === val ? "bg-emerald-700 text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
                                             }`}
                                         >
@@ -2066,7 +2392,10 @@ export default function TeacherTalabatProfilesPage({
                                         <button
                                           key={val}
                                           type="button"
-                                          onClick={() => setDedicationRating(val)}
+                                          onClick={() => {
+                                            setDedicationRating(val);
+                                            setRatingsTouched(true);
+                                          }}
                                           className={`flex-1 py-1 rounded text-xs font-bold cursor-pointer ${dedicationRating === val ? "bg-emerald-700 text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
                                             }`}
                                         >
@@ -2092,7 +2421,10 @@ export default function TeacherTalabatProfilesPage({
                                         <button
                                           key={val}
                                           type="button"
-                                          onClick={() => setDisciplineRating(val)}
+                                          onClick={() => {
+                                            setDisciplineRating(val);
+                                            setRatingsTouched(true);
+                                          }}
                                           className={`flex-1 py-1 rounded text-xs font-bold cursor-pointer ${disciplineRating === val ? "bg-emerald-700 text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
                                             }`}
                                         >
@@ -2413,16 +2745,26 @@ export default function TeacherTalabatProfilesPage({
                             </div>
 
                             {/* Right: Save & Quick Actions */}
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex flex-wrap items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => {
                                   if (!confirmDiscardUnsaved()) return;
                                   setSelectedStudentId(null);
                                 }}
-                                className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                className="px-3.5 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                               >
                                 Close
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSaveRemarks(false, true)}
+                                disabled={savingRemarks || (!permissions.canEditRemarks && !(permissions.assignedTabs && permissions.assignedTabs.length > 0))}
+                                className="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-60"
+                                title="Save current filled remarks as a draft on the server"
+                              >
+                                {savingRemarks ? "Saving..." : "Save Draft"}
                               </button>
 
                               <button

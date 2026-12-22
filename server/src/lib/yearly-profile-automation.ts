@@ -406,18 +406,20 @@ export async function getYearlyProfileTrackingSnapshot() {
       .map((c) => (c.section || "").trim().toUpperCase())
       .filter(Boolean);
 
-    const isMasoolOnly = assignedTabs.length === 1 && assignedTabs[0] === "masool";
+    const isMasoolScoped =
+      assignedTabs.length > 0 &&
+      assignedTabs.every((t) => t === "masool" || t === "ratings");
     const scopedStudents =
-      isMasoolOnly && masoolSections.length > 0
+      isMasoolScoped && masoolSections.length > 0
         ? rabeaStudents.filter((s) =>
             masoolSections.includes((s.section || "").trim().toUpperCase())
           )
         : rabeaStudents;
 
-    // Build accurate per-department breakdown (scoping "masool" to masoolSections even when combined with other tabs)
+    // Build accurate per-department breakdown (scoping "masool" & "ratings" to masoolSections for class masools)
     const tabBreakdown: TeacherTabProgress[] = assignedTabs.map((tabId) => {
       const tabScopedStudents =
-        tabId === "masool" && masoolSections.length > 0
+        (tabId === "masool" || tabId === "ratings") && masoolSections.length > 0
           ? rabeaStudents.filter((s) =>
               masoolSections.includes((s.section || "").trim().toUpperCase())
             )
@@ -462,7 +464,7 @@ export async function getYearlyProfileTrackingSnapshot() {
       const prof = s.talabatProfile1447;
       const sec = (s.section || "").trim().toUpperCase();
       const needsAny = assignedTabs.some((tabId) => {
-        if (tabId === "masool" && masoolSections.length > 0 && !masoolSections.includes(sec)) {
+        if ((tabId === "masool" || tabId === "ratings") && masoolSections.length > 0 && !masoolSections.includes(sec)) {
           return false;
         }
         return !isTabFilledOnProfile(prof, tabId);
@@ -490,8 +492,8 @@ export async function getYearlyProfileTrackingSnapshot() {
 
     const deptParts = assignedTabs.map((t) => TAB_DEPARTMENT_LABELS[t] || t);
     const sectionNote =
-      assignedTabs.includes("masool") && masoolSections.length > 0
-        ? (isMasoolOnly ? "" : "Masool: ") +
+      (assignedTabs.includes("masool") || assignedTabs.includes("ratings")) && masoolSections.length > 0
+        ? (isMasoolScoped ? "" : "Masool: ") +
           masoolSections
             .map((s) =>
               s === "A"

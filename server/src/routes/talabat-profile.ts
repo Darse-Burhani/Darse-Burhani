@@ -102,6 +102,41 @@ function isGrade4(grade?: string | null): boolean {
   );
 }
 
+async function getAssignedClassMasoolName(
+  section?: string | null
+): Promise<string | null> {
+  const sec = (section || "").trim().toUpperCase();
+  if (!sec) return null;
+  const classes = await prisma.class.findMany({
+    where: {
+      isActive: true,
+      masoolId: { not: null },
+    },
+    select: {
+      name: true,
+      grade: true,
+      section: true,
+      masool: {
+        select: {
+          user: {
+            select: { firstName: true, lastName: true },
+          },
+        },
+      },
+    },
+  });
+
+  const match = classes.find((c) => {
+    const cSec = (c.section || "").trim().toUpperCase();
+    if (cSec !== sec) return false;
+    const g = (c.grade || c.name || "").toLowerCase();
+    return g.includes("4") || g.includes("rabea") || g.includes("rabia");
+  });
+
+  if (!match?.masool?.user) return null;
+  return `${match.masool.user.firstName} ${match.masool.user.lastName}`.trim() || null;
+}
+
 function normalizePhotoUrl(val: any): string | null {
   if (!val || typeof val !== "string") return null;
   const trimmed = val.trim();
@@ -479,12 +514,14 @@ router.get("/me", requireAuth, async (req, res) => {
       });
     }
 
-    let profile = sp.talabatProfile1447;
+    let profile: any = sp.talabatProfile1447;
     if (!profile) {
       profile = generatePrefilledProfile(sp, sp.user, parent) as any;
     } else {
       profile = enrichProfileData(profile, sp, sp.user);
     }
+    const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
+    profile = { ...profile, assignedMasoolName };
 
     return res.json({
       success: true,
@@ -523,12 +560,14 @@ router.get("/me", requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: "Student not found" });
     }
 
-    let profile = sp.talabatProfile1447;
+    let profile: any = sp.talabatProfile1447;
     if (!profile) {
       profile = generatePrefilledProfile(sp, sp.user) as any;
     } else {
       profile = enrichProfileData(profile, sp, sp.user);
     }
+    const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
+    profile = { ...profile, assignedMasoolName };
 
     return res.json({
       success: true,
@@ -581,13 +620,14 @@ router.get("/me", requireAuth, async (req, res) => {
     });
   }
 
-  let profile = sp.talabatProfile1447;
+  let profile: any = sp.talabatProfile1447;
   if (!profile) {
     profile = generatePrefilledProfile(sp, user) as any;
   } else {
     profile = enrichProfileData(profile, sp, user);
   }
-  profile = stripTeacherRemarksForStudent(profile);
+  const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
+  profile = stripTeacherRemarksForStudent({ ...profile, assignedMasoolName });
 
   return res.json({
     success: true,
@@ -1088,9 +1128,23 @@ router.get("/list", requireAuth, async (req, res) => {
 
       const perms = await getTeacherPermissions(session.user.id, session.user.role);
 
+      // Scope Masool/Ratings-only teachers to their assigned Rabea division(s)
+      const isMasoolScopedTeacher =
+        session.user.role === "TEACHER" &&
+        !perms.canManage &&
+        masoolSections.length > 0 &&
+        perms.assignedTabs.length > 0 &&
+        perms.assignedTabs.every((t) => t === "masool" || t === "ratings");
+
+      const scopedStudents = isMasoolScopedTeacher
+        ? students.filter((s) =>
+            masoolSections.includes((s.section || "").trim().toUpperCase())
+          )
+        : students;
+
       // If teacher only has specific tabs assigned, indicate if their tab is filled
       const allowedTabs = new Set(perms.assignedTabs || []);
-      const formatted = students.map((s) => {
+      const formatted = scopedStudents.map((s) => {
         const prof = s.talabatProfile1447;
         let hasRemarksForTeacher = false;
         if (prof) {
@@ -1265,7 +1319,11 @@ router.get("/view/:studentId", requireAuth, async (req, res) => {
   const perms = await getTeacherPermissions(session.user.id, session.user.role);
 
   // Strictly sanitize profile: do NOT show other managers' responses if this teacher is not assigned to those tabs
-  const sanitizedProfile = sanitizeProfileForTeacher(profile, perms);
+  const assignedMasoolName = await getAssignedClassMasoolName(student.section);
+  const sanitizedProfile = {
+    ...sanitizeProfileForTeacher(profile, perms),
+    assignedMasoolName,
+  };
 
   // Load Knowing Myself assessment from SystemSetting
   const knowingMyselfSetting = await prisma.systemSetting.findUnique({
@@ -1586,10 +1644,17 @@ router.put("/remarks/:studentId", requireAuth, async (req, res) => {
   const body = req.body || {};
   const allowedTabs = new Set(perms.assignedTabs || []);
 
+  const existingStatus = student.talabatProfile1447?.status;
+  const requestedStatus = body.status;
+  const resolvedStatus =
+    requestedStatus === "DRAFT" && (existingStatus === "REVIEWED" || existingStatus === "SUBMITTED")
+      ? existingStatus
+      : requestedStatus || "REVIEWED";
+
   const updateFields: any = {
     reviewedById: session.user.id,
     reviewedAt: new Date(),
-    status: body.status || "REVIEWED",
+    status: resolvedStatus,
   };
 
   // Strictly permit editing ONLY fields associated with teacher's assigned tabs

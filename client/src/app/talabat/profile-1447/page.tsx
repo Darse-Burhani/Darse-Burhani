@@ -1577,13 +1577,20 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
           </div>
 
           {/* ── Section 6: Faculty & Administration Remarks (Hidden from Talabat) ── */}
-          {isParent && (formData.behaviourRating || formData.masoolRemarks) && (
+          {isParent && (formData.behaviourRating || formData.remarksMasool || formData.masoolRemarks) && (
             <div className="bg-gradient-to-br from-slate-50 to-blue-50/30 border border-blue-200 rounded-2xl p-6 shadow-sm">
-              <div className="flex items-center gap-2 border-b border-blue-200 pb-3 mb-4">
-                <ShieldCheck className="w-5 h-5 text-blue-700" />
-                <h2 className="text-lg font-bold text-slate-900">
-                  Administration &amp; Darse Burhani Masul Remarks
-                </h2>
+              <div className="flex items-center justify-between gap-2 border-b border-blue-200 pb-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-blue-700" />
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Administration &amp; Darse Burhani Masul Remarks
+                  </h2>
+                </div>
+                {formData.assignedMasoolName && (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-200">
+                    Class Masul: {formData.assignedMasoolName}
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-4">
@@ -1605,13 +1612,13 @@ async function compressImageIfNeeded(file: File, maxDimension = 1600, quality = 
                 </div>
               </div>
 
-              {formData.masoolRemarks && (
+              {(formData.remarksMasool || formData.masoolRemarks) && (
                 <div className="bg-white p-4 rounded-xl border border-slate-200">
                   <span className="block text-xs font-bold text-slate-700 mb-1 font-serif dir-rtl" dir="rtl">
-                    ملاحظات عامة:
+                    ملاحظات المسؤول عن الفصل{formData.assignedMasoolName ? ` (${formData.assignedMasoolName})` : ""}:
                   </span>
                   <p className="text-sm font-serif leading-relaxed text-right dir-rtl text-slate-800" dir="rtl">
-                    {formData.masoolRemarks}
+                    {formData.remarksMasool || formData.masoolRemarks}
                   </p>
                 </div>
               )}
