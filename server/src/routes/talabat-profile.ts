@@ -340,6 +340,18 @@ function stripTeacherRemarksForStudent(profile: any) {
   return sanitized;
 }
 
+function resolvePersonalEmail(sp: any, user: any): string {
+  const userEmail = String(user?.email || "").trim();
+  if (userEmail && !userEmail.toLowerCase().endsWith("@darseburhani.edu")) {
+    return userEmail;
+  }
+  const fEmail = String(sp?.fatherEmail || "").trim();
+  if (fEmail && !fEmail.toLowerCase().endsWith("@darseburhani.edu")) return fEmail;
+  const mEmail = String(sp?.motherEmail || "").trim();
+  if (mEmail && !mEmail.toLowerCase().endsWith("@darseburhani.edu")) return mEmail;
+  return "";
+}
+
 function generatePrefilledProfile(sp: any, user: any, parent?: any) {
   return {
     id: "",
@@ -387,7 +399,7 @@ function generatePrefilledProfile(sp: any, user: any, parent?: any) {
     currentYear: sp.currentYear || "1447 H",
     address: sp.address || "",
     mobileNumber: sp.mobileNumber || "",
-    email: user?.email || "",
+    email: resolvePersonalEmail(sp, user),
     externalSchooling: sp.externalSchooling || "Regular Darse Burhani",
     behaviourRating: null,
     communicationRating: null,
@@ -434,7 +446,7 @@ function enrichProfileData(profile: any, sp: any, user: any) {
     residentCity: profile.jamaat || sp?.residentCity || sp?.watan || "",
     address: sp?.address || "",
     mobileNumber: sp?.mobileNumber || "",
-    email: user?.email || "",
+    email: resolvePersonalEmail(sp, user),
     externalSchooling: sp?.externalSchooling || "Regular Darse Burhani",
     reallyGoodAt: profile.reallyGoodAt || sp?.reallyGoodAt || "",
     loveToStudy: profile.loveToStudy || sp?.loveToStudy || "",
@@ -523,12 +535,25 @@ router.get("/me", requireAuth, async (req, res) => {
     const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
     profile = { ...profile, assignedMasoolName };
 
+    const knowingMyselfSetting = await prisma.systemSetting.findUnique({
+      where: { key: `knowing_myself_${sp.id}` },
+    });
+    const knowingMyself = (knowingMyselfSetting?.value as any) || null;
+
+    const khidmatPrefSetting = await prisma.systemSetting.findUnique({
+      where: { key: `khidmat_preference_${sp.id}` },
+    });
+    const khidmatPreference = (khidmatPrefSetting?.value as any) || null;
+
     return res.json({
       success: true,
       isGrade4: true,
       isParent: true,
       isReadOnly: false,
       profile,
+      knowingMyself,
+      hasKnowingMyself: Boolean(knowingMyself),
+      khidmatPreference,
       studentInfo: {
         id: sp.id,
         name: `${sp.user.firstName} ${sp.user.lastName}`.trim(),
@@ -569,10 +594,23 @@ router.get("/me", requireAuth, async (req, res) => {
     const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
     profile = { ...profile, assignedMasoolName };
 
+    const knowingMyselfSetting = await prisma.systemSetting.findUnique({
+      where: { key: `knowing_myself_${sp.id}` },
+    });
+    const knowingMyself = (knowingMyselfSetting?.value as any) || null;
+
+    const khidmatPrefSetting = await prisma.systemSetting.findUnique({
+      where: { key: `khidmat_preference_${sp.id}` },
+    });
+    const khidmatPreference = (khidmatPrefSetting?.value as any) || null;
+
     return res.json({
       success: true,
       isGrade4: isGrade4(sp.grade),
       profile,
+      knowingMyself,
+      hasKnowingMyself: Boolean(knowingMyself),
+      khidmatPreference,
       studentInfo: {
         id: sp.id,
         name: `${sp.user.firstName} ${sp.user.lastName}`.trim(),
@@ -629,12 +667,25 @@ router.get("/me", requireAuth, async (req, res) => {
   const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
   profile = stripTeacherRemarksForStudent({ ...profile, assignedMasoolName });
 
+  const knowingMyselfSetting = await prisma.systemSetting.findUnique({
+    where: { key: `knowing_myself_${sp.id}` },
+  });
+  const knowingMyself = (knowingMyselfSetting?.value as any) || null;
+
+  const khidmatPrefSetting = await prisma.systemSetting.findUnique({
+    where: { key: `khidmat_preference_${sp.id}` },
+  });
+  const khidmatPreference = (khidmatPrefSetting?.value as any) || null;
+
   return res.json({
     success: true,
     isGrade4: true,
     isParent: false,
     isReadOnly: false,
     profile,
+    knowingMyself,
+    hasKnowingMyself: Boolean(knowingMyself),
+    khidmatPreference,
     studentInfo: {
       id: sp.id,
       name: `${user.firstName} ${user.lastName}`.trim(),
@@ -1331,18 +1382,25 @@ router.get("/view/:studentId", requireAuth, async (req, res) => {
   });
   const knowingMyself = (knowingMyselfSetting?.value as any) || null;
 
+  // Load Khidmat & Future Preference from SystemSetting (strictly keyed to this student.id)
+  const khidmatPrefSetting = await prisma.systemSetting.findUnique({
+    where: { key: `khidmat_preference_${student.id}` },
+  });
+  const khidmatPreference = (khidmatPrefSetting?.value as any) || null;
+
   return res.json({
     success: true,
     profile: sanitizedProfile,
     knowingMyself,
     hasKnowingMyself: Boolean(knowingMyself),
+    khidmatPreference,
     studentInfo: {
       id: student.id,
       name: `${student.user.firstName} ${student.user.lastName}`.trim(),
       grade: student.grade,
       section: student.section,
       its: student.its,
-      email: student.user.email,
+      email: resolvePersonalEmail(student, student.user),
       avatarUrl: sanitizedProfile.studentPhotoUrl || student.user.avatarUrl,
       motherName: sanitizedProfile.motherName || student.motherName,
       fatherName: sanitizedProfile.fatherName || student.fatherName,

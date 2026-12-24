@@ -200,6 +200,8 @@ export default function TalabatProfile1447Page() {
           ...data.profile,
           strengths: padMinThree(data.profile.strengths),
           weaknesses: padMinThree(data.profile.weaknesses),
+          knowingMyself: data.knowingMyself || data.profile?.knowingMyself || null,
+          khidmatPreference: data.khidmatPreference || null,
         };
         setServerProfileSnapshot(serverData);
 

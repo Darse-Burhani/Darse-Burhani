@@ -407,6 +407,7 @@ export default function AdminTalabatProfilesPage() {
           loveToStudy: data.profile.loveToStudy || info.loveToStudy,
           loveForFun: data.profile.loveForFun || info.loveForFun,
           knowingMyself: data.knowingMyself || data.profile?.knowingMyself || null,
+          khidmatPreference: data.khidmatPreference || null,
         };
         setActiveProfile(p);
         setEditProfileForm({
@@ -606,7 +607,7 @@ export default function AdminTalabatProfilesPage() {
       const data = await res.json();
       if (data.success && data.data) {
         setFeedbackMsg({ type: "success", text: "Student profile report updated and saved successfully!" });
-        setActiveProfile((prev) => ({ ...data.data, knowingMyself: prev?.knowingMyself || null }));
+        setActiveProfile((prev) => ({ ...data.data, knowingMyself: prev?.knowingMyself || null, khidmatPreference: prev?.khidmatPreference || null }));
         setEditProfileForm({
           ...data.data,
           strengths: Array.isArray(data.data.strengths) ? [...data.data.strengths] : ["", "", ""],
@@ -2734,6 +2735,59 @@ export default function AdminTalabatProfilesPage() {
                               <p className="text-slate-800">{activeProfile.aboutMyself}</p>
                             </div>
                           )}
+
+                          {/* Future Preference & Khidmat Araz */}
+                          <div
+                            className={`p-3 rounded-xl border-2 text-xs ${
+                              activeProfile.khidmatPreference?.khidmat?.toLowerCase() === "yes"
+                                ? "bg-emerald-50/70 border-emerald-300"
+                                : activeProfile.khidmatPreference?.business?.toLowerCase() === "yes"
+                                  ? "bg-indigo-50/70 border-indigo-300"
+                                  : "bg-slate-50 border-slate-200"
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                              <span className="font-extrabold text-slate-900 uppercase tracking-wider text-[11px]">
+                                ★ Future Preference &amp; Khidmat Araz
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-slate-700">
+                                  Khidmat:{" "}
+                                  <span
+                                    className={`px-2 py-0.5 rounded font-extrabold ${
+                                      activeProfile.khidmatPreference?.khidmat?.toLowerCase() === "yes"
+                                        ? "bg-emerald-600 text-white"
+                                        : activeProfile.khidmatPreference?.khidmat?.toLowerCase() === "no"
+                                          ? "bg-rose-600 text-white"
+                                          : "bg-slate-200 text-slate-600"
+                                    }`}
+                                  >
+                                    {activeProfile.khidmatPreference?.khidmat?.toUpperCase() || "—"}
+                                  </span>
+                                </span>
+                                <span className="font-bold text-slate-700">
+                                  Business:{" "}
+                                  <span
+                                    className={`px-2 py-0.5 rounded font-extrabold ${
+                                      activeProfile.khidmatPreference?.business?.toLowerCase() === "yes"
+                                        ? "bg-indigo-600 text-white"
+                                        : activeProfile.khidmatPreference?.business?.toLowerCase() === "no"
+                                          ? "bg-slate-200 text-slate-800"
+                                          : "bg-slate-200 text-slate-600"
+                                    }`}
+                                  >
+                                    {activeProfile.khidmatPreference?.business?.toUpperCase() || "—"}
+                                  </span>
+                                </span>
+                              </div>
+                            </div>
+                            <div className="text-slate-800">
+                              <span className="font-bold text-slate-700">Other Preference: </span>
+                              <span className="font-medium text-slate-950">
+                                {activeProfile.khidmatPreference?.others || "—"}
+                              </span>
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>

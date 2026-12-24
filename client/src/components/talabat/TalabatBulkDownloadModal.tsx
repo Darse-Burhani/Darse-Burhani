@@ -315,6 +315,7 @@ export function TalabatBulkDownloadModal({
             loveToStudy: resData.profile.loveToStudy || info.loveToStudy,
             loveForFun: resData.profile.loveForFun || info.loveForFun,
             knowingMyself: resData.knowingMyself || resData.profile?.knowingMyself || null,
+            khidmatPreference: resData.khidmatPreference || null,
           };
 
           // 2. Render PDF
@@ -468,6 +469,7 @@ export function TalabatBulkDownloadModal({
             loveToStudy: resData.profile.loveToStudy || info.loveToStudy,
             loveForFun: resData.profile.loveForFun || info.loveForFun,
             knowingMyself: resData.knowingMyself || resData.profile?.knowingMyself || null,
+            khidmatPreference: resData.khidmatPreference || null,
           };
 
           // Mount in staging

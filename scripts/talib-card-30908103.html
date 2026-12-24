@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tahfeez Progress Report — Abdullah bhai Mehdi bhai Sairawala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Al-Kanz';
+      src: url('file:///D:/Darse-Burhani/public/Al-Kanz.ttf') format('truetype');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+
+    @page {
+      size: 210mm 297mm;
+      margin: 0;
+    }
+
+    :root {
+      /* Vivid RGB Harmony: Royal Cobalt · Emerald Teal · Warm Amber · Coral Crimson */
+      --canvas: rgb(242, 246, 253);
+      --card: rgb(255, 255, 255);
+      --mist: rgb(245, 248, 254);
+      --stripe: rgb(246, 249, 254);
+
+      --ink: rgb(15, 27, 51);
+      --ink-2: rgb(56, 72, 102);
+      --ink-3: rgb(98, 114, 142);
+      --border: rgb(214, 224, 240);
+      --border-soft: rgb(230, 236, 247);
+
+      /* Blue (B) — Royal Cobalt */
+      --navy: rgb(21, 56, 145);
+      --navy-mid: rgb(37, 99, 235);
+      --navy-light: rgb(118, 158, 240);
+      --navy-soft: rgb(232, 240, 255);
+      --navy-line: rgb(179, 204, 250);
+
+      /* Amber (R+G) — Warm Gold */
+      --gold: rgb(162, 82, 4);
+      --gold-fill: rgb(224, 126, 8);
+      --gold-soft: rgb(255, 245, 220);
+      --gold-line: rgb(246, 206, 128);
+
+      /* Green (G) — Vivid Emerald */
+      --jade: rgb(6, 112, 82);
+      --jade-fill: rgb(10, 148, 108);
+      --jade-soft: rgb(224, 248, 239);
+      --jade-line: rgb(144, 219, 193);
+
+      /* Red (R) — Coral Crimson */
+      --rose: rgb(166, 24, 46);
+      --rose-fill: rgb(216, 48, 72);
+      --rose-soft: rgb(255, 232, 236);
+      --rose-line: rgb(242, 174, 186);
+
+      --slate-bg: rgb(234, 240, 248);
+      --slate-fg: rgb(64, 80, 104);
+      --slate-line: rgb(198, 210, 226);
+
+      --shadow: 0 4px 16px -6px rgba(21, 56, 145, 0.10);
+
+      /* Dynamic Takhteet Grade Tokens (RGB) */
+      --takh-fg: rgb(6, 112, 82);
+      --takh-bg: rgb(224, 248, 239);
+      --takh-line: rgb(144, 219, 193);
+      --takh-solid: rgb(10, 148, 108);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 9px;
+      line-height: 1.38;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      padding: 9.5mm 11.5mm 9.5mm 11.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0;
+      background: var(--canvas);
+      overflow: hidden;
+    }
+
+    .sheet > * {
+      flex-shrink: 0;
+    }
+
+    /* Curved Card Base */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zone-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .z-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-size: 7.4px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .z-title {
+      font-size: 9.6px;
+      font-weight: 800;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .z-meta {
+      font-size: 8.1px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* Uniform Pill System */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.8px 7.5px;
+      border-radius: 999px;
+      font-size: 7.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-jade  { background: var(--jade-soft);  color: var(--jade);     border-color: var(--jade-line); }
+    .pill-navy  { background: var(--navy-soft);  color: var(--navy);     border-color: var(--navy-line); }
+    .pill-gold  { background: var(--gold-soft);  color: var(--gold);     border-color: var(--gold-line); }
+    .pill-rose  { background: var(--rose-soft);  color: var(--rose);     border-color: var(--rose-line); }
+    .pill-slate { background: var(--slate-bg);   color: var(--slate-fg); border-color: var(--slate-line); }
+
+    /* ================================================================
+       1. SNAPSHOT BANNER (IDENTITY + 2 HEADLINE TAKEAWAYS)
+       ================================================================ */
+    .snapshot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .snapshot-card::before {
+      content: '';
+      display: block;
+      height: 4.5px;
+      background: linear-gradient(90deg, rgb(21, 56, 145) 0%, var(--takh-solid) 52%, rgb(224, 126, 8) 100%);
+    }
+
+    .banner-top {
+      padding: 10px 16px 9px 16px;
+      display: grid;
+      grid-template-columns: 58px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .portrait {
+      width: 58px;
+      height: 58px;
+      border-radius: 13px;
+      border: 2px solid var(--gold-fill);
+      padding: 2px;
+      background: var(--card);
+      overflow: hidden;
+    }
+
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      border-radius: 9.5px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .identity {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .student-arabic {
+      font-family: 'Al-Kanz', 'Amiri', 'Traditional Arabic', serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--navy);
+      direction: rtl;
+      unicode-bidi: isolate;
+      text-align: left;
+      line-height: 1.24;
+    }
+
+    .identity-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 8.9px;
+      color: var(--ink-2);
+    }
+
+    .identity-meta strong { color: var(--ink); font-weight: 700; }
+    .meta-dot { color: var(--border); font-weight: 800; }
+
+    .banner-period {
+      text-align: right;
+      padding-left: 14px;
+      border-left: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2.5px;
+    }
+
+    .p-tag {
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .p-year {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .p-level {
+      font-size: 8.1px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .takeaways {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 6px;
+      background: var(--mist);
+    }
+
+    .tk {
+      padding: 0 15px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tk-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+
+    .tk:last-child { border-right: none; }
+
+    .tk-lbl {
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .tk-val {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.14;
+    }
+
+    .tk-val.navy { color: var(--navy); }
+    .tk-val.jade { color: var(--jade); }
+
+    .tk-sub {
+      font-size: 8px;
+      color: var(--ink-2);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ================================================================
+       2. ZONE 01 · ANNUAL TAKHTEET & MILESTONE PROGRESS
+       ================================================================ */
+    .takh-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 228px;
+      overflow: hidden;
+    }
+
+    .takh-left {
+      padding: 11px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .takh-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .takh-unit {
+      background: rgb(255, 255, 255);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12.5px 8.5px 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .takh-unit::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+    }
+
+    .takh-unit.safa-unit {
+      background: linear-gradient(180deg, var(--takh-bg) 0%, rgb(255, 255, 255) 56%);
+      border-color: var(--takh-line);
+    }
+
+    .takh-unit.safa-unit::before {
+      background: var(--takh-solid);
+    }
+
+    .takh-unit.juz-unit {
+      background: linear-gradient(180deg, var(--navy-soft) 0%, rgb(255, 255, 255) 56%);
+      border-color: var(--navy-line);
+    }
+
+    .takh-unit.juz-unit::before {
+      background: var(--navy-mid);
+    }
+
+    .takh-unit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .takh-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .takh-main-tag {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .takh-unit-done {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .done-right {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .done-pct {
+      font-size: 7.7px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      line-height: 1.25;
+    }
+
+    .done-pct.safa { background: var(--takh-bg); color: var(--takh-fg); }
+    .done-pct.juz  { background: var(--navy-soft); color: var(--navy); }
+
+    .done-k {
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .done-v {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--takh-fg);
+      line-height: 1.1;
+    }
+
+    .done-v.navy { color: var(--navy); }
+
+    .rails-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 2px;
+      padding-bottom: 10px;
+    }
+
+    .rail-item { display: flex; flex-direction: column; gap: 4.5px; }
+
+    .rail-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 7.9px;
+      color: var(--ink-2);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .rail-meta strong { color: var(--ink); font-weight: 800; }
+
+    .rail {
+      position: relative;
+      height: 9.5px;
+      background: rgb(231, 237, 247);
+      border-radius: 999px;
+    }
+
+    .rail-fill { height: 100%; border-radius: 999px; }
+
+    .rail-tick {
+      position: absolute;
+      top: -3px;
+      width: 2.2px;
+      height: 15.5px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .rail-tick::after {
+      content: '';
+      position: absolute;
+      top: -2.5px;
+      left: -2px;
+      width: 6.2px;
+      height: 6.2px;
+      border-radius: 999px;
+      background: rgb(255, 255, 255);
+      border: 1.8px solid var(--ink);
+    }
+
+    .rail-tick-lbl {
+      position: absolute;
+      top: 16.5px;
+      transform: translateX(-50%);
+      font-size: 7px;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .stat-k {
+      font-size: 7.6px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .stat-v {
+      font-size: 21.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.08;
+    }
+
+    .takh-grade {
+      background: var(--mist);
+      border-left: 1px solid var(--border-soft);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tg-lbl {
+      font-size: 7.3px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      text-align: center;
+    }
+
+    .takh-hero-grade {
+      flex: 1;
+      border-radius: 12px;
+      padding: 12px 12px 10px 12px;
+      background: var(--takh-bg);
+      border: 1.2px solid var(--takh-line);
+      color: var(--takh-fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .tg-big {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .tg-big-sub {
+      font-size: 8.4px;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .mini-grades-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6.5px;
+    }
+
+    .mg-card {
+      border-radius: 9px;
+      padding: 6.5px 7.5px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .mg-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.18;
+    }
+
+    .mg-name {
+      font-size: 6.7px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .mg-pct {
+      font-size: 8.1px;
+      font-weight: 800;
+      opacity: 0.96;
+    }
+
+    .mg-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 3.5px 6.5px;
+      border-radius: 6.5px;
+      color: rgb(255, 255, 255);
+      flex-shrink: 0;
+    }
+
+    /* ================================================================
+       3. ZONE 02 · MONTHLY PACE & ASSESSMENT TRENDS
+       ================================================================ */
+    .charts-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .chart-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 7.7px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .leg-key { display: inline-flex; align-items: center; gap: 3.5px; }
+    .leg-line { width: 10px; height: 3px; border-radius: 99px; display: inline-block; }
+
+    .takeaway-line {
+      font-size: 8.2px;
+      color: var(--ink-2);
+      padding-top: 5px;
+      border-top: 1px solid var(--border-soft);
+      line-height: 1.35;
+    }
+
+    .takeaway-line strong { color: var(--ink); font-weight: 700; }
+
+    /* ================================================================
+       4. ZONE 03 · 30-AJZA REVISION (15x2 CURVED PILL MATRIX)
+       ================================================================ */
+    .juz-matrix {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 5px;
+    }
+
+    .juz-pill {
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.6px;
+      font-weight: 800;
+      background: var(--jade-soft);
+      color: var(--jade);
+      border: 1px solid var(--jade-line);
+    }
+
+    .juz-pill.avg      { background: var(--gold-soft);  color: var(--gold);     border-color: var(--gold-line); }
+    .juz-pill.poor     { background: var(--rose-soft);  color: var(--rose);     border-color: var(--rose-line); }
+    .juz-pill.upcoming { background: rgb(244, 247, 252); color: rgb(138, 152, 174); border: 1px dashed rgb(206, 216, 232); font-weight: 700; }
+
+    .juz-sub {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 8.2px;
+      color: var(--ink-2);
+    }
+
+    .juz-legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .juz-sub strong { color: var(--ink); font-weight: 700; }
+
+    /* ================================================================
+       5. ZONE 04 · MONTHLY LEDGER (SINGLE DATA TYPE PER COLUMN)
+       ================================================================ */
+    .table-wrap {
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.4px;
+      background: var(--card);
+    }
+
+    table.ledger thead th {
+      background: var(--navy);
+      color: rgb(255, 255, 255);
+      font-size: 7.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6.5px 11px;
+      text-align: left;
+    }
+
+    table.ledger thead th.num,
+    table.ledger tbody td.num,
+    table.ledger tfoot td.num { text-align: right; }
+
+    table.ledger tbody td {
+      padding: 6.2px 11px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    table.ledger tbody tr:nth-child(even) td { background: var(--stripe); }
+    table.ledger tbody tr:last-child td { border-bottom: none; }
+    table.ledger tbody td.month-col { font-weight: 700; white-space: nowrap; }
+
+    table.ledger tfoot td {
+      padding: 6.5px 11px;
+      background: var(--navy-soft);
+      border-top: 1.5px solid var(--navy-line);
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 9.3px;
+    }
+
+    .ledger-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--mist);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      font-size: 8.5px;
+      color: var(--ink-2);
+    }
+
+    .ledger-meta-bar strong { color: var(--ink); font-weight: 700; }
+
+    .note-ribbon {
+      font-size: 8.2px;
+      color: var(--ink-2);
+      line-height: 1.44;
+    }
+
+    .note-ribbon strong { color: var(--ink-2); font-weight: 700; }
+
+    /* ================================================================
+       6. IKHTEBAAR EXAMINATIONS (CURVED PILLS)
+       ================================================================ */
+    .exam-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+    }
+
+    .exam-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--mist);
+      border: 1px solid var(--border-soft);
+    }
+
+    .exam-left { display: flex; flex-direction: column; gap: 1.5px; }
+    .exam-name { font-size: 9.2px; font-weight: 800; color: var(--ink); }
+    .exam-date { font-size: 8px; color: var(--ink-3); }
+    .exam-right { display: inline-flex; align-items: center; gap: 7px; font-size: 8.1px; font-weight: 600; color: var(--ink-2); }
+
+    /* ================================================================
+       7. BALANCED SIGN-OFF CARD
+       ================================================================ */
+    .signoff-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      padding: 12px 16px 12px 16px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 30px;
+      align-items: stretch;
+      min-height: 112px;
+    }
+
+    .so-col { display: flex; flex-direction: column; justify-content: space-between; }
+
+    .so-lbl {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .write-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 20px;
+      padding-bottom: 3px;
+    }
+
+    .w-line {
+      height: 1px;
+      border-bottom: 1.1px dashed rgb(186, 198, 218);
+      width: 100%;
+    }
+
+    .sig-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 3px;
+    }
+
+    .sig-field { display: flex; flex-direction: column; gap: 5px; }
+    .sig-space { height: 48px; border-bottom: 1.2px solid rgb(186, 198, 218); }
+    .sig-caption { font-size: 7.7px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+
+    <!-- SNAPSHOT STRIP BANNER -->
+    <header class="snapshot-card">
+      <div class="banner-top">
+        <div class="portrait">
+          <img id="studentPhoto" src="" alt="Student portrait" />
+        </div>
+        <div class="identity">
+          <div class="student-arabic" id="studentArabic" lang="ar" dir="rtl"></div>
+          <div class="identity-meta" id="identityMeta"></div>
+        </div>
+        <div class="banner-period">
+          <span class="p-tag">Tahfeez Progress Report</span>
+          <span class="p-year">1447–1448 H</span>
+          <span class="p-level" id="periodLevel"></span>
+        </div>
+      </div>
+      <div class="takeaways" id="takeaways"></div>
+    </header>
+
+    <!-- 01 · ANNUAL TAKHTEET -->
+    <section class="takh-card">
+      <div class="takh-left">
+        <div class="zone-head">
+          <div class="zone-left">
+            <span class="z-num">01</span>
+            <h2 class="z-title">Annual Takhteet</h2>
+          </div>
+          <span class="pill pill-navy" id="nizamMeta"></span>
+        </div>
+
+        <div class="takh-pair">
+          <div class="takh-unit safa-unit" id="safaUnit">
+            <div class="takh-unit-top">
+              <span class="stat-k">Assigned Safa</span>
+              <span class="pill pill-jade" id="safaDeltaPill"></span>
+            </div>
+            <div class="takh-main-row">
+              <span class="stat-v" id="takhAssignedSafa"></span>
+              <span class="takh-main-tag">Annual Target</span>
+            </div>
+            <div class="takh-unit-done">
+              <span class="done-k">Done So Far</span>
+              <div class="done-right">
+                <span class="done-pct safa" id="safaDonePct"></span>
+                <span class="done-v" id="takhDoneSafa"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="takh-unit juz-unit" id="juzUnit">
+            <div class="takh-unit-top">
+              <span class="stat-k">Assigned Juz</span>
+              <span class="pill pill-navy" id="juzStatusPill"></span>
+            </div>
+            <div class="takh-main-row">
+              <span class="stat-v" id="takhAssignedJuz"></span>
+              <span class="takh-main-tag" id="juzLevelTag"></span>
+            </div>
+            <div class="takh-unit-done">
+              <span class="done-k">Done So Far</span>
+              <div class="done-right">
+                <span class="done-pct juz" id="juzDonePct"></span>
+                <span class="done-v navy" id="takhDoneJuz"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rails-row">
+          <div class="rail-item">
+            <div class="rail-meta">
+              <span>New pages memorized</span>
+              <strong id="safaTrackText"></strong>
+            </div>
+            <div class="rail" id="safaRail"></div>
+          </div>
+
+          <div class="rail-item">
+            <div class="rail-meta">
+              <span>Ajza completed</span>
+              <strong id="juzTrackText"></strong>
+            </div>
+            <div class="rail" id="juzRail"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="takh-grade">
+        <span class="tg-lbl">Takhteet Grade</span>
+        <div class="takh-hero-grade" id="takhHeroGrade"></div>
+        <div class="mini-grades-row" id="miniGradesRow"></div>
+      </aside>
+    </section>
+
+    <!-- 02 · MONTHLY PACE & ASSESSMENT TRENDS -->
+    <section class="charts-pair">
+      <div class="card">
+        <div class="zone-head">
+          <div class="zone-left">
+            <span class="z-num">02</span>
+            <h2 class="z-title">Monthly New Pages (Jadeed)</h2>
+          </div>
+          <span class="z-meta" id="barMeta"></span>
+        </div>
+        <div id="barChart"></div>
+        <div class="takeaway-line" id="barTakeaway"></div>
+      </div>
+
+      <div class="card">
+        <div class="zone-head">
+          <h2 class="z-title">Juz Hali &amp; Murajaat Scores</h2>
+          <div class="chart-legend">
+            <span class="leg-key"><span class="leg-line" style="background:var(--navy-mid);"></span>Juz Hali</span>
+            <span class="leg-key"><span class="leg-line" style="background:var(--gold-fill);"></span>Murajaat</span>
+          </div>
+        </div>
+        <div id="lineChart"></div>
+        <div class="takeaway-line" id="lineTakeaway"></div>
+      </div>
+    </section>
+
+    <!-- 03 · 30-AJZA REVISION (15x2 CURVED PILL MATRIX) -->
+    <section class="card">
+      <div class="zone-head">
+        <div class="zone-left">
+          <span class="z-num">03</span>
+          <h2 class="z-title">30-Ajza Revision</h2>
+        </div>
+        <span class="pill" id="masteryPill"></span>
+      </div>
+      <div class="juz-matrix" id="juzMatrix"></div>
+      <div class="juz-sub" id="masteryCounts"></div>
+    </section>
+
+    <!-- 04 · MONTHLY LEDGER (SINGLE DATA TYPE PER COLUMN) -->
+    <section class="card">
+      <div class="zone-head">
+        <div class="zone-left">
+          <span class="z-num">04</span>
+          <h2 class="z-title">Monthly Ledger</h2>
+        </div>
+        <span class="z-meta" id="ledgerMeta"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="num">New Pages</th>
+              <th class="num">Juz Hali</th>
+              <th class="num">Hali Change</th>
+              <th class="num">Murajaat</th>
+              <th class="num">Murajaat Change</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+          <tfoot id="ledgerFoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="ledger-meta-bar" id="ledgerSummary"></div>
+      <div class="note-ribbon" id="noteRibbon"></div>
+    </section>
+
+    <!-- IKHTEBAAR EXAMINATIONS -->
+    <section class="card">
+      <div class="zone-head">
+        <h2 class="z-title">Ikhtebaar Examinations</h2>
+        <span class="z-meta" id="examMeta"></span>
+      </div>
+      <div class="exam-grid" id="examGrid"></div>
+    </section>
+
+    <!-- BALANCED SIGN-OFF CARD -->
+    <section class="signoff-card">
+      <div class="so-col">
+        <span class="so-lbl">Muhaffiz Remarks</span>
+        <div class="write-lines">
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+          <div class="w-line"></div>
+        </div>
+      </div>
+
+      <div class="so-col">
+        <span class="so-lbl">Acknowledgement</span>
+        <div class="sig-block">
+          <div class="sig-field">
+            <div class="sig-space"></div>
+            <span class="sig-caption">Parent / Guardian Signature</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const TAKHTEET_RULES = {
+      N: {
+        label: 'New Nizam',
+        1: { assignedPages: 100, targetJuz: 1, title: 'Awwalah' },
+        2: { assignedPages: 140, targetJuz: 8, title: 'Saniyah' },
+        3: { assignedPages: 180, targetJuz: 17, title: 'Salesah' },
+        4: { assignedPages: 160, targetJuz: 25, title: 'Rabeah' }
+      },
+      O: {
+        label: 'Old Nizam',
+        1: { assignedPages: 100, targetJuz: 5, title: 'Awwalah' },
+        2: { assignedPages: 140, targetJuz: 12, title: 'Saniyah' },
+        3: { assignedPages: 180, targetJuz: 21, title: 'Salesah' },
+        4: { assignedPages: 160, targetJuz: 29, title: 'Rabeah' }
+      }
+    };
+
+    function getTakhteetGrade(pending) {
+      if (pending <= 0) return { grade: 'A', label: 'Target Met', dir: 'up', cls: 'pill-jade', fg: 'rgb(6, 112, 82)', bg: 'rgb(224, 248, 239)', line: 'rgb(144, 219, 193)', solid: 'rgb(10, 148, 108)' };
+      if (pending <= 20) return { grade: 'B', label: '1–20 Pending', dir: 'flat', cls: 'pill-navy', fg: 'rgb(21, 56, 145)', bg: 'rgb(232, 240, 255)', line: 'rgb(179, 204, 250)', solid: 'rgb(37, 99, 235)' };
+      if (pending <= 40) return { grade: 'C', label: '21–40 Pending', dir: 'down', cls: 'pill-gold', fg: 'rgb(162, 82, 4)', bg: 'rgb(255, 245, 220)', line: 'rgb(246, 206, 128)', solid: 'rgb(224, 126, 8)' };
+      return { grade: 'D', label: 'Not Complete', dir: 'down', cls: 'pill-rose', fg: 'rgb(166, 24, 46)', bg: 'rgb(255, 232, 236)', line: 'rgb(242, 174, 186)', solid: 'rgb(216, 48, 72)' };
+    }
+
+    function getScoreGrade(pct) {
+      if (pct === null || pct === undefined || Number.isNaN(Number(pct))) {
+        return { grade: 'N/A', desc: 'Not Assessed', cls: 'pill-slate' };
+      }
+      const v = Number(pct);
+      if (v >= 80) return { grade: 'A+', desc: 'Excellent', cls: 'pill-jade' };
+      if (v >= 75) return { grade: 'A',  desc: 'Very Good', cls: 'pill-navy' };
+      if (v >= 70) return { grade: 'B+', desc: 'Good', cls: 'pill-navy' };
+      if (v >= 65) return { grade: 'B',  desc: 'Satisfactory', cls: 'pill-slate' };
+      if (v >= 60) return { grade: 'C',  desc: 'Needs Improvement', cls: 'pill-gold' };
+      if (v >= 50) return { grade: 'D',  desc: 'Weak', cls: 'pill-gold' };
+      return { grade: 'E', desc: 'Intensive Support', cls: 'pill-rose' };
+    }
+
+    const REPORT_DATA = {
+      name: 'Abdullah bhai Mehdi bhai Sairawala',
+      arabicName: 'عبد الله بهائي مهدي بهائي سائرا والا',
+      photo: 'file:///D:/Darse-Burhani/public/uploads/Talabat/30908103.jpg',
+      its: '30908103',
+      darajah: '12 · Div B',
+      age: 17,
+      jamaat: 'Indore',
+      currentJuz: 15,
+      currentSurah: 'al-Kahf',
+      currentPage: 301,
+      milestoneLabel: 'Marhala Sadesa',
+      milestoneSub: 'Last Sanad: Marhala 5 · al-Kahf',
+      milestoneColor: 'navy',
+      attendancePending: true,
+      nizam: 'O',
+      level: 2,
+      // Verified chronologically from the 4 pasted Excel Report sheets (via exam dates):
+      // Sheet 3: 22 Mar–15 Apr 2026 = Shawwal 1447
+      // Sheet 1: 18 Apr–16 May 2026 = Zilqaada 1447
+      // Sheet 2: 18 May–09 Jun 2026 = Zilhijja 1447
+      // Sheet 4: 18 Nov–03 Dec 2026 = Jamadal Ukhra 1448
+      monthlyRecords: [
+        {
+          short: 'Shaw.', full: 'Shawwal 1447',
+          rawPages: 15, rawLines: 14,
+          present: 18, absent: 0, holidays: 1, pending: 6,
+          mur: 71, jh: 62,
+          good: [1, 2, 3, 6, 9, 11, 30], avg: [4, 7, 8, 10], poor: []
+        },
+        {
+          short: 'Zilq.', full: 'Zilqaada 1447',
+          rawPages: 20, rawLines: 10,
+          present: 25, absent: 0, holidays: 1, pending: 0,
+          mur: 66, jh: 67,
+          good: [1, 2, 3, 6], avg: [4, 5, 7, 8, 9, 10, 11, 30], poor: []
+        },
+        {
+          short: 'Zilh.', full: 'Zilhijja 1447',
+          rawPages: 13, rawLines: 5,
+          present: 17, absent: 0, holidays: 5, pending: 2,
+          mur: 68, jh: 68,
+          good: [2, 3, 5, 7, 9, 30], avg: [1, 4, 6, 8, 10, 11, 12], poor: []
+        },
+        {
+          short: 'Jam. II', full: 'Jamadal Ukhra 1448',
+          rawPages: 0, rawLines: 0,
+          present: 24, absent: 1, holidays: 0, pending: 0,
+          mur: 60, jh: 58,
+          good: [1, 2, 3, 4, 15], avg: [5, 10, 11, 13, 14], poor: [6, 7, 8, 9]
+        }
+      ],
+      exams: [
+        { marhala: 'Marhala Khamesa (Sanad)', date: 'Completed Prior to Period', detail: 'Last Sanad · Marhala 5', badge: 'Sanad', cls: 'pill-jade' },
+        { marhala: 'Quran Ikhtebaar Assessment', date: 'Jamadal Ukhra 1448 · 26 Nov 2026', detail: '39 / 60 (65%)', badge: 'Done', cls: 'pill-navy' }
+      ],
+      examMeta: 'Last Sanad: Marhala 5 · 1 Assessment Recorded'
+    };
+
+    const roundPages = (p, l = 0) => (l >= 7 ? p + 1 : p);
+
+    (function render() {
+      const d = REPORT_DATA;
+      const rule = TAKHTEET_RULES[d.nizam][d.level];
+      const nizamLabel = TAKHTEET_RULES[d.nizam].label;
+      const months = d.monthlyRecords;
+      const n = months.length;
+
+      const totalLines = months.reduce((s, m) => s + m.rawPages * 15 + m.rawLines, 0);
+      const exactP = Math.floor(totalLines / 15);
+      const exactL = totalLines % 15;
+      const exactLabel = exactL === 1 ? `${exactP}p, 1 line` : (exactL > 1 ? `${exactP}p, ${exactL} lines` : `${exactP}p`);
+
+      const barMonths = months.map(m => ({ ...m, pages: roundPages(m.rawPages, m.rawLines) }));
+      const totalPages = barMonths.reduce((s, m) => s + m.pages, 0);
+      const peakPages = Math.max(...barMonths.map(m => m.pages));
+      const peakMonth = barMonths.find(m => m.pages === peakPages);
+      const avgMo = (totalPages / n).toFixed(1);
+
+      const avgJh = months.reduce((s, m) => s + m.jh, 0) / n;
+      const avgMur = months.reduce((s, m) => s + m.mur, 0) / n;
+
+      const achievedPages = totalPages;
+      const assignedPages = rule.assignedPages;
+      const deltaPages = achievedPages - assignedPages;
+      const pendingSafa = Math.max(0, assignedPages - achievedPages);
+      const quotaPct = ((achievedPages / assignedPages) * 100).toFixed(1);
+
+      const takhTheme = getTakhteetGrade(pendingSafa);
+      const jhG = getScoreGrade(avgJh);
+      const murG = getScoreGrade(avgMur);
+
+      const root = document.documentElement.style;
+      root.setProperty('--takh-fg', takhTheme.fg);
+      root.setProperty('--takh-bg', takhTheme.bg);
+      root.setProperty('--takh-line', takhTheme.line);
+      root.setProperty('--takh-solid', takhTheme.solid);
+
+      // Snapshot Banner (Arabic name only, enlarged)
+      document.getElementById('studentPhoto').src = d.photo;
+      document.getElementById('studentArabic').textContent = d.arabicName;
+      document.getElementById('identityMeta').innerHTML = `
+        <span>ITS <strong>${d.its}</strong></span><span class="meta-dot">·</span>
+        <span>Darajah <strong>${d.darajah}</strong></span><span class="meta-dot">·</span>
+        <span>Age <strong>${d.age}</strong></span><span class="meta-dot">·</span>
+        <span>Jamaat <strong>${d.jamaat}</strong></span>
+      `;
+      document.getElementById('periodLevel').textContent = `Juz ${d.currentJuz} · Page ${d.currentPage}`;
+
+      document.getElementById('takeaways').innerHTML = `
+        <div class="tk">
+          <div class="tk-group">
+            <span class="tk-lbl">Attendance</span>
+            <span class="tk-sub">To be updated shortly</span>
+          </div>
+          <span class="tk-val" style="color:var(--gold);">Pending</span>
+        </div>
+        <div class="tk">
+          <div class="tk-group">
+            <span class="tk-lbl">Latest Milestone</span>
+            <span class="tk-sub">${d.milestoneSub}</span>
+          </div>
+          <span class="tk-val ${d.milestoneColor}" style="font-size:15.5px;">${d.milestoneLabel}</span>
+        </div>
+      `;
+
+      // Zone 01 · Annual Takhteet
+      document.getElementById('nizamMeta').textContent = `${nizamLabel} · ${rule.title} (${d.nizam}-${rule.targetJuz})`;
+      document.getElementById('takhAssignedSafa').textContent = `${assignedPages} Safa`;
+      document.getElementById('takhDoneSafa').textContent = `${achievedPages} Safa`;
+      document.getElementById('safaDonePct').textContent = `${quotaPct}%`;
+      const safaDeltaEl = document.getElementById('safaDeltaPill');
+      safaDeltaEl.textContent = pendingSafa === 0 ? `↗ +${deltaPages} ahead` : `↘ ${pendingSafa} left`;
+      safaDeltaEl.className = `pill ${pendingSafa === 0 ? 'pill-jade' : (pendingSafa <= 20 ? 'pill-navy' : (pendingSafa <= 40 ? 'pill-gold' : 'pill-rose'))}`;
+
+      const juzMet = d.currentJuz >= rule.targetJuz;
+      const juzPct = ((d.currentJuz / 30) * 100).toFixed(1);
+      document.getElementById('takhAssignedJuz').textContent = `Juz ${rule.targetJuz}`;
+      document.getElementById('juzLevelTag').textContent = `${rule.title}`;
+      document.getElementById('takhDoneJuz').textContent = `Juz ${d.currentJuz} / 30`;
+      document.getElementById('juzDonePct').textContent = `${juzPct}%`;
+      const juzPillEl = document.getElementById('juzStatusPill');
+      juzPillEl.textContent = juzMet ? '✓ Target Met' : `${rule.targetJuz - d.currentJuz} left`;
+      juzPillEl.className = `pill ${juzMet ? 'pill-jade' : 'pill-gold'}`;
+
+      const railMax = Math.max(assignedPages, achievedPages) * 1.08;
+      const safaW = Math.min(100, (achievedPages / railMax) * 100);
+      const tickX = Math.min(93, (assignedPages / railMax) * 100);
+      const safaGrad = pendingSafa === 0
+        ? 'linear-gradient(90deg, rgb(6, 112, 82), rgb(16, 185, 129))'
+        : `linear-gradient(90deg, ${takhTheme.fg}, ${takhTheme.solid})`;
+      document.getElementById('safaTrackText').textContent = pendingSafa === 0 ? `${achievedPages} of ${assignedPages} (${quotaPct}%)` : `${achievedPages} of ${assignedPages} (${pendingSafa} left)`;
+      document.getElementById('safaRail').innerHTML = `
+        <div class="rail-fill" style="width:${safaW.toFixed(1)}%;background:${safaGrad};"></div>
+        <div class="rail-tick" style="left:${tickX.toFixed(1)}%;"><span class="rail-tick-lbl" style="left:0;">Target ${assignedPages}</span></div>
+      `;
+
+      const juzW = Math.min(100, (d.currentJuz / 30) * 100);
+      const targetX = Math.min(93, (rule.targetJuz / 30) * 100);
+      document.getElementById('juzTrackText').textContent = `${d.currentJuz} of 30 Ajza (${juzPct}%)`;
+      document.getElementById('juzRail').innerHTML = `
+        <div class="rail-fill" style="width:${juzW.toFixed(1)}%;background:linear-gradient(90deg, rgb(21, 56, 145), rgb(37, 99, 235));"></div>
+        <div class="rail-tick" style="left:${targetX.toFixed(1)}%;"><span class="rail-tick-lbl" style="left:0;">Juz ${rule.targetJuz}</span></div>
+      `;
+
+      // Right Panel: Big single Takhteet grade, small Murajaat & Juz Hali grades underneath
+      const scoreSolid = (g) => g.grade === 'A+' ? 'rgb(10, 148, 108)' : (g.grade === 'A' || g.grade === 'B+') ? 'rgb(37, 99, 235)' : g.grade === 'B' ? 'rgb(71, 85, 105)' : (g.grade === 'C' || g.grade === 'D') ? 'rgb(224, 126, 8)' : g.grade === 'E' ? 'rgb(216, 48, 72)' : 'rgb(100, 116, 139)';
+      const scorePalette = (g) => {
+        if (g.cls === 'pill-jade')  return { bg: 'var(--jade-soft)',  fg: 'var(--jade)',     line: 'var(--jade-line)' };
+        if (g.cls === 'pill-navy')  return { bg: 'var(--navy-soft)',  fg: 'var(--navy)',     line: 'var(--navy-line)' };
+        if (g.cls === 'pill-gold')  return { bg: 'var(--gold-soft)',  fg: 'var(--gold)',     line: 'var(--gold-line)' };
+        if (g.cls === 'pill-rose')  return { bg: 'var(--rose-soft)',  fg: 'var(--rose)',     line: 'var(--rose-line)' };
+        return { bg: 'var(--slate-bg)', fg: 'var(--slate-fg)', line: 'var(--slate-line)' };
+      };
+      const jhP = scorePalette(jhG);
+      const murP = scorePalette(murG);
+
+      document.getElementById('takhHeroGrade').innerHTML = `
+        <div class="tg-big">${takhTheme.grade}</div>
+        <div class="tg-big-sub">${takhTheme.label} · ${pendingSafa === 0 ? '0 remaining' : `${pendingSafa} remaining`}</div>
+      `;
+      document.getElementById('miniGradesRow').innerHTML = `
+        <div class="mg-card" style="background:${murP.bg};border-color:${murP.line};color:${murP.fg};">
+          <div class="mg-info">
+            <span class="mg-name">Murajaat</span>
+            <span class="mg-pct">${avgMur.toFixed(1)}%</span>
+          </div>
+          <span class="mg-badge" style="background:${scoreSolid(murG)};">${murG.grade}</span>
+        </div>
+        <div class="mg-card" style="background:${jhP.bg};border-color:${jhP.line};color:${jhP.fg};">
+          <div class="mg-info">
+            <span class="mg-name">Juz Hali</span>
+            <span class="mg-pct">${avgJh.toFixed(1)}%</span>
+          </div>
+          <span class="mg-badge" style="background:${scoreSolid(jhG)};">${jhG.grade}</span>
+        </div>
+      `;
+
+      // Zone 02 · Charts (dynamic scale, 114px tall for balanced A4 spacing)
+      document.getElementById('barMeta').textContent = `Avg: ${avgMo}`;
+      document.getElementById('barTakeaway').innerHTML = `<strong>Best month: ${peakMonth.pages} in ${peakMonth.full.split(' ')[0]}</strong> (average ${avgMo} per month).`;
+
+      (function renderBar() {
+        const W = 330, H = 114, padL = 24, padR = 10, padT = 18, padB = 18;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const maxP = Math.max(30, Math.ceil((peakPages + 4) / 10) * 10);
+        const yP = (v) => padT + plotH - (v / maxP) * plotH;
+        const xStep = plotW / barMonths.length;
+        const barW = 36;
+        const avgVal = totalPages / n;
+        const yAvg = yP(avgVal);
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="114" xmlns="http://www.w3.org/2000/svg">`;
+        const ticks = maxP === 30 ? [0, 10, 20, 30] : [0, 15, 30, 45, 60];
+        ticks.forEach(v => {
+          const y = yP(v);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? '#C6D1E2' : '#EDF1F6'}" stroke-width="1"/>`;
+          svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="8" fill="#68778E" font-family="Plus Jakarta Sans, sans-serif">${v}</text>`;
+        });
+        svg += `<line x1="${padL}" y1="${yAvg}" x2="${W - padR}" y2="${yAvg}" stroke="rgb(224, 126, 8)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+
+        barMonths.forEach((m, i) => {
+          const cx = padL + i * xStep + xStep / 2;
+          const bx = cx - barW / 2;
+          const by = yP(m.pages);
+          const bh = Math.max(0, yP(0) - by);
+          const fill = m.pages === peakPages ? 'rgb(10, 148, 108)' : (m.pages >= avgVal ? 'rgb(37, 99, 235)' : 'rgb(138, 174, 244)');
+          if (bh > 0) {
+            svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="6" fill="${fill}"/>`;
+          } else {
+            svg += `<rect x="${bx}" y="${yP(0) - 2}" width="${barW}" height="2" rx="1" fill="rgb(198, 210, 226)"/>`;
+          }
+          const lblY = m.pages > 0 ? by - 5 : yP(0) - 6;
+          if (Math.abs((lblY - 3) - yAvg) < 7.5) {
+            svg += `<rect x="${cx - 10}" y="${lblY - 9}" width="20" height="11" rx="3" fill="rgb(255, 255, 255)"/>`;
+          }
+          svg += `<text x="${cx}" y="${lblY}" text-anchor="middle" font-size="9" font-weight="800" fill="rgb(15, 27, 51)" font-family="Plus Jakarta Sans, sans-serif">${m.pages}</text>`;
+          svg += `<text x="${cx}" y="${H - 4.5}" text-anchor="middle" font-size="8.2" font-weight="600" fill="rgb(56, 72, 102)" font-family="Plus Jakarta Sans, sans-serif">${m.short}</text>`;
+        });
+
+        svg += `<rect x="${W - padR - 48}" y="${yAvg - 13.5}" width="48" height="12" rx="4" fill="rgb(255, 245, 220)" stroke="rgb(246, 206, 128)" stroke-width="0.75"/>`;
+        svg += `<text x="${W - padR - 24}" y="${yAvg - 4.8}" text-anchor="middle" font-size="7.2" font-weight="800" fill="rgb(162, 82, 4)" font-family="Plus Jakarta Sans, sans-serif">Avg ${avgMo}</text>`;
+        svg += `</svg>`;
+        document.getElementById('barChart').innerHTML = svg;
+      })();
+
+      const jhDelta = months[n - 1].jh - months[0].jh;
+      const murDelta = months[n - 1].mur - months[0].mur;
+      const fmtPP = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0') + (Math.abs(v) === 1 ? ' pt' : ' pts');
+      const trendWord = (v) => v > 0 ? 'rose' : v < 0 ? 'dipped' : 'stayed flat';
+      document.getElementById('lineTakeaway').innerHTML = `<strong>Juz Hali ${trendWord(jhDelta)} ${fmtPP(jhDelta)}</strong>; Murajaat ${trendWord(murDelta)} ${fmtPP(murDelta)} since ${months[0].full.split(' ')[0]}.`;
+
+      (function renderLine() {
+        const W = 330, H = 114, padL = 30, padR = 14, padT = 16, padB = 18;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const allVals = months.flatMap(m => [m.jh, m.mur]);
+        const minPct = Math.floor((Math.min(...allVals) - 6) / 10) * 10;
+        const maxPct = Math.ceil((Math.max(...allVals) + 9) / 10) * 10;
+        const yPct = (v) => padT + plotH - ((v - minPct) / (maxPct - minPct)) * plotH;
+        const xStep = plotW / months.length;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="114" xmlns="http://www.w3.org/2000/svg">`;
+        for (let v = minPct; v <= maxPct; v += 10) {
+          const y = yPct(v);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === minPct ? '#C6D1E2' : '#EDF1F6'}" stroke-width="1"/>`;
+          svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="8" fill="#68778E" font-family="Plus Jakarta Sans, sans-serif">${v}%</text>`;
+        }
+
+        const murPts = months.map((m, i) => `${padL + i * xStep + xStep / 2},${yPct(m.mur)}`).join(' ');
+        const jhPts = months.map((m, i) => `${padL + i * xStep + xStep / 2},${yPct(m.jh)}`).join(' ');
+        svg += `<polyline points="${murPts}" fill="none" stroke="rgb(224, 126, 8)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+        svg += `<polyline points="${jhPts}" fill="none" stroke="rgb(37, 99, 235)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+        const pill = (cx, cy, txt, bg, fg, stroke) => {
+          const w = 28, h = 13;
+          return `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="4.5" fill="${bg}" stroke="${stroke}" stroke-width="0.7"/>` +
+                 `<text x="${cx}" y="${cy + 2.9}" text-anchor="middle" font-size="7.7" font-weight="800" fill="${fg}" font-family="Plus Jakarta Sans, sans-serif">${txt}</text>`;
+        };
+
+        months.forEach((m, i) => {
+          const cx = padL + i * xStep + xStep / 2;
+          const yM = yPct(m.mur), yJ = yPct(m.jh);
+          let lyM = yM - 12.5, lyJ = yJ - 12.5;
+          if (Math.abs(yM - yJ) < 19) {
+            if (yM <= yJ) { lyM = yM - 13.5; lyJ = yJ + 14; }
+            else { lyJ = yJ - 13.5; lyM = yM + 14; }
+          }
+          lyM = Math.max(8, Math.min(H - 25, lyM));
+          lyJ = Math.max(8, Math.min(H - 25, lyJ));
+          svg += `<circle cx="${cx}" cy="${yM}" r="3.2" fill="rgb(224, 126, 8)" stroke="rgb(255, 255, 255)" stroke-width="1.4"/>`;
+          svg += `<circle cx="${cx}" cy="${yJ}" r="3.2" fill="rgb(37, 99, 235)" stroke="rgb(255, 255, 255)" stroke-width="1.4"/>`;
+          svg += pill(cx, lyM, `${m.mur}%`, 'rgb(255, 245, 220)', 'rgb(162, 82, 4)', 'rgb(246, 206, 128)');
+          svg += pill(cx, lyJ, `${m.jh}%`, 'rgb(232, 240, 255)', 'rgb(21, 56, 145)', 'rgb(179, 204, 250)');
+          svg += `<text x="${cx}" y="${H - 4.5}" text-anchor="middle" font-size="8.2" font-weight="600" fill="rgb(56, 72, 102)" font-family="Plus Jakarta Sans, sans-serif">${m.short}</text>`;
+        });
+
+        svg += `</svg>`;
+        document.getElementById('lineChart').innerHTML = svg;
+      })();
+
+      // Zone 03 · 30-Ajza 15x2 Pill Matrix (latest recorded status across ALL 4 recorded months)
+      const latestStatus = {};
+      for (const m of months) {
+        for (const j of m.good) latestStatus[j] = 'good';
+        for (const j of m.avg)  latestStatus[j] = 'avg';
+        for (const j of m.poor) latestStatus[j] = 'poor';
+      }
+
+      let goodCnt = 0, avgCnt = 0, poorCnt = 0, upCnt = 0;
+      const matrix = document.getElementById('juzMatrix');
+      for (let i = 1; i <= 30; i++) {
+        const el = document.createElement('div');
+        const st = latestStatus[i];
+        if (st === 'good') { el.className = 'juz-pill'; goodCnt++; }
+        else if (st === 'avg') { el.className = 'juz-pill avg'; avgCnt++; }
+        else if (st === 'poor') { el.className = 'juz-pill poor'; poorCnt++; }
+        else { el.className = 'juz-pill upcoming'; upCnt++; }
+        el.textContent = String(i).padStart(2, '0');
+        matrix.appendChild(el);
+      }
+      const activeCnt = goodCnt + avgCnt + poorCnt;
+      const mPill = document.getElementById('masteryPill');
+      mPill.textContent = `${activeCnt} Active Ajza · ${goodCnt} Good`;
+      mPill.className = `pill ${poorCnt > 0 ? 'pill-gold' : 'pill-jade'}`;
+
+      document.getElementById('masteryCounts').innerHTML = `
+        <span><span class="juz-legend-dot" style="background:rgb(10,148,108);"></span><strong>Good:</strong> ${goodCnt}</span>
+        <span><span class="juz-legend-dot" style="background:rgb(224,126,8);"></span><strong>Average:</strong> ${avgCnt}</span>
+        <span><span class="juz-legend-dot" style="background:rgb(216,48,72);"></span><strong>Poor:</strong> ${poorCnt}</span>
+        <span><span class="juz-legend-dot" style="background:rgb(206,216,232);"></span><strong>Upcoming:</strong> ${upCnt}</span>
+      `;
+
+      // Zone 04 · Monthly Ledger
+      const fmtDeltaInt = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0') + (Math.abs(v) === 1 ? ' pt' : ' pts');
+      const fmtDeltaPill = (v) => {
+        const cls = v > 0 ? 'pill-jade' : v < 0 ? 'pill-rose' : 'pill-slate';
+        return `<span class="pill ${cls}">${fmtDeltaInt(v)}</span>`;
+      };
+
+      document.getElementById('ledgerMeta').textContent = `${n} Months Recorded · Whole Pages`;
+      document.getElementById('ledgerBody').innerHTML = barMonths.map((m, idx) => {
+        const jhChg = idx > 0 ? fmtDeltaPill(m.jh - barMonths[idx - 1].jh) : `<span style="color:var(--ink-3);">—</span>`;
+        const murChg = idx > 0 ? fmtDeltaPill(m.mur - barMonths[idx - 1].mur) : `<span style="color:var(--ink-3);">—</span>`;
+        return `
+          <tr>
+            <td class="month-col">${m.full}</td>
+            <td class="num"><strong>${m.pages}p</strong></td>
+            <td class="num">${m.jh}%</td>
+            <td class="num">${jhChg}</td>
+            <td class="num">${m.mur}%</td>
+            <td class="num">${murChg}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('ledgerFoot').innerHTML = `
+        <tr>
+          <td>Total / Average</td>
+          <td class="num">${totalPages}p</td>
+          <td class="num">${avgJh.toFixed(1)}%</td>
+          <td class="num"><span class="pill ${jhDelta > 0 ? 'pill-jade' : jhDelta < 0 ? 'pill-rose' : 'pill-slate'}">${fmtDeltaInt(jhDelta)}</span></td>
+          <td class="num">${avgMur.toFixed(1)}%</td>
+          <td class="num"><span class="pill ${murDelta > 0 ? 'pill-jade' : murDelta < 0 ? 'pill-rose' : 'pill-slate'}">${fmtDeltaInt(murDelta)}</span></td>
+        </tr>
+      `;
+
+      document.getElementById('ledgerSummary').innerHTML = `
+        <span><strong>Monthly Average:</strong> ${avgMo} pages &nbsp;·&nbsp; <strong>Best Month:</strong> ${peakMonth.pages} pages (${peakMonth.full.split(' ')[0]})</span>
+        <span><strong>Juz Hali Change:</strong> ${fmtDeltaInt(jhDelta)} &nbsp;·&nbsp; <strong>Murajaat Change:</strong> ${fmtDeltaInt(murDelta)}</span>
+      `;
+
+      document.getElementById('noteRibbon').innerHTML =
+        `<strong>Note:</strong> 7 or more lines count as 1 full page (exact total: ${exactLabel}; rounded monthly sum: <strong>${totalPages} pages</strong>).`;
+
+      // Ikhtebaar Exams
+      document.getElementById('examMeta').textContent = d.examMeta;
+      document.getElementById('examGrid').innerHTML = d.exams.map(ex => `
+        <div class="exam-item">
+          <div class="exam-left">
+            <span class="exam-name">${ex.marhala}</span>
+            <span class="exam-date">${ex.date}</span>
+          </div>
+          <div class="exam-right">
+            <span>${ex.detail}</span>
+            <span class="pill ${ex.cls}">${ex.badge}</span>
+          </div>
+        </div>
+      `).join('');
+    })();
+  </script>
+</body>
+</html>

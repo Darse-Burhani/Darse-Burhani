@@ -92,8 +92,16 @@ export interface TalabatProfileData {
   remarksMaktabat?: string | null;    // المكتبة
   remarksSkills?: string | null;      // عن الفن والمهارة
   remarksOtherExams?: string | null;  // عن الامتحانات الأخرى
+  remarksCounselling?: string | null; // Counsellor 1-1 Conference Sheet (Page 4)
+  counsellingNotes?: string | null;   // Counsellor 1-1 Conference Sheet Page 2 (optional)
   assignedMasoolName?: string | null; // Assigned Class Masool name
   knowingMyself?: any;                // Knowing Myself Assessment (Page 2)
+  khidmatPreference?: {
+    khidmat?: string | null;
+    business?: string | null;
+    others?: string | null;
+    submittedAt?: string | null;
+  } | null;
 }
 
 interface Props {
@@ -370,6 +378,47 @@ export function TalabatProfileDocument({
     hasAboutMyself ||
     hasFacultyEvaluation;
 
+  // Counsellor 1-1 Conference Sheet image(s) (Page 4, plus optional Page 5)
+  const counsellorImages = hideRemarks
+    ? []
+    : [data.remarksCounselling, data.counsellingNotes]
+        .filter((u): u is string => typeof u === "string" && isFilled(u))
+        .map((u) => normalizeImgSrc(u))
+        .filter(Boolean);
+  const showCounsellorSection = !hideRemarks && (counsellorImages.length > 0 || darajahInfo.gradeNum === "4");
+  const counsellorPages: Array<string | null> = showCounsellorSection
+    ? (counsellorImages.length > 0 ? counsellorImages : [null])
+    : [];
+  const totalDocPages = hideRemarks ? 2 : 3 + counsellorPages.length;
+
+  // Knowing Myself — 14 Compulsory Self-Reflection Questions (adaptive density so all 14 fit without clipping)
+  const km = data.knowingMyself || {};
+  const selfReflectionQuestions = [
+    { num: 1,  accent: "border-l-emerald-600", sub: "border-emerald-200", q: "How do you respond when things get difficult?", a: km.difficultResponse },
+    { num: 2,  accent: "border-l-emerald-600", sub: "border-emerald-200", q: "What makes you want to give up?", a: km.wantToGiveUp },
+    { num: 3,  accent: "border-l-indigo-600",  sub: "border-indigo-200",  q: "What helps you recover after disappointment or failure?", a: km.recoverAfterDisappointment },
+    { num: 4,  accent: "border-l-indigo-600",  sub: "border-indigo-200",  q: "Who do you approach when you need support?", a: km.approachForSupport },
+    { num: 5,  accent: "border-l-amber-600",   sub: "border-amber-200",   q: "One obstacle you are willing to actively work on?", a: km.obstacleWillingToWorkOn },
+    { num: 6,  accent: "border-l-amber-600",   sub: "border-amber-200",   q: "What kind of behavior hurts you the most?", a: km.behaviorHurtsMost },
+    { num: 7,  accent: "border-l-emerald-600", sub: "border-emerald-200", q: "What do you wish others understood better about you?", a: km.wishOthersUnderstood },
+    { num: 8,  accent: "border-l-emerald-600", sub: "border-emerald-200", q: "What does it mean to be a successful person?", a: km.successfulPersonMeaning },
+    { num: 9,  accent: "border-l-indigo-600",  sub: "border-indigo-200",  q: "What does success look like beyond academic qualifications?", a: km.successBeyondQualifications },
+    { num: 10, accent: "border-l-indigo-600",  sub: "border-indigo-200",  q: "What qualities make someone worthy of genuine respect?", a: km.qualitiesWorthyOfRespect },
+    { num: 11, accent: "border-l-teal-600",    sub: "border-teal-200",    q: "Why is it important to continue learning throughout life?", a: km.continueLearningReason },
+    { num: 12, accent: "border-l-teal-600",    sub: "border-teal-200",    q: "What does Khidmat mean to you personally?", a: km.khidmatMeaning },
+    { num: 13, accent: "border-l-amber-600",   sub: "border-amber-200",   q: "How can you use your unique skills to benefit others?", a: km.useSkillsToBenefitOthers },
+    { num: 14, accent: "border-l-amber-600",   sub: "border-amber-200",   q: "What kind of person do you want to be remembered as?", a: km.rememberedFor },
+  ];
+  const totalReflectionChars = selfReflectionQuestions.reduce((sum, item) => sum + String(item.a || "").length, 0);
+  const reflectionDensity =
+    totalReflectionChars >= 2600
+      ? { gap: "gap-1.5", box: "p-1.5 px-2", qText: "text-[9.2px] leading-tight", aText: "text-[8.8px] leading-[1.24] mt-0.5" }
+      : totalReflectionChars >= 1800
+        ? { gap: "gap-1.5", box: "p-1.5 px-2", qText: "text-[10px] leading-tight", aText: "text-[9.6px] leading-[1.28] mt-0.5" }
+        : totalReflectionChars >= 1350
+          ? { gap: "gap-2", box: "p-1.5 px-2.5", qText: "text-[10.8px] leading-snug", aText: "text-[10.4px] leading-[1.33] mt-0.5" }
+          : { gap: "gap-2", box: "p-2 px-2.5", qText: "text-[11.5px] leading-snug", aText: "text-[11px] leading-[1.38] mt-1" };
+
   return (
     <div className="talabat-profile-root w-full flex flex-col items-center bg-[var(--bg-canvas)]">
       {/* ── Top Bar (Print Controls - Hidden on Print) ── */}
@@ -381,13 +430,13 @@ export function TalabatProfileDocument({
               <span>
                 {hideRemarks
                   ? "Official 2-Page Institutional Dossier (A4)"
-                  : "Official 3-Page Institutional Dossier (A4)"}
+                  : `Official ${totalDocPages}-Page Institutional Dossier (A4)`}
               </span>
             </div>
             <span className="hidden sm:inline-block text-[11px] text-slate-500 font-medium">
               {hideRemarks
                 ? "Page 1: Profile • Page 2: Knowing Myself"
-                : "Page 1: Profile • Page 2: Knowing Myself • Page 3: Faculty Remarks"}
+                : `Page 1: Profile • Page 2: Knowing Myself • Page 3: Faculty Remarks • Page 4${counsellorPages.length > 1 ? `–${totalDocPages}` : ""}: Counsellor`}
             </span>
         </div>
 
@@ -427,54 +476,49 @@ export function TalabatProfileDocument({
       </div>
 
       {/* ── Document Container ── */}
-      <div className="printable-document flex flex-col gap-8 w-full max-w-[210mm]">
+      <div className="w-full overflow-x-auto pb-2 print:overflow-visible print:pb-0">
+        <div className="printable-document flex flex-col gap-8 w-[210mm] min-w-[210mm] mx-auto print:w-full print:min-w-0">
         {layoutMode === "a4-single" ? (
           <>
             {/* ════════════════════════════════════════════════════════════
                A4 PAGE 1: STUDENT TALABAT PROFILE (DARAJEH RABEA)
                Demographics, Family, Contact, Academics & 3 Quick Prompts
             ════════════════════════════════════════════════════════════ */}
-            <div className="doc-page doc-page-single bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-4 sm:p-5 h-[282mm] max-h-[282mm] flex flex-col justify-between box-border overflow-hidden">
+            <div className="doc-page doc-page-single bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-5 min-h-[287mm] flex flex-col justify-between box-border">
               <div>
                 {/* Institutional Header */}
                 <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-2 relative">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-3">
                     <img
                       src="/logo.png"
                       alt="Darse Burhani Logo"
-                      className="w-11 h-11 object-contain"
+                      className="w-12 h-12 object-contain"
                       onError={(e) => {
                         (e.target as HTMLElement).style.display = "none";
                       }}
                     />
                     <div>
-                      <h1 className="text-lg font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
+                      <h1 className="text-xl font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
                         DARSE BURHANI
                       </h1>
-                      <h2 className="text-[11px] font-extrabold text-amber-900 tracking-wide mt-0.5">
+                      <h2 className="text-xs font-extrabold text-amber-900 tracking-wide mt-0.5">
                         {darajahInfo.bannerTitle}
                       </h2>
-                      <div className="text-[9.5px] font-medium text-slate-500">
-                        Academic Year {data.currentYear || data.year || "1448 H"} • Official Individual Record Sheet (Page 1 of 3)
+                      <div className="text-[11px] font-medium text-slate-500">
+                        Academic Year {data.currentYear || data.year || "1448 H"} • Official Individual Record Sheet (Page 1 of {totalDocPages})
                       </div>
                     </div>
                   </div>
 
                   <div className="text-right flex flex-col items-end">
-                    <div
-                      dir="rtl"
-                      className="arabic-calligraphy text-xs font-bold text-slate-800 leading-snug"
-                    >
-                      الحمد لله على ما أنعم والشكر له على ما ألهم
-                    </div>
                     <div className="mt-1 flex items-center gap-1.5 flex-wrap justify-end">
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white shadow-2xs">
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-slate-900 text-white shadow-2xs">
                         {darajahInfo.badge}
                       </span>
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
                         Status: {data.studentStatus || (data.hifzYear ? "Hafiz" : "Sanah")}
                       </span>
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300">
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300">
                         Year: {data.currentYear || data.year || "1448 H"}
                       </span>
                     </div>
@@ -482,9 +526,9 @@ export function TalabatProfileDocument({
                 </div>
 
                 {/* Student Identity & Passport Photo Hero Row */}
-                <div className="flex items-stretch gap-3 p-2 bg-slate-50/80 border border-slate-300 rounded-lg mb-2 shadow-2xs">
+                <div className="flex items-stretch gap-3.5 p-2.5 bg-slate-50/80 border border-slate-300 rounded-lg mb-2 shadow-2xs">
                   {/* Photo */}
-                  <div className="w-[26mm] h-[34mm] bg-white border-2 border-slate-300 rounded overflow-hidden flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-[26mm] h-[33mm] bg-white border-2 border-slate-300 rounded overflow-hidden flex items-center justify-center shrink-0 shadow-2xs">
                     {isFilled(data.studentPhotoUrl) ? (
                       <img
                         src={normalizeImgSrc(data.studentPhotoUrl)}
@@ -502,26 +546,20 @@ export function TalabatProfileDocument({
                   {/* Main Name & Key Identifiers */}
                   <div className="flex-1 flex flex-col justify-between py-0.5">
                     <div>
-                      <h3 className="text-lg font-black text-slate-950 font-serif leading-tight">
+                      <h3 className="text-2xl font-black text-slate-950 font-serif leading-tight">
                         {data.name || "Student Full Name"}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10.5px]">
-                        <span className="inline-flex items-center gap-1 font-bold bg-amber-100 text-amber-950 px-2 py-0.5 rounded border border-amber-300 text-[10.5px]">
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[12px]">
+                        <span className="inline-flex items-center gap-1 font-bold bg-amber-100 text-amber-950 px-2.5 py-0.5 rounded border border-amber-300 text-[12px]">
                           ITS: {data.itsNo || "—"}
                         </span>
-                        <span className="font-semibold bg-white px-2 py-0.5 rounded border border-slate-300 text-[10.5px] text-slate-800">
-                          Standard: {data.standard || darajahInfo.badge}
-                        </span>
-                        <span className="font-semibold bg-white px-2 py-0.5 rounded border border-slate-300 text-[10.5px] text-slate-800">
+                        <span className="font-semibold bg-white px-2.5 py-0.5 rounded border border-slate-300 text-[12px] text-slate-800">
                           Section: {data.section || "A"}
-                        </span>
-                        <span className="font-semibold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded border border-emerald-300 text-[10.5px]">
-                          Status: {data.studentStatus || (data.hifzYear ? "Hafiz" : "Sanah")}
                         </span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 mt-1 pt-1 border-t border-slate-200 text-[10.5px] text-slate-700 font-medium">
+                    <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-slate-200 text-[12px] text-slate-700 font-medium">
                       <div><span className="font-bold text-slate-900">Admission Year:</span> {data.admissionYear || "1444 H"}</div>
                       <div><span className="font-bold text-slate-900">Current Year:</span> {data.currentYear || data.year || "1447 H"}</div>
                       <div><span className="font-bold text-slate-900">Student Age:</span> {data.age ? `${data.age} Years` : "—"}</div>
@@ -531,149 +569,149 @@ export function TalabatProfileDocument({
 
                 {/* Section: Complete Demographic & Institutional Profile */}
                 <div className="border border-slate-300 rounded-lg overflow-hidden bg-white mb-2 shadow-2xs">
-                  <div className="bg-slate-900 text-white px-3 py-1 flex items-center justify-between">
-                    <span className="font-bold text-[10px] uppercase tracking-wider">
+                  <div className="bg-slate-900 text-white px-3.5 py-1.5 flex items-center justify-between">
+                    <span className="font-bold text-xs uppercase tracking-wider">
                       Student Demographic &amp; Institutional Profile
                     </span>
-                    <span className="text-[9px] text-amber-300 font-mono">official student dossier</span>
+                    <span className="text-xs text-amber-300 font-mono">official student dossier</span>
                   </div>
-                  <div className="grid grid-cols-2 text-[10px] divide-y divide-x divide-slate-200">
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Student Name:</span>
-                      <span className="font-bold text-slate-950 truncate text-right">{data.name || "—"}</span>
+                  <div className="grid grid-cols-2 text-xs leading-snug divide-y divide-x divide-slate-200">
+                    <div className="flex items-center justify-between gap-3 px-3 py-1.5 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Student Name:</span>
+                      <span className="font-bold text-slate-950 text-right truncate">{data.name || "—"}</span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Student ITS:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Student ITS:</span>
                       <span className="font-mono font-bold text-slate-950 text-right">{data.itsNo || "—"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Father Name:</span>
-                      <span className="font-bold text-slate-950 flex items-center justify-end gap-1.5 truncate">
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Father Name:</span>
+                      <span className="font-bold text-slate-950 flex items-center justify-end gap-1.5 min-w-0">
                         {isFilled(data.fatherPhotoUrl) && (
                           <img
                             src={getProfileImgSrc(data.fatherPhotoUrl)}
                             alt="Father"
-                            className="w-4 h-4 rounded-full object-cover border border-slate-400 shrink-0"
+                            className="w-5 h-5 rounded-full object-cover border border-slate-400 shrink-0"
                             onError={(e: any) => { e.target.style.display = "none"; }}
                           />
                         )}
                         <span className="truncate">{data.fatherName || "—"}</span>
                       </span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Father's Occupation:</span>
-                      <span className="font-medium text-slate-900 truncate text-right">{data.fatherOccupation || "—"}</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Father's Occupation:</span>
+                      <span className="font-medium text-slate-900 text-right truncate">{data.fatherOccupation || "—"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Mother Name:</span>
-                      <span className="font-bold text-slate-950 flex items-center justify-end gap-1.5 truncate">
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Mother Name:</span>
+                      <span className="font-bold text-slate-950 flex items-center justify-end gap-1.5 min-w-0">
                         {isFilled(data.motherPhotoUrl) && (
                           <img
                             src={getProfileImgSrc(data.motherPhotoUrl)}
                             alt="Mother"
-                            className="w-4 h-4 rounded-full object-cover border border-slate-400 shrink-0"
+                            className="w-5 h-5 rounded-full object-cover border border-slate-400 shrink-0"
                             onError={(e: any) => { e.target.style.display = "none"; }}
                           />
                         )}
                         <span className="truncate">{data.motherName || "—"}</span>
                       </span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Mother's Occupation:</span>
-                      <span className="font-medium text-slate-900 truncate text-right">{data.motherOccupation || "Homemaker"}</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Mother's Occupation:</span>
+                      <span className="font-medium text-slate-900 text-right truncate">{data.motherOccupation || "Homemaker"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Student's Standard:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Student's Standard:</span>
                       <span className="font-bold text-slate-950 text-right">{data.standard || darajahInfo.badge}</span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Class Section:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Class Section:</span>
                       <span className="font-bold text-slate-950 text-right">{data.section || "A"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Student Status:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Student Status:</span>
                       <span className="font-bold text-slate-950 text-right">{data.studentStatus || (data.hifzYear ? "Hafiz" : "Sanah")}</span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Admission Year:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Admission Year:</span>
                       <span className="font-medium text-slate-900 text-right">{data.admissionYear || "1444 H"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Current Year:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Current Year:</span>
                       <span className="font-medium text-slate-900 text-right">{data.currentYear || data.year || "1447 H"}</span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Student Age:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Student Age:</span>
                       <span className="font-medium text-slate-900 text-right">{data.age ? `${data.age} Years` : "—"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Watan:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+                      <span className="font-bold text-slate-600 shrink-0">Watan:</span>
                       <span className="font-medium text-slate-900 text-right">{data.vatan || data.watan || "—"}</span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Resident City:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Resident City:</span>
                       <span className="font-medium text-slate-900 text-right">{data.jamaat || data.residentCity || "—"}</span>
                     </div>
 
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1">
-                      <span className="font-bold text-slate-600">Mobile Number:</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                      <span className="font-bold text-slate-600 shrink-0">Mobile Number:</span>
                       <span className="font-medium text-slate-900 text-right">{data.mobileNumber || "—"}</span>
                     </div>
-                    <div className="grid grid-cols-[125px_1fr] items-center px-2.5 py-1 bg-slate-50/70">
-                      <span className="font-bold text-slate-600">Email ID:</span>
-                      <span className="font-medium text-slate-900 text-right break-all text-[9.5px] leading-tight">{data.email || "—"}</span>
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70 min-w-0">
+                      <span className="font-bold text-slate-600 shrink-0">Email ID:</span>
+                      <span className="font-medium text-slate-900 text-right truncate text-xs leading-tight">{data.email || "—"}</span>
                     </div>
 
-                    <div className="col-span-2 grid grid-cols-[160px_1fr] items-center px-2.5 py-1 bg-amber-50/40">
-                      <span className="font-bold text-amber-950">External Schooling Status:</span>
+                    <div className="col-span-2 flex items-center justify-between gap-3 px-3.5 py-2 bg-amber-50/40">
+                      <span className="font-bold text-amber-950 shrink-0">External Schooling Status:</span>
                       <span className="font-bold text-slate-900 text-right">{data.externalSchooling || "Regular Darse Burhani"}</span>
                     </div>
 
-                    <div className="col-span-2 grid grid-cols-[125px_1fr] items-start px-2.5 py-1">
+                    <div className="col-span-2 flex items-start justify-between gap-3 px-3.5 py-2">
                       <span className="font-bold text-slate-600 shrink-0">Address:</span>
-                      <span className="font-medium text-slate-800 text-right leading-tight">{data.address || "—"}</span>
+                      <span className="font-medium text-slate-800 text-right leading-snug">{data.address || "—"}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Special Prompts: Rabea Talabat Reflections & Passions */}
-                <div className="border border-amber-300 bg-amber-50/40 rounded-lg p-2 mb-2 shadow-2xs">
-                  <div className="flex items-center justify-between border-b border-amber-300/70 pb-0.5 mb-1.5">
-                    <span className="font-black text-[10.5px] text-amber-950 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="border border-amber-300 bg-amber-50/40 rounded-lg p-2.5 mb-3 shadow-2xs">
+                  <div className="flex items-center justify-between border-b border-amber-300/70 pb-1 mb-2">
+                    <span className="font-black text-[12px] text-amber-950 uppercase tracking-wider flex items-center gap-1.5">
                       ★ Talabat Personal Reflections &amp; Passions ({darajahInfo.name})
                     </span>
-                    <span className="text-[8.5px] font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                    <span className="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
                       Student Reflection Prompts
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-[10px]">
-                    <div className="bg-white p-1.5 px-2 rounded border border-amber-200/80 shadow-2xs flex flex-col justify-between">
-                      <div className="font-bold text-amber-950 text-[9.5px] mb-0.5">
+                  <div className="grid grid-cols-3 gap-2.5 text-[11.5px]">
+                    <div className="bg-white p-2 px-2.5 rounded border border-amber-200/80 shadow-2xs flex flex-col justify-between">
+                      <div className="font-bold text-amber-950 text-[11px] mb-1">
                         1. I am really Good at ...
                       </div>
-                      <div className="text-slate-900 font-medium pl-1.5 border-l-2 border-amber-500 leading-snug py-0.5">
+                      <div className="text-slate-900 font-medium pl-2 border-l-2 border-amber-500 leading-snug py-0.5">
                         {isFilled(data.reallyGoodAt) ? data.reallyGoodAt : "—"}
                       </div>
                     </div>
 
-                    <div className="bg-white p-1.5 px-2 rounded border border-indigo-200/80 shadow-2xs flex flex-col justify-between">
-                      <div className="font-bold text-indigo-950 text-[9.5px] mb-0.5">
+                    <div className="bg-white p-2 px-2.5 rounded border border-indigo-200/80 shadow-2xs flex flex-col justify-between">
+                      <div className="font-bold text-indigo-950 text-[11px] mb-1">
                         2. I love to study about ...
                       </div>
-                      <div className="text-slate-900 font-medium pl-1.5 border-l-2 border-indigo-500 leading-snug py-0.5">
+                      <div className="text-slate-900 font-medium pl-2 border-l-2 border-indigo-500 leading-snug py-0.5">
                         {isFilled(data.loveToStudy) ? data.loveToStudy : "—"}
                       </div>
                     </div>
 
-                    <div className="bg-white p-1.5 px-2 rounded border border-emerald-200/80 shadow-2xs flex flex-col justify-between">
-                      <div className="font-bold text-emerald-950 text-[9.5px] mb-0.5">
+                    <div className="bg-white p-2 px-2.5 rounded border border-emerald-200/80 shadow-2xs flex flex-col justify-between">
+                      <div className="font-bold text-emerald-950 text-[11px] mb-1">
                         3. I really love to ..... For Fun
                       </div>
                       <div className="text-slate-900 font-medium pl-1.5 border-l-2 border-emerald-500 leading-snug py-0.5">
@@ -689,11 +727,11 @@ export function TalabatProfileDocument({
                     {/* Greatest Strengths */}
                     <div className="col-span-4 bg-emerald-50/50 border border-emerald-200 rounded-md p-1.5">
                       <div className="flex items-center justify-between border-b border-emerald-200/80 pb-0.5 mb-1">
-                        <span className="font-black text-[9.5px] text-emerald-950 uppercase tracking-wide">
+                        <span className="font-black text-[11px] text-emerald-950 uppercase tracking-wide">
                           ★ 3 Greatest Strengths
                         </span>
                       </div>
-                      <div className="space-y-0.5 text-[9.5px] text-slate-800">
+                      <div className="space-y-1 text-[11px] text-slate-800">
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-emerald-700">1.</span>
                           <span className="font-medium text-slate-900 leading-tight">
@@ -718,11 +756,11 @@ export function TalabatProfileDocument({
                     {/* Things Enjoyed */}
                     <div className="col-span-4 bg-indigo-50/50 border border-indigo-200 rounded-md p-1.5">
                       <div className="flex items-center justify-between border-b border-indigo-200/80 pb-0.5 mb-1">
-                        <span className="font-black text-[9.5px] text-indigo-950 uppercase tracking-wide">
+                        <span className="font-black text-[11px] text-indigo-950 uppercase tracking-wide">
                           ★ 3 Things I Enjoy Most
                         </span>
                       </div>
-                      <div className="space-y-0.5 text-[9.5px] text-slate-800">
+                      <div className="space-y-1 text-[11px] text-slate-800">
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-indigo-700">1.</span>
                           <span className="font-medium text-slate-900 leading-tight">
@@ -747,10 +785,10 @@ export function TalabatProfileDocument({
                     {/* Core Accomplishment & Role Model */}
                     <div className="col-span-4 bg-amber-50/50 border border-amber-200 rounded-md p-1.5 flex flex-col justify-between">
                       <div>
-                        <div className="font-black text-[9.5px] text-amber-950 uppercase tracking-wide border-b border-amber-200/80 pb-0.5 mb-1">
+                        <div className="font-black text-[11px] text-amber-950 uppercase tracking-wide border-b border-amber-200/80 pb-0.5 mb-1">
                           ★ Aspirations &amp; Mentorship
                         </div>
-                        <div className="space-y-0.5 text-[9px]">
+                        <div className="space-y-1 text-[10.5px]">
                           <div>
                             <span className="font-bold text-slate-700">Accomplishment: </span>
                             <span className="font-medium text-slate-900 leading-tight">
@@ -777,60 +815,40 @@ export function TalabatProfileDocument({
                   {/* Obstacles Identified Strip */}
                   <div className="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-bold text-[9.5px] text-slate-900 uppercase tracking-wider shrink-0">
+                      <span className="font-bold text-[10.5px] text-slate-900 uppercase tracking-wider shrink-0">
                         Obstacles Identified:
                       </span>
                       {Array.isArray(data.knowingMyself?.selectedObstacles) && data.knowingMyself.selectedObstacles.length > 0 ? (
                         data.knowingMyself.selectedObstacles.map((obs: string, idx: number) => (
                           <span
                             key={idx}
-                            className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white shadow-2xs"
+                            className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white shadow-2xs"
                           >
                             {obs}
                           </span>
                         ))
                       ) : (
-                        <span className="text-[9px] italic text-slate-400">None selected</span>
+                        <span className="text-[10.5px] italic text-slate-400">None selected</span>
                       )}
                       {data.knowingMyself?.otherObstacle && (
-                        <span className="text-[8.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
                           Other: {data.knowingMyself.otherObstacle}
                         </span>
                       )}
                     </div>
 
-                    <span className="text-[8.5px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 shrink-0">
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 shrink-0">
                       {data.knowingMyself?.submittedAt ? "✓ Compulsory Assessment Verified" : "Institutional Record"}
                     </span>
                   </div>
                 </div>
+              </div>
 
-                {/* Footer & Official Signatures (Page 1) */}
-                <div className="pt-2 border-t-2 border-slate-900">
-                  <div className="grid grid-cols-3 gap-6 pt-2 pb-1 text-center text-[10.5px]">
-                    <div className="border-t border-slate-400 pt-1">
-                      <span className="font-bold text-slate-800 block text-[10.5px]">Student's Signature</span>
-                      <span className="text-[9px] text-slate-500">(Talib / Taliba)</span>
-                    </div>
-                    <div className="border-t border-slate-400 pt-1">
-                      <span className="font-bold text-slate-800 block text-[10.5px]">Parent / Guardian Signature</span>
-                      <span className="text-[9px] text-slate-500">(Father / Mother)</span>
-                    </div>
-                    <div className="border-t border-slate-400 pt-1">
-                      <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Masul Signature &amp; Seal</span>
-                      <span className="text-[9px] text-slate-500">(Darse Burhani Administration)</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-slate-200 mt-1">
-                    <span>Darse Burhani Official Institutional Record • {darajahInfo.badge} • {data.currentYear || data.year || "1448 H"} • Page 1 of 3</span>
-                    <span
-                      dir="rtl"
-                      className="arabic-calligraphy text-[10.5px] text-slate-800"
-                    >
-                      الحمد لله على ما أنعم والشكر له على ما ألهم
-                    </span>
-                  </div>
+              {/* Footer (Page 1) */}
+              <div className="pt-2 border-t-2 border-slate-900">
+                <div className="flex items-center justify-between text-[10.5px] text-slate-500">
+                  <span>Darse Burhani Official Institutional Record • {darajahInfo.badge} • {data.currentYear || data.year || "1448 H"}</span>
+                  <span className="font-bold text-slate-700">Page 1 of {totalDocPages}</span>
                 </div>
               </div>
             </div>
@@ -839,49 +857,27 @@ export function TalabatProfileDocument({
              A4 PAGE 2: KNOWING MYSELF — MY IDENTITY AND ASPIRATIONS
              The 14 Compulsory Self-Reflection Questions
           ════════════════════════════════════════════════════════════ */}
-            <div className="doc-page doc-page-page2 bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-4 sm:p-5 h-[282mm] max-h-[282mm] flex flex-col justify-between box-border overflow-hidden print:mt-0 mt-8">
+            <div className="doc-page doc-page-page2 bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-5 min-h-[287mm] flex flex-col justify-between box-border print:mt-0 mt-8">
               <div>
                 {/* Institutional Header */}
-                <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-2 relative">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src="/logo.png"
-                      alt="Darse Burhani Logo"
-                      className="w-11 h-11 object-contain"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                    <div>
-                      <h1 className="text-lg font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
-                        DARSE BURHANI
-                      </h1>
-                      <h2 className="text-[11px] font-extrabold text-amber-900 tracking-wide mt-0.5">
-                        KNOWING MYSELF: MY IDENTITY AND ASPIRATIONS
-                      </h2>
-                      <div className="text-[9.5px] font-medium text-slate-500">
-                        {darajahInfo.name} • Student Self-Reflection Questionnaire (Page 2 of 3)
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="text-right flex flex-col items-end">
-                    <div
-                      dir="rtl"
-                      className="arabic-calligraphy text-xs font-bold text-slate-800 leading-snug"
-                    >
-                      الحمد لله على ما أنعم والشكر له على ما ألهم
-                    </div>
-                    <div className="mt-1 flex items-center gap-1.5 flex-wrap justify-end">
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-slate-900 text-white shadow-2xs">
-                        Talib: {data.name || "Student"}
-                      </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
-                        ITS: {data.itsNo || "—"}
-                      </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300">
-                        {data.currentYear || data.year || "1448 H"}
-                      </span>
+                <div className="flex items-center gap-3 border-b-2 border-slate-900 pb-2.5 mb-3">
+                  <img
+                    src="/logo.png"
+                    alt="Darse Burhani Logo"
+                    className="w-12 h-12 object-contain shrink-0"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = "none";
+                    }}
+                  />
+                  <div className="min-w-0">
+                    <h1 className="text-xl font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
+                      DARSE BURHANI
+                    </h1>
+                    <h2 className="text-xs font-extrabold text-amber-900 tracking-wide mt-0.5 whitespace-nowrap">
+                      KNOWING MYSELF: MY IDENTITY AND ASPIRATIONS
+                    </h2>
+                    <div className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                      {darajahInfo.name} • Student Self-Reflection Questionnaire (Page 2 of {totalDocPages})
                     </div>
                   </div>
                 </div>
@@ -891,272 +887,177 @@ export function TalabatProfileDocument({
                   <span className="font-extrabold text-[11px] uppercase tracking-wider flex items-center gap-1.5 text-amber-300">
                     ★ Self-Reflection Questionnaire (14 Compulsory Questions)
                   </span>
-                  <span className="text-[9px] font-semibold text-slate-300">
+                  <span className="text-[10.5px] font-semibold text-slate-300">
                     Standard Darse Burhani Taherabad {darajahInfo.name} Evaluation
                   </span>
                 </div>
 
-                {/* In-Depth Self-Reflections — All 14 Compulsory Questions Grid (Zero line-clamp) */}
-                <div className="grid grid-cols-2 gap-2 text-[10px]">
-                  {/* Q1 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-emerald-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      1. How do you respond when things get difficult?
+                {/* In-Depth Self-Reflections — All 14 Compulsory Questions Grid (Adaptive density, zero clipping) */}
+                <div className={`grid grid-cols-2 ${reflectionDensity.gap}`}>
+                  {selfReflectionQuestions.map((item) => (
+                    <div
+                      key={item.num}
+                      className={`${reflectionDensity.box} rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] ${item.accent} flex flex-col justify-start`}
+                    >
+                      <div className={`font-bold text-slate-950 ${reflectionDensity.qText}`}>
+                        {item.num}. {item.q}
+                      </div>
+                      <div className={`text-slate-900 font-medium pl-1.5 border-l ${item.sub} whitespace-pre-wrap break-words ${reflectionDensity.aText}`}>
+                        {isFilled(item.a) ? item.a : "—"}
+                      </div>
                     </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-emerald-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.difficultResponse || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q2 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-emerald-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      2. What makes you want to give up?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-emerald-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.wantToGiveUp || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q3 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-indigo-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      3. What helps you recover after disappointment or failure?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-indigo-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.recoverAfterDisappointment || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q4 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-indigo-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      4. Who do you approach when you need support?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-indigo-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.approachForSupport || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q5 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-amber-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      5. One obstacle you are willing to actively work on?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-amber-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.obstacleWillingToWorkOn || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q6 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-amber-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      6. What kind of behavior hurts you the most?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-amber-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.behaviorHurtsMost || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q7 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-emerald-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      7. What do you wish others understood better about you?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-emerald-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.wishOthersUnderstood || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q8 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-emerald-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      8. What does it mean to be a successful person?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-emerald-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.successfulPersonMeaning || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q9 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-indigo-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      9. What does success look like beyond academic qualifications?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-indigo-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.successBeyondQualifications || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q10 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-indigo-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      10. What qualities make someone worthy of genuine respect?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-indigo-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.qualitiesWorthyOfRespect || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q11 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-teal-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      11. Why is it important to continue learning throughout life?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-teal-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.continueLearningReason || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q12 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-teal-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      12. What does Khidmat mean to you personally?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-teal-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.khidmatMeaning || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q13 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-amber-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      13. How can you use your unique skills to benefit others?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-amber-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.useSkillsToBenefitOthers || "—"}
-                    </div>
-                  </div>
-
-                  {/* Q14 */}
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 border-l-[3.5px] border-l-amber-600 flex flex-col justify-start">
-                    <div className="font-bold text-slate-950 text-[10.5px] leading-tight">
-                      14. What kind of person do you want to be remembered as?
-                    </div>
-                    <div className="text-slate-900 font-medium text-[10px] leading-snug mt-1 pl-1 border-l border-amber-200 whitespace-pre-wrap break-words">
-                      {data.knowingMyself?.rememberedFor || "—"}
-                    </div>
-                  </div>
+                  ))}
                 </div>
+
+                {/* Khidmat & Future Preference (Araz) — Dynamic Highlighted Card below Q13 & Q14 */}
+                {(() => {
+                  const kVal = String(data.khidmatPreference?.khidmat || "").trim();
+                  const bVal = String(data.khidmatPreference?.business || "").trim();
+                  const oVal = String(data.khidmatPreference?.others || "").trim();
+                  const kYes = kVal.toLowerCase() === "yes";
+                  const kNo = kVal.toLowerCase() === "no";
+                  const bYes = bVal.toLowerCase() === "yes";
+                  const bNo = bVal.toLowerCase() === "no";
+                  const hasResp = Boolean(kVal || bVal || isFilled(oVal));
+                  const summaryLabel = !hasResp
+                    ? "Pending Form Response"
+                    : kYes && bYes
+                      ? "Khidmat + Business Araz"
+                      : kYes
+                        ? "Khidmat Araz"
+                        : bYes
+                          ? "Business Araz"
+                          : "Preference Recorded";
+                  const cardBorder = kYes
+                    ? "border-emerald-500 bg-emerald-50/50"
+                    : bYes
+                      ? "border-indigo-500 bg-indigo-50/50"
+                      : "border-slate-300 bg-slate-50/60";
+                  const headerBg = kYes
+                    ? "bg-emerald-900 text-white"
+                    : bYes
+                      ? "bg-indigo-900 text-white"
+                      : "bg-slate-800 text-white";
+
+                  return (
+                    <div className={`border-2 ${cardBorder} rounded-lg overflow-hidden mt-2 shadow-2xs`}>
+                      <div className={`${headerBg} px-3 py-1 flex items-center justify-between`}>
+                        <span className="font-extrabold text-xs uppercase tracking-wider">
+                          ★ Future Preference &amp; Khidmat Araz
+                        </span>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-white/15 text-amber-200">
+                          {summaryLabel}
+                        </span>
+                      </div>
+                      <div className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-xs">
+                        <div className="flex items-center gap-5 shrink-0">
+                          <span className="inline-flex items-center gap-2 font-bold text-slate-900">
+                            Khidmat Waste Araz:
+                            <span
+                              className={`px-3 py-0.5 rounded-md font-extrabold text-xs shadow-2xs ${
+                                kYes
+                                  ? "bg-emerald-600 text-white"
+                                  : kNo
+                                    ? "bg-rose-600 text-white"
+                                    : "bg-slate-200 text-slate-600"
+                              }`}
+                            >
+                              {kVal ? kVal.toUpperCase() : "—"}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-2 font-bold text-slate-900">
+                            Business Waste Araz:
+                            <span
+                              className={`px-3 py-0.5 rounded-md font-extrabold text-xs shadow-2xs ${
+                                bYes
+                                  ? "bg-indigo-600 text-white"
+                                  : bNo
+                                    ? "bg-slate-200 text-slate-800"
+                                    : "bg-slate-200 text-slate-600"
+                              }`}
+                            >
+                              {bVal ? bVal.toUpperCase() : "—"}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-2 min-w-0 flex-1 justify-end text-right">
+                          <span className="font-extrabold text-slate-800 shrink-0">Other Preference:</span>
+                          <span className="font-semibold text-slate-950 bg-white px-3 py-1 rounded border border-slate-300 leading-snug text-left">
+                            {isFilled(oVal) ? oVal : "—"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
-              {/* Footer & Official Signatures (Page 2) */}
+              {/* Footer (Page 2) */}
               <div className="pt-2 border-t-2 border-slate-900">
-                <div className="grid grid-cols-3 gap-6 pt-2 pb-1 text-center text-[10.5px]">
-                  <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Student's Affirmation</span>
-                    <span className="text-[9px] text-slate-500">(Talib / Taliba Signature)</span>
-                  </div>
-                  <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Masool</span>
-                    <span className="text-[9px] text-slate-500">
-                      {data.assignedMasoolName || "(Review & Mentorship)"}
-                    </span>
-                  </div>
-                  <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Administration Seal</span>
-                    <span className="text-[9px] text-slate-500">(Darse Burhani Official)</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-slate-200 mt-1">
-                  <span>Knowing Myself Assessment • Darse Burhani Official Dossier • {darajahInfo.badge} • Page 2 of 3</span>
-                  <span
-                    dir="rtl"
-                    className="arabic-calligraphy text-[10.5px] text-slate-800"
-                  >
-                    الحمد لله على ما أنعم والشكر له على ما ألهم
-                  </span>
+                <div className="flex items-center justify-between text-[10.5px] text-slate-500">
+                  <span>Knowing Myself Assessment • Darse Burhani Official Dossier • {darajahInfo.badge}</span>
+                  <span className="font-bold text-slate-700">Page 2 of {totalDocPages}</span>
                 </div>
               </div>
             </div>
 
             {/* ════════════════════════════════════════════════════════════
                 A4 PAGE 3: ADMINISTRATION & FACULTY COLLECTIVE EVALUATION
-                Ratings Table, 10 Department Remarks & Official Signatures
+                Ratings Table & 10 Department Remarks
             ════════════════════════════════════════════════════════════ */}
             {!hideRemarks && (
-            <div className="doc-page doc-page-page3 bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-4 sm:p-5 h-[282mm] max-h-[282mm] flex flex-col justify-between box-border overflow-hidden print:mt-0 mt-8">
-              <div>
+            <div className="doc-page doc-page-page3 bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-5 min-h-[287mm] flex flex-col justify-between box-border print:mt-0 mt-8">
+              <div className="flex flex-col flex-1 min-h-0">
                 {/* Institutional Header */}
-                <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-2 relative">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src="/logo.png"
-                      alt="Darse Burhani Logo"
-                      className="w-11 h-11 object-contain"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                    <div>
-                      <h1 className="text-lg font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
-                        DARSE BURHANI
-                      </h1>
-                      <h2 className="text-[11px] font-extrabold text-amber-900 tracking-wide mt-0.5">
-                        FACULTY &amp; ADMINISTRATION COLLECTIVE EVALUATION
-                      </h2>
-                      <div className="text-[9.5px] font-medium text-slate-500">
-                        {darajahInfo.name} • 10-Department Institutional Remarks &amp; Ratings (Page 3 of 3)
-                      </div>
+                <div className="flex items-center gap-3 border-b-2 border-slate-900 pb-2.5 mb-3.5 shrink-0">
+                  <img
+                    src="/logo.png"
+                    alt="Darse Burhani Logo"
+                    className="w-12 h-12 object-contain shrink-0"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = "none";
+                    }}
+                  />
+                  <div className="min-w-0">
+                    <h1 className="text-xl font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
+                      DARSE BURHANI
+                    </h1>
+                    <h2 className="text-xs font-extrabold text-amber-900 tracking-wide mt-0.5 whitespace-nowrap">
+                      FACULTY &amp; ADMINISTRATION COLLECTIVE EVALUATION
+                    </h2>
+                    <div className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                      {darajahInfo.name} • 10-Department Institutional Remarks &amp; Ratings (Page 3 of {totalDocPages})
                     </div>
-                  </div>
-
-                  <div className="text-right flex flex-col items-end">
-                    <div dir="rtl" className="arabic-calligraphy text-xs font-bold text-slate-800 leading-snug">
-                      الحمد لله على ما أنعم والشكر له على ما ألهم
-                    </div>
-                    <div className="mt-1 flex items-center gap-1.5 flex-wrap justify-end">
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white shadow-2xs">
-                        {darajahInfo.badge}
-                      </span>
-                      <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300">
-                        Academic Evaluation
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Student Mini Strip */}
-                <div className="flex items-center justify-between p-2 bg-slate-50 border border-slate-300 rounded-lg mb-2 text-xs">
-                  <div className="flex items-center gap-3">
-                    <span className="font-bold text-slate-900">Student: {data.name || "—"}</span>
-                    <span className="text-slate-600 font-mono">ITS: {data.itsNo || "—"}</span>
-                    <span className="text-slate-600">ID: {data.idNo || "—"}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-slate-700">Standard: {data.standard || darajahInfo.badge}</span>
-                    <span className="font-medium text-slate-700">Section: {data.section || "A"}</span>
                   </div>
                 </div>
 
                 {/* 4 Ratings Table */}
-                <div className="border border-slate-900 rounded-lg overflow-hidden mb-2">
-                  <div className="bg-[#ddebf7] border-b border-slate-900 text-center py-1 font-bold text-[10.5px] uppercase tracking-wider text-slate-900">
+                <div className="border border-slate-900 rounded-lg overflow-hidden mb-3.5 shrink-0">
+                  <div className="bg-[#ddebf7] border-b border-slate-900 text-center py-2 font-bold text-[12px] uppercase tracking-wider text-slate-900">
                     BEHAVIOUR &amp; PERFORMANCE RATINGS (SCALE 1 - 5)
                   </div>
                   <div className="grid grid-cols-4 divide-x divide-slate-800 text-center bg-white">
-                    <div className="p-1">
-                      <div className="text-[9.5px] font-bold text-slate-600 uppercase">Behaviour</div>
-                      <div className="text-sm font-black text-amber-600 mt-0.5">
+                    <div className="p-2.5">
+                      <div className="text-[11.5px] font-bold text-slate-600 uppercase tracking-wide">Behaviour</div>
+                      <div className="text-lg font-black text-amber-600 mt-1">
                         {data.behaviourRating ? `★ ${data.behaviourRating} / 5` : "— / 5"}
                       </div>
                     </div>
-                    <div className="p-1">
-                      <div className="text-[9.5px] font-bold text-slate-600 uppercase">Communication</div>
-                      <div className="text-sm font-black text-amber-600 mt-0.5">
+                    <div className="p-2.5">
+                      <div className="text-[11.5px] font-bold text-slate-600 uppercase tracking-wide">Communication</div>
+                      <div className="text-lg font-black text-amber-600 mt-1">
                         {data.communicationRating ? `★ ${data.communicationRating} / 5` : "— / 5"}
                       </div>
                     </div>
-                    <div className="p-1">
-                      <div className="text-[9.5px] font-bold text-slate-600 uppercase">Dedication</div>
-                      <div className="text-sm font-black text-amber-600 mt-0.5">
+                    <div className="p-2.5">
+                      <div className="text-[11.5px] font-bold text-slate-600 uppercase tracking-wide">Dedication</div>
+                      <div className="text-lg font-black text-amber-600 mt-1">
                         {data.dedicationRating ? `★ ${data.dedicationRating} / 5` : "— / 5"}
                       </div>
                     </div>
-                    <div className="p-1">
-                      <div className="text-[9.5px] font-bold text-slate-600 uppercase">Discipline</div>
-                      <div className="text-sm font-black text-amber-600 mt-0.5">
+                    <div className="p-2.5">
+                      <div className="text-[11.5px] font-bold text-slate-600 uppercase tracking-wide">Discipline</div>
+                      <div className="text-lg font-black text-amber-600 mt-1">
                         {data.disciplineRating ? `★ ${data.disciplineRating} / 5` : "— / 5"}
                       </div>
                     </div>
@@ -1164,22 +1065,22 @@ export function TalabatProfileDocument({
                 </div>
 
                 {/* 10 Department Remarks Grid */}
-                <div className="border border-slate-900 rounded-lg overflow-hidden bg-white mb-2">
-                  <div className="bg-slate-900 text-white px-3 py-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                <div className="border border-slate-900 rounded-lg overflow-hidden bg-white flex-1 flex flex-col min-h-0">
+                  <div className="bg-slate-900 text-white px-3.5 py-2 flex items-center justify-between text-[12px] font-bold uppercase tracking-wider shrink-0">
                     <span>Department &amp; Faculty Evaluation Remarks</span>
-                    <span className="font-alkanz text-amber-300" dir="rtl">ملاحظات الأساتذة والمسؤولين</span>
+                    <span className="font-alkanz text-amber-300 text-sm" dir="rtl">ملاحظات الأساتذة والمسؤولين</span>
                   </div>
-                  <div className="divide-y divide-slate-300 text-xs">
+                  <div className="divide-y divide-slate-300 flex-1 flex flex-col justify-between">
                     {remarkCategories.map((cat, idx) => (
-                      <div key={cat.key} className="grid grid-cols-12 min-h-[28px] items-stretch">
-                        <div className="col-span-3 sm:col-span-3 bg-slate-50/90 p-1 px-2 border-r border-slate-300 flex flex-col justify-center">
-                          <span className="font-alkanz text-[10.5px] font-bold text-slate-900 leading-tight" dir="rtl">
+                      <div key={cat.key} className="grid grid-cols-12 flex-1 min-h-[40px] items-stretch">
+                        <div className="col-span-3 sm:col-span-3 bg-slate-50/90 px-3 py-1.5 border-r border-slate-300 flex flex-col justify-center">
+                          <span className="font-alkanz text-[13.5px] font-bold text-slate-900 leading-tight" dir="rtl">
                             {idx + 1}. {cat.labelAr}
                           </span>
-                          <span className="text-[8px] text-slate-600 font-sans mt-0.2">{cat.labelEn}</span>
+                          <span className="text-[10.5px] text-slate-600 font-sans mt-0.5 leading-snug">{cat.labelEn}</span>
                         </div>
                         <div
-                          className={`col-span-9 sm:col-span-9 p-1 px-2.5 leading-relaxed text-right flex items-center justify-end font-alkanz text-[10.5px] text-slate-900 ${
+                          className={`col-span-9 sm:col-span-9 px-4 py-1.5 leading-relaxed text-right flex items-center justify-end font-alkanz text-[13.5px] text-slate-900 ${
                             !isFilled(cat.value) ? "italic text-slate-400" : ""
                           }`}
                           dir="rtl"
@@ -1192,34 +1093,80 @@ export function TalabatProfileDocument({
                 </div>
               </div>
 
-              {/* Page 3 Footer & Official Signatures */}
-              <div className="pt-2 border-t-2 border-slate-900">
-                <div className="grid grid-cols-3 gap-6 pt-2 pb-1 text-center text-[10.5px]">
-                  <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Faculty &amp; Asateza</span>
-                    <span className="text-[9px] text-slate-500">(All Department Incharges)</span>
-                  </div>
-                  <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Darajah Masul Signature</span>
-                    <span className="text-[9px] text-slate-500">
-                      {data.assignedMasoolName ? `${data.assignedMasoolName} (Masool al-Darajah)` : "(Masool al-Darajah)"}
-                    </span>
-                  </div>
-                  <div className="border-t border-slate-400 pt-1">
-                    <span className="font-bold text-slate-800 block text-[10.5px]">Administration Seal</span>
-                    <span className="text-[9px] text-slate-500">(Darse Burhani Official Seal)</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-slate-200 mt-1">
-                  <span>Darse Burhani Official Dossier • {darajahInfo.badge} • Academic Year {data.currentYear || data.year || "1448 H"} • Page 3 of 3</span>
-                  <span dir="rtl" className="arabic-calligraphy text-[10.5px] text-slate-800">
-                    الحمد لله على ما أنعم والشكر له على ما ألهم
-                  </span>
+              {/* Page 3 Footer */}
+              <div className="pt-2.5 mt-3 border-t-2 border-slate-900 shrink-0">
+                <div className="flex items-center justify-between text-[10.5px] text-slate-500">
+                  <span>Darse Burhani Official Dossier • {darajahInfo.badge} • Academic Year {data.currentYear || data.year || "1448 H"}</span>
+                  <span className="font-bold text-slate-700">Page 3 of {totalDocPages}</span>
                 </div>
               </div>
             </div>
             )}
+
+            {/* ════════════════════════════════════════════════════════════
+                A4 PAGE 4 (+ optional PAGE 5): COUNSELLOR REMARKS
+                Student 1-1 Conference Profile Scanned Sheet(s)
+            ════════════════════════════════════════════════════════════ */}
+            {!hideRemarks && counsellorPages.map((imgSrc, idx) => {
+              const pageNum = 4 + idx;
+              const isLastCounsellor = idx === counsellorPages.length - 1;
+              return (
+                <div
+                  key={`counsellor-page-${pageNum}`}
+                  className={`doc-page doc-page-page4 ${!isLastCounsellor ? "doc-page-break-after" : ""} bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-5 min-h-[287mm] flex flex-col justify-between box-border print:mt-0 mt-8`}
+                >
+                  {/* Institutional Header */}
+                  <div className="flex items-center gap-3 border-b-2 border-slate-900 pb-2.5 mb-3 shrink-0">
+                    <img
+                      src="/logo.png"
+                      alt="Darse Burhani Logo"
+                      className="w-12 h-12 object-contain shrink-0"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
+                    />
+                    <div className="min-w-0">
+                      <h1 className="text-xl font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
+                        DARSE BURHANI
+                      </h1>
+                      <h2 className="text-xs font-extrabold text-amber-900 tracking-wide mt-0.5 whitespace-nowrap">
+                        COUNSELLOR REMARKS &amp; 1-ON-1 CONFERENCE PROFILE{counsellorPages.length > 1 ? ` (SHEET ${idx + 1} OF ${counsellorPages.length})` : ""}
+                      </h2>
+                      <div className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                        {darajahInfo.name} • Individual Counselling Notes (Page {pageNum} of {totalDocPages})
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Full-page Counsellor Scan Frame */}
+                  <div className="flex-1 min-h-0 flex items-center justify-center border border-slate-300 rounded-lg bg-slate-50/60 p-2 overflow-hidden">
+                    {imgSrc ? (
+                      <img
+                        src={imgSrc}
+                        alt={`Counsellor Remarks — ${data.name || "Student"}${counsellorPages.length > 1 ? ` (Page ${idx + 1})` : ""}`}
+                        className="max-h-full max-w-full w-auto h-auto object-contain rounded shadow-xs bg-white"
+                      />
+                    ) : (
+                      <div className="text-center p-8 text-slate-400">
+                        <User className="w-10 h-10 mx-auto mb-2 text-slate-300" />
+                        <div className="text-sm font-bold text-slate-500">No Counsellor Conference Sheet Attached</div>
+                        <div className="text-xs text-slate-400 mt-1">
+                          Counsellor 1-on-1 conference notes have not been uploaded for this student yet.
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer (Page 4+) */}
+                  <div className="pt-2 border-t-2 border-slate-900 mt-2 shrink-0">
+                    <div className="flex items-center justify-between text-[10.5px] text-slate-500">
+                      <span>Darse Burhani Counsellor Record • {darajahInfo.badge} • Academic Year {data.currentYear || data.year || "1448 H"}</span>
+                      <span className="font-bold text-slate-700">Page {pageNum} of {totalDocPages}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </>
         ) : (
           /* ════════════════════════════════════════════════════════════
@@ -1664,13 +1611,11 @@ export function TalabatProfileDocument({
 
             {/* Official Document Footer */}
             <div className="pt-4 mt-6 border-t border-slate-200 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-              <div>Darse Burhani Official Institutional Document • 1447 H</div>
-              <div className="font-alkanz dir-rtl text-xs text-[#1c1c1c]" dir="rtl">
-                الحمد لله على ما أنعم والشكر له على ما ألهم
-              </div>
+              <div>Darse Burhani Official Institutional Document • {data.currentYear || data.year || "1447 H"}</div>
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* ── Print Specific Styles ── */}
@@ -1708,7 +1653,7 @@ export function TalabatProfileDocument({
         @media print {
           @page {
             size: A4 portrait;
-            margin: 4mm;
+            margin: 5mm;
           }
           body {
             background: #ffffff !important;
@@ -1735,12 +1680,12 @@ export function TalabatProfileDocument({
             border: 1.5px solid #0f172a !important;
             box-shadow: none !important;
             margin: 0 !important;
-            padding: 4mm 5mm !important;
+            padding: 5mm 6.5mm !important;
             box-sizing: border-box !important;
             width: 100% !important;
-            height: 289mm !important;
-            max-height: 289mm !important;
-            min-height: 289mm !important;
+            height: 287mm !important;
+            max-height: 287mm !important;
+            min-height: 287mm !important;
             overflow: hidden !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
@@ -1761,9 +1706,20 @@ export function TalabatProfileDocument({
           .doc-page-page3 {
             page-break-before: always !important;
             break-before: page !important;
+            page-break-after: always !important;
+            break-after: page !important;
+            margin-top: 0 !important;
+          }
+          .doc-page-page4 {
+            page-break-before: always !important;
+            break-before: page !important;
             page-break-after: auto !important;
             break-after: auto !important;
             margin-top: 0 !important;
+          }
+          .doc-page-break-after {
+            page-break-after: always !important;
+            break-after: page !important;
           }
         }
       `}</style>

@@ -686,7 +686,6 @@ router.post("/download-pdf", requireAuth, async (req, res) => {
     doc.fillColor("#888888").fontSize(7).font("Helvetica");
     doc.text("Darse Burhani Official Institutional Record • Darajah Rabea (Grade 4) • 1447 H", margin, footerY);
     doc.text("Knowing Myself Assessment • Darse Burhani Official Dossier • Darajah Rabea (Grade 4) • Page 2 of 2", margin, footerY + 8);
-    doc.fontSize(8).font("Helvetica-Bold").dir("rtl").text("الحمد لله على ما أنعم والشكر له على ما ألهم", pageWidth - margin, footerY, { align: "right" });
 
     // Finalize PDF
     doc.end();
