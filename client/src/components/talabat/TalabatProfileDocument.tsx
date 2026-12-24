@@ -95,7 +95,8 @@ export interface TalabatProfileData {
   remarksCounselling?: string | null; // Counsellor 1-1 Conference Sheet (Page 4)
   counsellingNotes?: string | null;   // Counsellor 1-1 Conference Sheet Page 2 (optional)
   assignedMasoolName?: string | null; // Assigned Class Masool name
-  knowingMyself?: any;                // Knowing Myself Assessment (Page 2)
+  counsellorName?: string | null;     // Assigned Counsellor name (dynamically populated)
+  knowingMyself?: any;                // Legacy optional prop (Knowing Myself Assessment removed from profile display)
   khidmatPreference?: {
     khidmat?: string | null;
     business?: string | null;
@@ -526,9 +527,9 @@ export function TalabatProfileDocument({
                 </div>
 
                 {/* Student Identity & Passport Photo Hero Row */}
-                <div className="flex items-stretch gap-3.5 p-2.5 bg-slate-50/80 border border-slate-300 rounded-lg mb-2 shadow-2xs">
+                <div className="flex items-stretch gap-4 p-3 bg-slate-50/80 border border-slate-300 rounded-lg mb-2.5 shadow-2xs">
                   {/* Photo */}
-                  <div className="w-[26mm] h-[33mm] bg-white border-2 border-slate-300 rounded overflow-hidden flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-[27mm] h-[34mm] bg-white border-2 border-slate-300 rounded overflow-hidden flex items-center justify-center shrink-0 shadow-2xs">
                     {isFilled(data.studentPhotoUrl) ? (
                       <img
                         src={normalizeImgSrc(data.studentPhotoUrl)}
@@ -543,10 +544,10 @@ export function TalabatProfileDocument({
                     )}
                   </div>
 
-                  {/* Main Name & Key Identifiers */}
-                  <div className="flex-1 flex flex-col justify-between py-0.5">
+                  {/* Main Name & Key Identifiers (Full width, zero truncation) */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                     <div>
-                      <h3 className="text-2xl font-black text-slate-950 font-serif leading-tight">
+                      <h3 className="text-[21px] font-black text-slate-950 font-serif leading-snug break-words whitespace-normal">
                         {data.name || "Student Full Name"}
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[12px]">
@@ -555,6 +556,9 @@ export function TalabatProfileDocument({
                         </span>
                         <span className="font-semibold bg-white px-2.5 py-0.5 rounded border border-slate-300 text-[12px] text-slate-800">
                           Section: {data.section || "A"}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-bold bg-indigo-50 text-indigo-950 px-2.5 py-0.5 rounded border border-indigo-200 text-[12px]">
+                          Counsellor: {isFilled(data.counsellorName) ? data.counsellorName : "To Be Assigned"}
                         </span>
                       </div>
                     </div>
@@ -567,8 +571,8 @@ export function TalabatProfileDocument({
                   </div>
                 </div>
 
-                {/* Section: Complete Demographic & Institutional Profile */}
-                <div className="border border-slate-300 rounded-lg overflow-hidden bg-white mb-2 shadow-2xs">
+                {/* Section: Complete Demographic & Institutional Profile (Stacked label/value — zero cutting) */}
+                <div className="border border-slate-300 rounded-lg overflow-hidden bg-white mb-2.5 shadow-2xs">
                   <div className="bg-slate-900 text-white px-3.5 py-1.5 flex items-center justify-between">
                     <span className="font-bold text-xs uppercase tracking-wider">
                       Student Demographic &amp; Institutional Profile
@@ -576,55 +580,62 @@ export function TalabatProfileDocument({
                     <span className="text-xs text-amber-300 font-mono">official student dossier</span>
                   </div>
                   <div className="grid grid-cols-2 text-xs leading-snug divide-y divide-x divide-slate-200">
-                    <div className="flex items-center justify-between gap-3 px-3 py-1.5 bg-slate-50/70">
-                      <span className="font-bold text-slate-600 shrink-0">Student Name:</span>
-                      <span className="font-bold text-slate-950 text-right truncate">{data.name || "—"}</span>
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 bg-slate-50/70 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Student Name</span>
+                      <span className="font-bold text-[12.5px] text-slate-950 break-words whitespace-normal">{data.name || "—"}</span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
-                      <span className="font-bold text-slate-600 shrink-0">Student ITS:</span>
-                      <span className="font-mono font-bold text-slate-950 text-right">{data.itsNo || "—"}</span>
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Student ITS &amp; Counsellor</span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                        <span className="font-mono font-bold text-[12.5px] text-slate-950">{data.itsNo || "—"}</span>
+                        {isFilled(data.counsellorName) && (
+                          <span className="text-[11.5px] font-bold text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                            Counsellor: {data.counsellorName}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
-                      <span className="font-bold text-slate-600 shrink-0">Father Name:</span>
-                      <span className="font-bold text-slate-950 flex items-center justify-end gap-1.5 min-w-0">
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Father Name</span>
+                      <span className="font-bold text-[12px] text-slate-950 flex items-center gap-2 min-w-0">
                         {isFilled(data.fatherPhotoUrl) && (
                           <img
                             src={getProfileImgSrc(data.fatherPhotoUrl)}
                             alt="Father"
-                            className="w-5 h-5 rounded-full object-cover border border-slate-400 shrink-0"
+                            className="w-6 h-6 rounded-full object-cover border border-slate-400 shrink-0"
                             onError={(e: any) => { e.target.style.display = "none"; }}
                           />
                         )}
-                        <span className="truncate">{data.fatherName || "—"}</span>
+                        <span className="break-words whitespace-normal">{data.fatherName || "—"}</span>
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
-                      <span className="font-bold text-slate-600 shrink-0">Father's Occupation:</span>
-                      <span className="font-medium text-slate-900 text-right truncate">{data.fatherOccupation || "—"}</span>
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 bg-slate-50/70 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Father&apos;s Occupation</span>
+                      <span className="font-medium text-[12px] text-slate-900 break-words whitespace-normal">{data.fatherOccupation || "—"}</span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
-                      <span className="font-bold text-slate-600 shrink-0">Mother Name:</span>
-                      <span className="font-bold text-slate-950 flex items-center justify-end gap-1.5 min-w-0">
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 bg-slate-50/70 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Mother Name</span>
+                      <span className="font-bold text-[12px] text-slate-950 flex items-center gap-2 min-w-0">
                         {isFilled(data.motherPhotoUrl) && (
                           <img
                             src={getProfileImgSrc(data.motherPhotoUrl)}
                             alt="Mother"
-                            className="w-5 h-5 rounded-full object-cover border border-slate-400 shrink-0"
+                            className="w-6 h-6 rounded-full object-cover border border-slate-400 shrink-0"
                             onError={(e: any) => { e.target.style.display = "none"; }}
                           />
                         )}
-                        <span className="truncate">{data.motherName || "—"}</span>
+                        <span className="break-words whitespace-normal">{data.motherName || "—"}</span>
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
-                      <span className="font-bold text-slate-600 shrink-0">Mother's Occupation:</span>
-                      <span className="font-medium text-slate-900 text-right truncate">{data.motherOccupation || "Homemaker"}</span>
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Mother&apos;s Occupation</span>
+                      <span className="font-medium text-[12px] text-slate-900 break-words whitespace-normal">{data.motherOccupation || "Homemaker"}</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 px-3.5 py-2">
-                      <span className="font-bold text-slate-600 shrink-0">Student's Standard:</span>
+                      <span className="font-bold text-slate-600 shrink-0">Student&apos;s Standard:</span>
                       <span className="font-bold text-slate-950 text-right">{data.standard || darajahInfo.badge}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
@@ -652,30 +663,30 @@ export function TalabatProfileDocument({
 
                     <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
                       <span className="font-bold text-slate-600 shrink-0">Watan:</span>
-                      <span className="font-medium text-slate-900 text-right">{data.vatan || data.watan || "—"}</span>
+                      <span className="font-medium text-slate-900 text-right break-words whitespace-normal">{data.vatan || data.watan || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3 px-3.5 py-2">
                       <span className="font-bold text-slate-600 shrink-0">Resident City:</span>
-                      <span className="font-medium text-slate-900 text-right">{data.jamaat || data.residentCity || "—"}</span>
+                      <span className="font-medium text-slate-900 text-right break-words whitespace-normal">{data.jamaat || data.residentCity || "—"}</span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2">
-                      <span className="font-bold text-slate-600 shrink-0">Mobile Number:</span>
-                      <span className="font-medium text-slate-900 text-right">{data.mobileNumber || "—"}</span>
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Mobile Number</span>
+                      <span className="font-medium text-[12px] text-slate-900 break-words whitespace-normal">{data.mobileNumber || "—"}</span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-50/70 min-w-0">
-                      <span className="font-bold text-slate-600 shrink-0">Email ID:</span>
-                      <span className="font-medium text-slate-900 text-right truncate text-xs leading-tight">{data.email || "—"}</span>
+                    <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2 bg-slate-50/70 min-w-0">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Email ID</span>
+                      <span className="font-medium text-[12px] text-slate-900 break-all whitespace-normal leading-snug">{data.email || "—"}</span>
                     </div>
 
                     <div className="col-span-2 flex items-center justify-between gap-3 px-3.5 py-2 bg-amber-50/40">
                       <span className="font-bold text-amber-950 shrink-0">External Schooling Status:</span>
-                      <span className="font-bold text-slate-900 text-right">{data.externalSchooling || "Regular Darse Burhani"}</span>
+                      <span className="font-bold text-slate-900 text-right break-words whitespace-normal">{data.externalSchooling || "Regular Darse Burhani"}</span>
                     </div>
 
-                    <div className="col-span-2 flex items-start justify-between gap-3 px-3.5 py-2">
-                      <span className="font-bold text-slate-600 shrink-0">Address:</span>
-                      <span className="font-medium text-slate-800 text-right leading-snug">{data.address || "—"}</span>
+                    <div className="col-span-2 flex flex-col justify-center gap-0.5 px-3.5 py-2">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Address</span>
+                      <span className="font-medium text-[12px] text-slate-800 leading-snug break-words whitespace-normal">{data.address || "—"}</span>
                     </div>
                   </div>
                 </div>
@@ -734,19 +745,19 @@ export function TalabatProfileDocument({
                       <div className="space-y-1 text-[11px] text-slate-800">
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-emerald-700">1.</span>
-                          <span className="font-medium text-slate-900 leading-tight">
+                          <span className="font-medium text-slate-900 leading-tight break-words">
                             {data.knowingMyself?.threeStrengths?.[0] || data.reallyGoodAt || "—"}
                           </span>
                         </div>
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-emerald-700">2.</span>
-                          <span className="font-medium text-slate-900 leading-tight">
+                          <span className="font-medium text-slate-900 leading-tight break-words">
                             {data.knowingMyself?.threeStrengths?.[1] || "—"}
                           </span>
                         </div>
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-emerald-700">3.</span>
-                          <span className="font-medium text-slate-900 leading-tight">
+                          <span className="font-medium text-slate-900 leading-tight break-words">
                             {data.knowingMyself?.threeStrengths?.[2] || "—"}
                           </span>
                         </div>
@@ -763,19 +774,19 @@ export function TalabatProfileDocument({
                       <div className="space-y-1 text-[11px] text-slate-800">
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-indigo-700">1.</span>
-                          <span className="font-medium text-slate-900 leading-tight">
+                          <span className="font-medium text-slate-900 leading-tight break-words">
                             {data.knowingMyself?.threeThingsEnjoy?.[0] || data.loveForFun || "—"}
                           </span>
                         </div>
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-indigo-700">2.</span>
-                          <span className="font-medium text-slate-900 leading-tight">
+                          <span className="font-medium text-slate-900 leading-tight break-words">
                             {data.knowingMyself?.threeThingsEnjoy?.[1] || "—"}
                           </span>
                         </div>
                         <div className="flex items-start gap-1">
                           <span className="font-bold text-indigo-700">3.</span>
-                          <span className="font-medium text-slate-900 leading-tight">
+                          <span className="font-medium text-slate-900 leading-tight break-words">
                             {data.knowingMyself?.threeThingsEnjoy?.[2] || "—"}
                           </span>
                         </div>
@@ -791,19 +802,19 @@ export function TalabatProfileDocument({
                         <div className="space-y-1 text-[10.5px]">
                           <div>
                             <span className="font-bold text-slate-700">Accomplishment: </span>
-                            <span className="font-medium text-slate-900 leading-tight">
+                            <span className="font-medium text-slate-900 leading-tight break-words">
                               {data.knowingMyself?.proudAccomplishment || "—"}
                             </span>
                           </div>
                           <div>
                             <span className="font-bold text-slate-700">To Improve: </span>
-                            <span className="font-medium text-slate-900 leading-tight">
+                            <span className="font-medium text-slate-900 leading-tight break-words">
                               {data.knowingMyself?.improveBetterAt || "—"}
                             </span>
                           </div>
                           <div>
                             <span className="font-bold text-slate-700">Role Model: </span>
-                            <span className="font-medium text-slate-900 leading-tight">
+                            <span className="font-medium text-slate-900 leading-tight break-words">
                               {data.knowingMyself?.admirePersonWhy || "—"}
                             </span>
                           </div>
@@ -982,7 +993,7 @@ export function TalabatProfileDocument({
                         </div>
                         <div className="flex items-baseline gap-2 min-w-0 flex-1 justify-end text-right">
                           <span className="font-extrabold text-slate-800 shrink-0">Other Preference:</span>
-                          <span className="font-semibold text-slate-950 bg-white px-3 py-1 rounded border border-slate-300 leading-snug text-left">
+                          <span className="font-semibold text-slate-950 bg-white px-3 py-1 rounded border border-slate-300 leading-snug text-left break-words whitespace-normal">
                             {isFilled(oVal) ? oVal : "—"}
                           </span>
                         </div>
@@ -1116,25 +1127,32 @@ export function TalabatProfileDocument({
                   className={`doc-page doc-page-page4 ${!isLastCounsellor ? "doc-page-break-after" : ""} bg-white text-slate-900 font-sans border-2 border-slate-900 shadow-xl rounded-none p-5 min-h-[287mm] flex flex-col justify-between box-border print:mt-0 mt-8`}
                 >
                   {/* Institutional Header */}
-                  <div className="flex items-center gap-3 border-b-2 border-slate-900 pb-2.5 mb-3 shrink-0">
-                    <img
-                      src="/logo.png"
-                      alt="Darse Burhani Logo"
-                      className="w-12 h-12 object-contain shrink-0"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <h1 className="text-xl font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
-                        DARSE BURHANI
-                      </h1>
-                      <h2 className="text-xs font-extrabold text-amber-900 tracking-wide mt-0.5 whitespace-nowrap">
-                        COUNSELLOR REMARKS &amp; 1-ON-1 CONFERENCE PROFILE{counsellorPages.length > 1 ? ` (SHEET ${idx + 1} OF ${counsellorPages.length})` : ""}
-                      </h2>
-                      <div className="text-xs font-medium text-slate-500 whitespace-nowrap">
-                        {darajahInfo.name} • Individual Counselling Notes (Page {pageNum} of {totalDocPages})
+                  <div className="flex items-center justify-between gap-3 border-b-2 border-slate-900 pb-2.5 mb-3 shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src="/logo.png"
+                        alt="Darse Burhani Logo"
+                        className="w-12 h-12 object-contain shrink-0"
+                        onError={(e) => {
+                          (e.target as HTMLElement).style.display = "none";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <h1 className="text-xl font-black tracking-wider text-slate-950 font-serif uppercase leading-tight">
+                          DARSE BURHANI
+                        </h1>
+                        <h2 className="text-xs font-extrabold text-amber-900 tracking-wide mt-0.5">
+                          COUNSELLOR REMARKS &amp; 1-ON-1 CONFERENCE PROFILE{counsellorPages.length > 1 ? ` (SHEET ${idx + 1} OF ${counsellorPages.length})` : ""}
+                        </h2>
+                        <div className="text-xs font-medium text-slate-500">
+                          {darajahInfo.name} • Individual Counselling Notes (Page {pageNum} of {totalDocPages})
+                        </div>
                       </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-md bg-indigo-50 text-indigo-950 border border-indigo-200">
+                        Counsellor: {isFilled(data.counsellorName) ? data.counsellorName : "To Be Assigned"}
+                      </span>
                     </div>
                   </div>
 

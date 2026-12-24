@@ -137,6 +137,20 @@ async function getAssignedClassMasoolName(
   return `${match.masool.user.firstName} ${match.masool.user.lastName}`.trim() || null;
 }
 
+async function getCounsellorName(studentId: string): Promise<string | null> {
+  const perStudent = await prisma.systemSetting.findUnique({
+    where: { key: `counsellor_name_${studentId}` },
+  });
+  const fallback = !perStudent
+    ? await prisma.systemSetting.findUnique({ where: { key: "counsellor_name_default" } })
+    : null;
+  const raw = (perStudent?.value ?? fallback?.value) as any;
+  if (!raw) return null;
+  if (typeof raw === "string") return raw.trim() || null;
+  if (typeof raw === "object" && typeof raw.name === "string") return raw.name.trim() || null;
+  return null;
+}
+
 function normalizePhotoUrl(val: any): string | null {
   if (!val || typeof val !== "string") return null;
   const trimmed = val.trim();
@@ -533,7 +547,8 @@ router.get("/me", requireAuth, async (req, res) => {
       profile = enrichProfileData(profile, sp, sp.user);
     }
     const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
-    profile = { ...profile, assignedMasoolName };
+    const counsellorName = await getCounsellorName(sp.id);
+    profile = { ...profile, assignedMasoolName, counsellorName };
 
     const knowingMyselfSetting = await prisma.systemSetting.findUnique({
       where: { key: `knowing_myself_${sp.id}` },
@@ -592,7 +607,8 @@ router.get("/me", requireAuth, async (req, res) => {
       profile = enrichProfileData(profile, sp, sp.user);
     }
     const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
-    profile = { ...profile, assignedMasoolName };
+    const counsellorName = await getCounsellorName(sp.id);
+    profile = { ...profile, assignedMasoolName, counsellorName };
 
     const knowingMyselfSetting = await prisma.systemSetting.findUnique({
       where: { key: `knowing_myself_${sp.id}` },
@@ -665,7 +681,8 @@ router.get("/me", requireAuth, async (req, res) => {
     profile = enrichProfileData(profile, sp, user);
   }
   const assignedMasoolName = await getAssignedClassMasoolName(sp.section);
-  profile = stripTeacherRemarksForStudent({ ...profile, assignedMasoolName });
+  const counsellorName = await getCounsellorName(sp.id);
+  profile = stripTeacherRemarksForStudent({ ...profile, assignedMasoolName, counsellorName });
 
   const knowingMyselfSetting = await prisma.systemSetting.findUnique({
     where: { key: `knowing_myself_${sp.id}` },
@@ -1371,9 +1388,11 @@ router.get("/view/:studentId", requireAuth, async (req, res) => {
 
   // Strictly sanitize profile: do NOT show other managers' responses if this teacher is not assigned to those tabs
   const assignedMasoolName = await getAssignedClassMasoolName(student.section);
+  const counsellorName = await getCounsellorName(student.id);
   const sanitizedProfile = {
     ...sanitizeProfileForTeacher(profile, perms),
     assignedMasoolName,
+    counsellorName,
   };
 
   // Load Knowing Myself assessment from SystemSetting
